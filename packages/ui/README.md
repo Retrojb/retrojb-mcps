@@ -80,13 +80,14 @@ import { Button, Input, Link } from "@retrojb/ui";
 `Table` renders a TanStack Table v9 instance. It does not build one — which
 features a table registers, where its sorting state lives, whether filtering
 happens here or on a server are all decisions TanStack models well and a wrapper
-can only obscure. `@tanstack/react-table` is a **peer** dependency for the same
+can only obscure. `@tanstack/react-table` is an **optional peer** dependency for the same
 reason the instance is a prop: its type crosses this boundary, and two copies in
 one tree means two structurally identical types that TypeScript will not accept
-for each other.
+for each other. It is imported from `@retrojb/ui/table`, not the root, so an app
+without tables never needs TanStack installed.
 
 ```tsx
-import { Table } from "@retrojb/ui";
+import { Table } from "@retrojb/ui/table";
 import { tableFeatures, useTable } from "@tanstack/react-table";
 
 const features = tableFeatures({}); // module scope: it has to be stable

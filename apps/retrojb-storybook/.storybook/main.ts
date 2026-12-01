@@ -24,6 +24,11 @@ const uiSource = fileURLToPath(
   new URL("../../../packages/ui/src/index.ts", import.meta.url),
 );
 
+/* The `@retrojb/ui/table` subpath, aliased to source for the same reason. */
+const uiTableSource = fileURLToPath(
+  new URL("../../../packages/ui/src/table.ts", import.meta.url),
+);
+
 const config: StorybookConfig = {
   staticDirs: ["../public"],
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
@@ -89,7 +94,10 @@ const config: StorybookConfig = {
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, {
       resolve: {
-        alias: [{ find: /^@retrojb\/ui$/, replacement: uiSource }],
+        alias: [
+          { find: /^@retrojb\/ui$/, replacement: uiSource },
+          { find: /^@retrojb\/ui\/table$/, replacement: uiTableSource },
+        ],
       },
     }),
 };

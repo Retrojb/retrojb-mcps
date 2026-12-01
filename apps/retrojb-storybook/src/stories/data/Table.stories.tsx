@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Table } from "@retrojb/ui";
+import { Table } from "@retrojb/ui/table";
 import {
   createColumnHelper,
   createSortedRowModel,

@@ -1,9 +1,24 @@
 export {
   Button,
   buttonStyle,
+  type IButtonBaseProps,
+  type IButtonChildrenProps,
+  type IButtonIconOnlyProps,
   type IButtonProps,
+  type IButtonTextProps,
   type ButtonVariants,
 } from "./components/actions/Button";
+
+/*
+ * RetroUIProvider: app-wide settings. Register the router's link component
+ * here and `Link` and link-mode `InteractiveCard` navigate on the client.
+ */
+export {
+  RetroUIProvider,
+  type ILinkComponentProps,
+  type IRetroUIProviderProps,
+  type LinkComponent,
+} from "./components/foundations/retroUiProvider";
 
 export {
   Link,
@@ -111,26 +126,15 @@ export {
   type IMatchRange,
 } from "./lib/filter";
 
-export {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableFoot,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-  tableStyle,
-  type ITableBodyProps,
-  type ITableCellProps,
-  type ITableEmptyProps,
-  type ITableFootProps,
-  type ITableHeadProps,
-  type ITableHeaderCellProps,
-  type ITableProps,
-  type ITableRowProps,
-  type TableVariants,
-} from "./components/data/Table";
+/*
+ * Table is not exported here. It imports `@tanstack/react-table`, an optional
+ * peer dependency, and a root export would make every consumer of `Button`
+ * resolve it. Import the component and its parts from `@retrojb/ui/table`.
+ *
+ * `tableStyle` stays here because it needs nothing from TanStack: it styles a
+ * static table, or one you render yourself.
+ */
+export { tableStyle, type TableVariants } from "./components/data/Table/styles";
 
 export {
   InlineAlert,

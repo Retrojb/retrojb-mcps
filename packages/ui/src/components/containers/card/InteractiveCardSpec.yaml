@@ -82,6 +82,9 @@ accessibility:
       "4.1.2",
     ]
   notes:
+    - In link mode an in-app href renders through the link component registered
+      on RetroUIProvider, so a click navigates on the client. Without one, or
+      for a URL with a scheme, target or download, it is a plain anchor.
     - title is required because it is the control's accessible name.
     - children are wired to aria-describedby, so they are read after the title.
     - Enter activates both modes; Space activates button mode only.

@@ -30,6 +30,8 @@ export default defineConfig({
     "src/index.ts",
     // The `@retrojb/ui/icons` subpath; the reasoning is at the top of that file.
     "src/icons.ts",
+    // The `@retrojb/ui/table` subpath; the reasoning is at the top of that file.
+    "src/table.ts",
     "src/lib/*.ts",
     "src/hooks/*.ts",
     "src/components/**/*.ts",

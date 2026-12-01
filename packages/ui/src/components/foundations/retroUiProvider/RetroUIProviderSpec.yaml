@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: retroUiProvider
+name: RetroUIProvider
+category: foundations
+status: experimental
+complexity: atom
+description: >-
+  App-wide settings for @retrojb/ui. Today that is one: the router's link
+  component, so Link and InteractiveCard navigate on the client.
+
+files:
+  component: packages/ui/src/components/foundations/retroUiProvider/RetroUIProvider.tsx
+  context: packages/ui/src/components/foundations/retroUiProvider/context.ts
+  types: packages/ui/src/components/foundations/retroUiProvider/types.ts
+  barrel: packages/ui/src/components/foundations/retroUiProvider/index.ts
+  story: apps/retrojb-storybook/src/stories/foundations/RetroUIProvider.stories.tsx
+  accessibilityDoc: null
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: null
+
+exports:
+  - name: RetroUIProvider
+    kind: component
+  - name: IRetroUIProviderProps
+    kind: type
+  - name: ILinkComponentProps
+    kind: type
+    note:
+      An anchor's props with href required, which the registered link receives.
+  - name: LinkComponent
+    kind: type
+  - name: RetroUIContext
+    kind: context
+    internal: true
+  - name: useLinkComponent
+    kind: hook
+    internal: true
+    note: Returns the registered link component, or undefined.
+  - name: RoutedAnchor
+    kind: component
+    internal: true
+    note: >-
+      The anchor Link and InteractiveCard render. It uses the registered
+      component for an in-app path and a plain anchor otherwise.
+
+api:
+  required: [children]
+  props:
+    linkComponent:
+      type: LinkComponent
+      note: >-
+        Receives href as a string and must render an anchor. From a server
+        component it has to come from a "use client" module.
+
+accessibility:
+  element: none
+  role: none
+  keyboard: []
+  wcag: ["2.1.1", "4.1.2"]
+  notes:
+    - Renders no markup. The registered link must render an anchor, so the link
+      role and Enter activation do not change.
+    - Only in-app paths go through the router. A scheme, a bare fragment,
+      external, a target other than _self and download stay a plain anchor.
+    - Draws no colour, so there is no contrast to measure.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: false
+  guidance:
+    do:
+      - Render it once, in a client module near the root of the app.
+      - Forward className, children and ref from the registered link to its
+        anchor.
+    dont:
+      - Pass an inline function from a server component. It cannot cross to the
+        client.
+      - Expect typed route params on these links. Apply linkStyle() to the
+        router's own link where they matter.

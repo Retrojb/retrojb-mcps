@@ -29,7 +29,8 @@ import { tv, type VariantProps } from "../../../lib/tv";
  */
 const buttonStyle = tv({
   base: [
-    "inline-flex items-center justify-center gap-(--space-2)",
+    // `relative` anchors the spinner a loading button draws over its label.
+    "relative inline-flex items-center justify-center gap-(--space-2)",
     "rounded-control border border-transparent",
     // Weight comes from the `label-*` type role in `size`.
     "whitespace-nowrap",
@@ -104,9 +105,23 @@ const buttonStyle = tv({
     elevated: {
       true: "shadow-control hover:shadow-control-hover active:shadow-none",
     },
+
+    /*
+     * A square button for a lone icon. The width comes from the compound
+     * variants below so it equals the height at every size, which keeps the
+     * 24px minimum target in 2.5.8 at `sm` and the 44px target in 2.5.5 at
+     * `lg`. `px-0` replaces the size's inline padding, and has to come after
+     * `size` for tailwind-merge to keep it.
+     */
+    iconOnly: {
+      true: "shrink-0 px-0",
+    },
   },
 
   compoundVariants: [
+    { iconOnly: true, size: "sm", class: "w-(--control-height-sm)" },
+    { iconOnly: true, size: "md", class: "w-(--control-height-md)" },
+    { iconOnly: true, size: "lg", class: "w-(--control-height-lg)" },
     {
       elevated: true,
       intent: "ghost",
@@ -122,16 +137,19 @@ const buttonStyle = tv({
     intent: "primary",
     size: "md",
     elevated: false,
+    iconOnly: false,
   },
 });
 
 /**
- * The variant props of {@link buttonStyle}: `intent`, `size`, `fullWidth` and
- * `elevated`.
+ * The variant props of {@link buttonStyle}: `intent`, `size`, `fullWidth`,
+ * `elevated` and `iconOnly`.
  *
  * @remarks
  * `IButtonProps` extends this and redeclares each variant with a description,
- * so the values here are the single list. Add a variant to `buttonStyle` and
+ * so the values here are the single list. `iconOnly` is the exception: it is
+ * the discriminant of the props union, so it is declared there as `true` or
+ * `false`. Add a variant to `buttonStyle` and
  * redeclare it in `types.ts`.
  *
  * @public

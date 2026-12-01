@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactElement, type ReactNode, useId } from "react";
+import { RoutedAnchor } from "../../foundations/retroUiProvider/RoutedAnchor";
 import { CardContext } from "./context";
 import { cardStyles, type CardVariants } from "./styles";
 import type {
@@ -130,7 +131,7 @@ const LinkCard = ({
       elevated={elevated}
       rootClassName={rootClassName}
       control={
-        <a
+        <RoutedAnchor
           {...props}
           aria-describedby={joinIds(
             hasDescription ? descriptionId : undefined,
@@ -140,7 +141,7 @@ const LinkCard = ({
           data-card-action=""
         >
           {title}
-        </a>
+        </RoutedAnchor>
       }
     />
   );
@@ -218,6 +219,10 @@ const ButtonCard = ({
  * Pass `href` for a link, `onClick` (and no `href`) for a button. Native props,
  * `ref` and `className` go to that `<a>` or `<button>`; `rootClassName` goes to the
  * card.
+ *
+ * In link mode, an in-app `href` renders through the link component registered
+ * on `RetroUIProvider`, so a click navigates on the client. Without a provider,
+ * or for a URL with a scheme, `target` or `download`, it is a plain `<a>`.
  *
  *
  * WHY THE CARD IS NOT THE LINK

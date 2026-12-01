@@ -27,8 +27,9 @@ files:
 exports:
   - name: Table
     kind: component
-    note:
+    note: >-
       The parts are also attached to it, as Table.Head, Table.Body and so on.
+      Import it from @retrojb/ui/table, not the package root.
   - name: TableHead
     kind: part
     note: A thead. Renders one row per header group when given no children.

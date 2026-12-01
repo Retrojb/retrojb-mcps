@@ -6,8 +6,9 @@ category: navigation
 status: shipped
 complexity: atom
 description: >-
-  A text link that renders an anchor. It does not do client-side routing: for
-  that, apply linkStyle() to the router's own link component.
+  A text link that renders an anchor. Inside a RetroUIProvider with a
+  linkComponent, an in-app path renders through the router, so a click navigates
+  on the client.
 
 files:
   component: packages/ui/src/components/navigation/Link/Link.tsx
@@ -27,7 +28,8 @@ exports:
     kind: styles
     note: >-
       Importable from server components, which Link is not. Apply it to a
-      router's link component for client-side routing.
+      router's link directly when the route needs typed params, which the
+      provider's link does not check.
   - name: ILinkProps
     kind: type
   - name: LinkVariants
@@ -62,6 +64,9 @@ accessibility:
     - external appends sr-only text to the accessible name, so opening a new tab
       is announced first (3.2.5).
     - Focus is a 2px outline at a 2px offset.
+    - A registered router link must render an anchor, so the role and keyboard
+      behaviour do not change. A URL with a scheme, a bare fragment, external, a
+      target other than _self and download all stay a plain anchor.
 
 usage:
   standalone: true

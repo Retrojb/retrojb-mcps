@@ -12,17 +12,17 @@ as `@retrojb/wcag-a11y-scanner` over the shipped palette.
 
 ## WCAG Standard and Expectations
 
-| Criterion                         | Level | How the component meets it                                                                 |
-| --------------------------------- | ----- | ------------------------------------------------------------------------------------------ |
-| 1.4.1 Use of Color                | A     | Disabled and hover states change cursor and fill, never colour alone                       |
-| 1.4.3 Contrast (Minimum)          | AA    | Every intent's label clears 4.5:1 on its own fill, in both themes                          |
-| 1.4.11 Non-text Contrast          | AA    | `secondary` draws `border-border-strong` at 4.26:1, so its boundary is perceivable         |
-| 2.3.3 Animation from Interactions | AAA   | `motion-reduce:transition-none` drops the colour transition under `prefers-reduced-motion` |
-| 2.4.7 Focus Visible               | AA    | One 2px `outline` indicator, shared by all four intents                                    |
-| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus a 2px offset clears the minimum indicator area                          |
-| 2.5.8 Target Size (Minimum)       | AA    | All three sizes are at least 32px tall, above the 24px floor                               |
-| 2.5.5 Target Size (Enhanced)      | AAA   | `lg` only — see the note under [Target size](#target-size)                                 |
-| 4.1.2 Name, Role, Value           | A     | Native `<button>`, and `text` is a required prop so the accessible name cannot be omitted  |
+| Criterion                         | Level | How the component meets it                                                                       |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------ |
+| 1.4.1 Use of Color                | A     | Disabled and hover states change cursor and fill, never colour alone                             |
+| 1.4.3 Contrast (Minimum)          | AA    | Every intent's label clears 4.5:1 on its own fill, in both themes                                |
+| 1.4.11 Non-text Contrast          | AA    | `secondary` draws `border-border-strong` at 4.26:1, so its boundary is perceivable               |
+| 2.3.3 Animation from Interactions | AAA   | `motion-reduce:transition-none` drops the colour transition under `prefers-reduced-motion`       |
+| 2.4.7 Focus Visible               | AA    | One 2px `outline` indicator, shared by all four intents                                          |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus a 2px offset clears the minimum indicator area                                |
+| 2.5.8 Target Size (Minimum)       | AA    | All three sizes are at least 32px tall, above the 24px floor                                     |
+| 2.5.5 Target Size (Enhanced)      | AAA   | `lg` only — see the note under [Target size](#target-size)                                       |
+| 4.1.2 Name, Role, Value           | A     | Native `<button>`. The type requires a name: `text`, `children`, or `aria-label` with `iconOnly` |
 
 ### Focus
 
@@ -50,6 +50,40 @@ Heights are 32px (`sm`), 40px (`md`) and 48px (`lg`).
 All three clear the 24px minimum in **2.5.8 (AA)**. Only `lg` at 48px clears the
 44px enhanced target in **2.5.5 (AAA)** — `md` at 40px is 4px short. Reach for
 `lg` when a touch target has to meet AAA.
+
+### Names, icons and icon-only buttons
+
+The props are a union, so every button has to name itself in a way the type
+checker can see: `text`, `children`, or `iconOnly` with `aria-label`. A button
+with none of them does not compile.
+
+- **Icons are decorative.** `startIcon` and `endIcon` render with `aria-hidden`,
+  so a screen reader announces the label once.
+- **Icon-only buttons are named by `aria-label`.** The name sits on the element
+  that is focused and operated. There is no visible text to take it from, so the
+  type makes `aria-label` required (4.1.2).
+- **Icon-only buttons are square at the button's height.** `sm` is 32px and `lg`
+  is 48px, so the target-size rules above apply unchanged.
+
+### Loading
+
+`loading` is a state a screen reader user has to be told about, not only a
+spinner:
+
+- `aria-busy="true"` is set, and the button is natively `disabled`, so a second
+  press cannot start the work again.
+- `loadingLabel`, "(loading)" by default, is appended to the accessible name.
+  For an icon-only button it is appended to `aria-label`, which would otherwise
+  replace it.
+- The label is hidden with opacity, not `visibility`, so the accessible name
+  stays and the button keeps its width.
+- The spinner stops under `prefers-reduced-motion` (2.3.3). The state is still
+  carried by `aria-busy`, the loading label and the disabled styling.
+
+**Honest gap:** a disabled button drops keyboard focus, and `aria-busy` on a
+button is announced inconsistently across screen readers. Move focus to a stable
+element when the work finishes, and announce the result in a live region where
+it matters.
 
 ### Disabled
 

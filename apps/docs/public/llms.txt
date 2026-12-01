@@ -9,10 +9,13 @@ packages. Follow it instead of guessing from other design systems.
 
 ## Install
 
-    npm install @retrojb/ui react@19.2.8 react-dom@19.2.8 @tanstack/react-table@9.2.4
+    npm install @retrojb/ui react react-dom
 
-- Node >=24. React, React DOM and @tanstack/react-table are peer dependencies
-  pinned to those exact versions, with no range.
+- Node >=24. React and React DOM >=19.2.8 are peer dependencies.
+- `Table` needs `@tanstack/react-table` >=9.2.4, an optional peer. Install it
+  only to use `Table`, and import `Table` and its parts from
+  `@retrojb/ui/table`. They are NOT exported from `@retrojb/ui`. `tableStyle`
+  and `TableVariants` are still exported from the root.
 - `@retrojb/tokens` is a dependency of `@retrojb/ui` and is bundled into its
   stylesheet. Do not install it separately unless the project wants tokens
   without components.
@@ -35,11 +38,14 @@ component renders unstyled.
 
 Rules that differ from most libraries:
 
-- `Button` takes its label as the `text` prop. Children are not the label.
+- `Button` takes its label as `text` or `children`, not both. `startIcon` and
+  `endIcon` take a Lucide icon. `iconOnly` makes a square icon button and needs
+  `startIcon` and `aria-label`. `loading` disables it and shows a spinner.
 - `Button` defaults to `type="button"`. Pass `type="submit"` to submit a form.
 - `Input` requires `label`. Use `labelHidden` to hide it visually. Pass `error`
   to show an invalid state; there is no separate invalid prop.
-- `Table` requires `caption` and takes a TanStack Table v9 instance as `table`.
+- `Table` (from `@retrojb/ui/table`) requires `caption` and takes a TanStack
+  Table v9 instance as `table`.
   It does not build one.
 - Every component is a named export from `@retrojb/ui`. Props interfaces are
   `I<Name>Props` (`IButtonProps`). Variant functions are exported too
@@ -47,18 +53,33 @@ Rules that differ from most libraries:
 - Variants are props: `<Button intent="secondary" size="lg" fullWidth />`. Read
   the component's TSDoc or types for the allowed values.
 
-Exported components: Avatar, BrowserAlert, Button, Card (CardHeader, CardTitle,
+Exported components: RetroUIProvider, Avatar, BrowserAlert, Button, Card (CardHeader, CardTitle,
 CardBody, CardFooter), Checkbox, CheckboxGroup, Chip, Code, CodeBlock,
 CodeSnippet, ComboBox, Drawer, DynamicContainer, Emphasis, GraphicCard,
 GridItem, Icon, InlineAlert, Input, InteractiveCard, Link, List, ListItem,
 Modal, PageGrid, PageHeading, Paragraph, ProductHeading, ProgressBar, Radio,
 RadioGroup, Reference, SearchBox, SectionHeading, SegmentedControl, Strong,
-SubHeading, Tab, TabGroup, TabList, TabPanel, Table (TableHead, TableBody,
-TableRow, TableHeaderCell, TableCell, TableFoot, TableEmpty), Tag, TitleHeading,
-ToastAlert, ToastRegion, Toggle.
+SubHeading, Tab, TabGroup, TabList, TabPanel, Tag, TitleHeading,
+ToastAlert, ToastRegion, Toggle. From `@retrojb/ui/table`: Table, TableHead,
+TableBody, TableRow, TableHeaderCell, TableCell, TableFoot, TableEmpty.
 
 The npm release can trail the main branch. If an import is missing, check the
 installed version.
+
+## Client-side routing
+
+`Link` and link-mode `InteractiveCard` render a plain `<a>` unless a router link
+is registered once, in a "use client" module:
+
+    import { RetroUIProvider, type ILinkComponentProps } from "@retrojb/ui";
+    const AppLink = ({ href, ...props }: ILinkComponentProps) => (
+      <RouterLink to={href} {...props} />
+    );
+    <RetroUIProvider linkComponent={AppLink}>{children}</RetroUIProvider>
+
+Only in-app paths are routed. A scheme, `#fragment`, `external`, `target` other
+than `_self` and `download` stay a plain `<a>`. Do not wrap `Link` in `asChild`
+or a router link yourself; there is no `asChild` prop.
 
 ## Icons
 
@@ -148,8 +169,8 @@ and `--neutral-*`), and `--space-*`. Themed colours use `light-dark()`.
 ## Common failures
 
 - Unstyled components: `@retrojb/ui/styles.css` is not imported.
-- `ERESOLVE` on install: React, React DOM or @tanstack/react-table is not at the
-  pinned version.
+- `ERESOLVE` on install: React or React DOM is older than 19.2.8, or
+  @tanstack/react-table is older than 9.2.4.
 - `bg-accent` has no effect in app markup: `@retrojb/ui/theme.css` is not
   imported in the app's Tailwind CSS.
 - A TypeScript error on `<Input>`: the required `label` prop is missing.

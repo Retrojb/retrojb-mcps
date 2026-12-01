@@ -40,6 +40,23 @@ turn it off.
 link is not embedded in a block of text — nav items, cards, links styled as
 buttons. Use it only where nothing is ambiguous.
 
+### Client-side routing
+
+With a link component registered on `RetroUIProvider`, an in-app `href` renders
+through the router instead of a plain `<a>`. The registered component has to
+render an `<a>`, so the role, name, Enter activation and focus indicator are the
+ones described here. Two things are not covered:
+
+- **Focus after navigation.** A client-side navigation does not move focus or
+  announce the new page the way a page load does. That is the router's job, and
+  an app that has not set it up leaves screen reader users on the old page's
+  focus position (2.4.3).
+- **Typed routes.** The registered link receives `href` as a string, so a
+  router's typed `to` and `params` are not checked on these links.
+
+A URL with a scheme, a bare `#fragment`, `external`, a `target` other than
+`_self` and `download` always stay a plain `<a>`.
+
 ### Hover is not colour-only either
 
 `inline` moves `decoration-[0.08em]` to `decoration-[0.14em]` on hover alongside

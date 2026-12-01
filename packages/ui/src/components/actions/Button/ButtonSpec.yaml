@@ -31,12 +31,23 @@ exports:
       to style an element this package does not own.
   - name: IButtonProps
     kind: type
+    note: >-
+      A union of IButtonTextProps, IButtonChildrenProps and
+      IButtonIconOnlyProps. Each requires exactly one way to name the button.
+  - name: IButtonTextProps
+    kind: type
+  - name: IButtonChildrenProps
+    kind: type
+  - name: IButtonIconOnlyProps
+    kind: type
+  - name: IButtonBaseProps
+    kind: type
   - name: ButtonVariants
     kind: type
 
 api:
   extends: "ComponentPropsWithRef<'button'>"
-  required: [text]
+  required: []
   variants:
     intent:
       values: [primary, secondary, ghost, danger]
@@ -54,6 +65,35 @@ api:
       note:
         Resting shadow that lifts on hover and drops on press. Ignored by ghost
         and disabled buttons.
+  props:
+    text:
+      type: string
+      note: The label. Give text, or children, or iconOnly with aria-label.
+    children:
+      type: ReactNode
+      note: The label as content, used when text is absent.
+    iconOnly:
+      values: [true, false]
+      default: false
+      note: >-
+        A square button that holds only startIcon. Requires aria-label, and does
+        not take text, children or endIcon.
+    startIcon:
+      type: LucideIcon
+      note: Drawn decoratively before the label. Required with iconOnly.
+    endIcon:
+      type: LucideIcon
+      note: Drawn decoratively after the label.
+    loading:
+      values: [true, false]
+      default: false
+      note: >-
+        Sets aria-busy, disables the button, hides the label at the same width,
+        draws a spinner and appends loadingLabel to the accessible name.
+    loadingLabel:
+      type: string
+      default: (loading)
+      note: The announced busy state. Override to translate it.
   defaults:
     type: button
 
@@ -74,8 +114,11 @@ accessibility:
       "4.1.2",
     ]
   notes:
-    - The accessible name is the text prop. An icon-only button is not supported
-      yet.
+    - The accessible name is text, children or, for iconOnly, the required
+      aria-label. Icons are decorative.
+    - loading disables the button and drops keyboard focus. Move focus when the
+      work finishes. The spinner is static under prefers-reduced-motion, and
+      aria-busy plus the loading label carry the state.
     - Disabled buttons drop below 4.5:1, which 1.4.3 permits; the disabled
       attribute also removes them from the tab order.
     - Focus is a 2px outline at a 2px offset, which survives forced-colors mode.
@@ -84,12 +127,15 @@ accessibility:
 
 usage:
   standalone: true
-  composes: []
+  composes: [icon]
   nativeElement: true
   guidance:
     do:
       - Pass type="submit" explicitly when the button submits a form.
       - Use size lg where AAA target size is required.
+      - Give an iconOnly button an aria-label that names the action.
+      - Set loading while a command or upload runs, so a second press cannot
+        start another.
     dont:
       - Use Button for navigation to another page. Use Link.
 

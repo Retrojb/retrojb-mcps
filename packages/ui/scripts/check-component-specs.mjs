@@ -12,7 +12,7 @@
  *   3. `id` and `name` are unique, and every id in `usage.composes`,
  *      `usage.alternatives` and `versioning.replacedBy` belongs to a real spec.
  *   4. A component marked experimental, shipped or deprecated is exported from
- *      `src/index.ts`, and a planned or stub one is not.
+ *      `src/index.ts` or `src/table.ts`, and a planned or stub one is not.
  *
  * Folders that hold a `.tsx` component but no spec are listed as warnings.
  * Pass `--strict` to make them errors once every component has a spec.
@@ -48,11 +48,23 @@ const validate = new Ajv2020({
 const specs = await loadSpecs();
 
 /*
- * Names exported from the package entry point. A word match on the source is
- * enough: the barrel is a list of `export { … }` blocks, and the check only
- * needs to know whether a component name appears in one.
+ * Names exported from the package entry points: `src/index.ts`, plus the
+ * subpath entries that carry a component the root leaves out. A word match on
+ * the source is enough: each barrel is a list of `export { … }` blocks, and the
+ * check only needs to know whether a component name appears in one.
+ *
+ * `src/table.ts` is `@retrojb/ui/table`. It re-exports `./components/data`, so
+ * the names are read from that barrel as well.
  */
-const indexSource = readFileSync(resolve(PACKAGE_ROOT, "src/index.ts"), "utf8")
+const ENTRY_FILES = [
+  "src/index.ts",
+  "src/table.ts",
+  "src/components/data/index.ts",
+];
+const indexSource = ENTRY_FILES.map((file) =>
+  readFileSync(resolve(PACKAGE_ROOT, file), "utf8"),
+)
+  .join("\n")
   .replace(/\/\*[\s\S]*?\*\//g, "")
   .replace(/\/\/.*$/gm, "");
 const isExported = (name) => new RegExp(`\\b${name}\\b`).test(indexSource);
@@ -100,7 +112,7 @@ for (const spec of specs) {
     if (symbol.internal !== true && !isExported(symbol.name)) {
       fail(
         spec.path,
-        `exports lists ${symbol.name}, which src/index.ts does not export (mark it internal: true if that is intended)`,
+        `exports lists ${symbol.name}, which no package entry point exports (mark it internal: true if that is intended)`,
       );
     }
   }
@@ -112,13 +124,13 @@ for (const spec of specs) {
   if (shouldExport && !exported) {
     fail(
       spec.path,
-      `status is ${status} but ${name} is not exported from src/index.ts`,
+      `status is ${status} but ${name} is not exported from src/index.ts or src/table.ts`,
     );
   }
   if (!shouldExport && exported) {
     fail(
       spec.path,
-      `status is ${status} but ${name} is exported from src/index.ts`,
+      `status is ${status} but ${name} is exported from src/index.ts or src/table.ts`,
     );
   }
 

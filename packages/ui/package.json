@@ -44,9 +44,17 @@
     "tailwind-variants": "3.3.1"
   },
   "peerDependencies": {
-    "@tanstack/react-table": "9.2.4",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "@tanstack/react-table": ">=9.2.4",
+    "react": ">=19.2.8",
+    "react-dom": ">=19.2.8"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-table": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@retrojb/eslint-config": "*",
@@ -68,6 +76,39 @@
   "exports": {
     ".": "./dist/index.js",
     "./icons": "./dist/icons.js",
+    "./table": "./dist/table.js",
+    "./actions": {
+      "types": "./dist/dist/components/actions/index.d.ts",
+      "module": "./dist/components/actions/index.js"
+    },
+    "./alerts": {
+      "types": "./dist/components/alerts/index.d.ts",
+      "module": "./dist/components/alerts/index.js"
+    },
+    "./containers": {
+      "types": "./dist/components/containers/index.d.ts",
+      "module": "./dist/components/containers/index.js"
+    },
+    "./forms": {
+      "types": "./dist/components/forms/index.d.ts",
+      "module": "./dist/components/forms/index.js"
+    },
+    "./foundations": {
+      "types": "./dist/components/foundations/index.d.ts",
+      "module": "./dist/components/foundations/index.js"
+    },
+    "./navigation": {
+      "types": "./dist/components/navigation/index.d.ts",
+      "module": "./dist/components/navigation/index.js"
+    },
+    "./typography": {
+      "types": "./dist/components/typography/index.d.ts",
+      "module": "./dist/components/typography/index.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks/index.d.ts",
+      "module": "./dist/hooks/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./src/styles/theme.css"
   },

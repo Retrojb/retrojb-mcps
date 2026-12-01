@@ -16,6 +16,7 @@ sample below type-checked, and the package imported.
 - [Use your own Tailwind classes](#use-your-own-tailwind-classes)
 - [Use the tokens without the components](#use-the-tokens-without-the-components)
 - [Theme it](#theme-it)
+- [Client-side routing](#client-side-routing)
 - [Server components](#server-components)
 - [Icons](#icons)
 - [Troubleshooting](#troubleshooting)
@@ -35,10 +36,9 @@ alone when you want the tokens without the components.
 ## Requirements
 
 - Node 24 or later. Both packages declare `engines.node >=24`.
-- React and React DOM at exactly `19.2.8`. The peer dependencies are pinned with
-  no range, so another React version fails to resolve.
-- `@tanstack/react-table` at exactly `9.2.4`. It is a peer dependency of
-  `@retrojb/ui` even if you never render a `Table`.
+- React and React DOM `19.2.8` or later.
+- `@tanstack/react-table` `9.2.4` or later, only if you render a `Table`. It is
+  an optional peer dependency, so npm does not install it for you.
 - A bundler that resolves package `exports` and handles CSS imports (Next.js,
   Vite and similar). The packages are ESM only.
 - Tailwind CSS 4.3 only if you write Tailwind classes in your own markup. See
@@ -51,8 +51,21 @@ against the [changelog][ui-changelog].
 ## Install the components
 
 ```sh
-npm install @retrojb/ui react@19.2.8 react-dom@19.2.8 @tanstack/react-table@9.2.4
+npm install @retrojb/ui react react-dom
 ```
+
+To use `Table`, add TanStack Table and import it from its own subpath:
+
+```sh
+npm install @tanstack/react-table
+```
+
+```tsx
+import { Table } from "@retrojb/ui/table";
+```
+
+`Table` is not exported from `@retrojb/ui`, so an app that never renders a table
+never needs TanStack. `tableStyle` is still exported from the root.
 
 ## Import the stylesheet
 
@@ -92,7 +105,8 @@ export const SignupForm = () => (
 
 Three details trip people up:
 
-- `Button` takes its label as the `text` prop, not as children.
+- `Button` takes its label as `text` or as `children`, not both. An icon-only
+  button needs `iconOnly`, `startIcon` and `aria-label`.
 - `Input` requires `label`. An unlabelled input is a WCAG failure, so the type
   checker rejects it. Use `labelHidden` when the design has no room for the
   text.
@@ -234,6 +248,34 @@ on `<html>`:
 }
 ```
 
+## Client-side routing
+
+`Link` and link-mode `InteractiveCard` render a plain `<a>`, so a click reloads
+the page. To navigate on the client, register your router's link component once
+with `RetroUIProvider`:
+
+```tsx
+"use client";
+import { RetroUIProvider, type ILinkComponentProps } from "@retrojb/ui";
+import { Link as RouterLink } from "react-router";
+
+const AppLink = ({ href, ...props }: ILinkComponentProps) => (
+  <RouterLink to={href} {...props} />
+);
+
+export const Providers = ({ children }: { children: React.ReactNode }) => (
+  <RetroUIProvider linkComponent={AppLink}>{children}</RetroUIProvider>
+);
+```
+
+Only in-app paths go through the router. A URL with a scheme, a bare
+`#fragment`, `external`, a `target` other than `_self` and `download` stay a
+plain `<a>`. The component must render an `<a>` and forward `className`,
+`children` and `ref`. Mark the file `"use client"` when you render the provider
+from a server layout, because a function defined in a server module cannot be
+passed to a client component. Typed route params are not checked on these links;
+use `linkStyle()` on the router's own link where you need them.
+
 ## Server components
 
 Components are client modules. The variant functions are not, so you can call
@@ -265,15 +307,15 @@ import { Search } from "@retrojb/ui/icons";
 
 ## Troubleshooting
 
-| Symptom                                            | Cause and fix                                                                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Components render unstyled                         | `@retrojb/ui/styles.css` is not imported at the app's entry point.                                                               |
-| `ERESOLVE` on install                              | React, React DOM or `@tanstack/react-table` is not at the pinned version. Install the versions in [Requirements](#requirements). |
-| A 4px edge on a component renders as 1px           | Your Tailwind build does not scan the library. Add the `@source` line for `@retrojb/ui/dist`.                                    |
-| `bg-accent` does nothing in your markup            | `@retrojb/ui/theme.css` is not imported in your Tailwind CSS.                                                                    |
-| Two stylesheets fight over a rule                  | Import `styles.css` before your own `globals.css`.                                                                               |
-| Colours are wrong in dark mode                     | A hard-coded colour or a ramp step is bypassing the semantic tokens. Use `bg-surface-base`, `text-foreground` and so on.         |
-| `Failed to resolve import` for a file under `dist` | The installed package is incomplete. Reinstall, and report it if it persists.                                                    |
+| Symptom                                            | Cause and fix                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Components render unstyled                         | `@retrojb/ui/styles.css` is not imported at the app's entry point.                                                       |
+| `ERESOLVE` on install                              | React or React DOM is older than `19.2.8`, or `@tanstack/react-table` is older than `9.2.4`. Upgrade it.                 |
+| A 4px edge on a component renders as 1px           | Your Tailwind build does not scan the library. Add the `@source` line for `@retrojb/ui/dist`.                            |
+| `bg-accent` does nothing in your markup            | `@retrojb/ui/theme.css` is not imported in your Tailwind CSS.                                                            |
+| Two stylesheets fight over a rule                  | Import `styles.css` before your own `globals.css`.                                                                       |
+| Colours are wrong in dark mode                     | A hard-coded colour or a ramp step is bypassing the semantic tokens. Use `bg-surface-base`, `text-foreground` and so on. |
+| `Failed to resolve import` for a file under `dist` | The installed package is incomplete. Reinstall, and report it if it persists.                                            |
 
 ## Where to go next
 
@@ -290,7 +332,7 @@ import { Search } from "@retrojb/ui/icons";
 
 author: John Baltes
 
-updated: 2026-11-25
+updated: 2026-11-30
 
 ---
 
