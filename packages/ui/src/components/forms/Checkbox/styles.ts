@@ -83,6 +83,14 @@ const checkboxStyles = tv({
       "checked:border-accent checked:bg-accent",
       "indeterminate:border-accent indeterminate:bg-accent",
       "enabled:hover:border-accent",
+      /*
+       * The browser's own validation, once the user has interacted or tried to
+       * submit: a required control left unchecked gets the danger border, as
+       * the `invalid` variant gives it for an `error`. Repeated under hover
+       * so the hover border does not hide it. `--danger` is 9.56 / 8.38:1 on
+       * the `--surface-raised-1` fill.
+       */
+      "user-invalid:border-danger enabled:hover:user-invalid:border-danger",
       "cursor-pointer disabled:cursor-not-allowed",
       "transition-colors motion-reduce:transition-none",
       // The package-wide indicator: 2px at a 2px offset, an outline so it

@@ -6,6 +6,14 @@
  * component here when you add it to `src/index.ts`.
  */
 export {
+  Field,
+  fieldStyles,
+  type FieldVariants,
+  type IFieldControlProps,
+  type IFieldProps,
+} from "./Field";
+
+export {
   Input,
   inputStyle,
   type IInputProps,

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactElement } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ReactElement,
+  type SyntheticEvent,
+} from "react";
 
 import { Button } from "../../actions/Button";
 import { ALERT_TONE_LABELS } from "../tone";
@@ -16,7 +22,7 @@ import type { IBrowserAlertProps } from "./types";
  *
  * <BrowserAlert
  *   open={open}
- *   onClose={() => setOpen(false)}
+ *   onOpenChange={setOpen}
  *   tone="danger"
  *   title="Delete workspace?"
  *   confirmLabel="Delete"
@@ -61,6 +67,7 @@ import type { IBrowserAlertProps } from "./types";
  */
 const BrowserAlert = ({
   open,
+  onOpenChange,
   onClose,
   title,
   children,
@@ -92,13 +99,30 @@ const BrowserAlert = ({
 
   const isConfirmation = cancelLabel !== undefined || onCancel !== undefined;
 
+  /*
+   * One notification per close, from the element's `close` event. The default
+   * actions close the element and let that event report it, rather than
+   * calling the callbacks themselves and then hearing about it a second time
+   * when the effect below calls `close()`.
+   */
+  const handleClose = (event: SyntheticEvent<HTMLDialogElement>): void => {
+    // Only this dialog's own close. A nested dialog's is not this one closing.
+    if (event.target !== event.currentTarget) return;
+    onOpenChange?.(false);
+    onClose?.();
+  };
+
+  const closeDialog = (): void => {
+    dialogRef.current?.close();
+  };
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog === null) return;
 
     /*
      * Guarded both ways, because `close()` fires a `close` event, which calls
-     * `onClose`, which flips `open`, which re-runs this effect. Without the checks the
+     * `onOpenChange`, which flips `open`, which re-runs this effect. Without the checks the
      * two would take turns calling each other.
      */
     if (open && !dialog.open) {
@@ -136,7 +160,7 @@ const BrowserAlert = ({
        * real state, and it covers every route out — Escape, either button, or a
        * programmatic `close()` — with one handler.
        */
-      onClose={onClose}
+      onClose={handleClose}
     >
       <div
         data-surface="overlay"
@@ -172,7 +196,7 @@ const BrowserAlert = ({
               ref={cancelRef}
               intent="secondary"
               text={cancelLabel ?? "Cancel"}
-              onClick={onCancel ?? onClose}
+              onClick={onCancel ?? closeDialog}
             />
           ) : null}
 
@@ -182,7 +206,7 @@ const BrowserAlert = ({
             // the irreversible thing looks like it.
             intent={tone === "danger" ? "danger" : "primary"}
             text={confirmLabel}
-            onClick={onConfirm ?? onClose}
+            onClick={onConfirm ?? closeDialog}
           />
         </div>
       </div>

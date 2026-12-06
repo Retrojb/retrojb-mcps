@@ -9,7 +9,7 @@ interface ISearchBoxProps<TOption>
   /*
    * The omissions are the component.
    *
-   * `value`, `defaultValue`, `onValueChange` and `name` all belong to the idea
+   * `value`, `defaultValue`, `onValueChange`, `name` and `form` all belong to the idea
    * of a *committed selection*, and a search box has none — the query is the
    * outcome, and a suggestion is a shortcut to it rather than a value to hold.
    * Leaving them on the type would invite the combobox mental model back in,
@@ -26,6 +26,7 @@ interface ISearchBoxProps<TOption>
       | "onSubmitQuery"
       | "blurBehaviour"
       | "name"
+      | "form"
       | "value"
       | "defaultValue"
       | "onValueChange"

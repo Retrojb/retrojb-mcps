@@ -1,0 +1,71 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as FieldStories from "./Field.stories";
+import specSource from "../../../../../packages/ui/src/components/forms/Field/FieldSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={FieldStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### With an error
+
+<Description of={FieldStories.WithError} />
+
+<Canvas of={FieldStories.WithError} />
+
+### With a select
+
+<Description of={FieldStories.WithSelect} />
+
+<Canvas of={FieldStories.WithSelect} />
+
+### Native validation
+
+<Description of={FieldStories.NativeValidation} />
+
+<Canvas of={FieldStories.NativeValidation} />
+
+### Hidden label
+
+<Description of={FieldStories.LabelHidden} />
+
+<Canvas of={FieldStories.LabelHidden} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/forms-field-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

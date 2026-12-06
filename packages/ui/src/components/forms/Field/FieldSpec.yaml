@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: field
+name: Field
+category: forms
+status: shipped
+complexity: molecule
+description: >-
+  A label, helper text and error message wired to one form control by generated
+  ids. Pass the control as a function of the props Field gives it, and spread
+  them onto the element; Field does not style the control.
+
+files:
+  component: packages/ui/src/components/forms/Field/Field.tsx
+  types: packages/ui/src/components/forms/Field/types.ts
+  styles: packages/ui/src/components/forms/Field/styles.ts
+  barrel: packages/ui/src/components/forms/Field/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/Field.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/FieldAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/Field.mdx
+
+exports:
+  - name: Field
+    kind: component
+  - name: fieldStyles
+    kind: styles
+    note: >-
+      Slots root, label, description and error, matching Input. Callable from a
+      server component.
+  - name: IFieldProps
+    kind: type
+  - name: IFieldControlProps
+    kind: type
+    note: >-
+      What the children function receives: id, aria-describedby, aria-invalid
+      and required.
+  - name: FieldVariants
+    kind: type
+  - name: useFieldIds
+    kind: hook
+    internal: true
+    note: >-
+      The id and aria-describedby wiring Field, Input, ComboBox, SearchBox,
+      Checkbox, Toggle, Radio, CheckboxGroup and RadioGroup share. In
+      src/hooks/useFieldIds.ts.
+
+api:
+  extends:
+    "Omit<ComponentPropsWithRef<'div'>, 'children' | 'id' | 'aria-describedby'>"
+  required: [label, children]
+  variants:
+    labelHidden:
+      values: [true, false]
+      default: false
+      note: Hides the label visually (sr-only). It stays the accessible name.
+  props:
+    children:
+      type: "(control: IFieldControlProps) => ReactNode"
+      note: >-
+        Renders the control. Spread the argument onto it, or the label,
+        description and error are not associated.
+    id:
+      type: "string"
+      note: The control's id, not the wrapper's. Generated when omitted.
+    aria-describedby:
+      type: "string"
+      note: Appended to the control's generated ids rather than replacing them.
+    required:
+      values: [true, false]
+      note: Passed to the control as native required, with a decorative star.
+
+accessibility:
+  element: div
+  keyboard: []
+  wcag: ["1.3.1", "1.4.1", "1.4.3", "3.3.1", "3.3.2", "4.1.2"]
+  notes:
+    - The label's htmlFor matches the control's id, so the label is the
+      control's accessible name.
+    - aria-describedby lists the error id first, then the description id, then
+      any caller-supplied ids.
+    - error sets aria-invalid on the control. The browser's own validation is
+      shown with :user-invalid styling by the control's component and is not
+      mirrored into aria-invalid.
+    - The required star is aria-hidden; the native required attribute is what
+      assistive technology announces.
+    - No interaction of its own. Keyboard behaviour, focus and target size
+      belong to the control.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: true
+  alternatives:
+    - id: input
+      when: The control is a single-line text input. Input is a Field already.
+  guidance:
+    do:
+      - Spread the children argument onto the control, after any props of your
+        own, so the ids win.
+      - Use it for a textarea, a select or a custom control that needs the same
+        label and messages as Input.
+    dont:
+      - Wrap an Input, ComboBox or a choice control in it. They render their own
+        label and messages.
+      - Set aria-invalid yourself. Pass error instead.
+
+tokens:
+  - foreground
+  - foreground-muted
+  - danger
+  - label-md
+  - body-sm
+
+figma:
+  syncedWith: null

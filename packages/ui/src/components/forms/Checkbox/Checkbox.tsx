@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  useId,
   useImperativeHandle,
   useRef,
   type ChangeEvent,
   type ReactElement,
 } from "react";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { useIsomorphicLayoutEffect } from "../../../hooks/useIsomorphicLayoutEffect";
 import { useCheckboxGroupContext } from "../CheckboxGroup/context";
 import { checkboxStyles } from "./styles";
@@ -25,7 +25,8 @@ import type { ICheckboxProps } from "./types";
  * wraps the box and the text, so the whole row toggles it.
  *
  * Inside a `CheckboxGroup`, a checkbox with a `value` takes its checked state,
- * `name`, required and invalid state from the group.
+ * required and invalid state from the group, and its `name` and `form` unless
+ * it sets its own.
  *
  *
  * WHY NOT `useControllableState`
@@ -53,6 +54,7 @@ const Checkbox = ({
   indeterminate = false,
   value,
   name,
+  form,
   checked,
   defaultChecked,
   required,
@@ -65,17 +67,24 @@ const Checkbox = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: ICheckboxProps): ReactElement => {
-  const generatedId = useId();
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
+  const {
+    controlId: inputId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError,
+    describedBy,
+  } = useFieldIds({
+    id,
+    description,
+    error,
+    "aria-describedby": ariaDescribedBy,
+  });
 
   const group = useCheckboxGroupContext();
   // Membership needs a value to put in the group's array.
   const member = group !== null && value !== undefined ? group : null;
 
-  const hasError = error != null && error !== false;
-  const hasDescription = description != null && description !== false;
   const invalid = hasError || (member?.invalid ?? false);
   const slots = checkboxStyles({ invalid });
 
@@ -103,20 +112,6 @@ const Checkbox = ({
     }
   };
 
-  // Same composition and order as `Input`: error, then description, then
-  // whatever the caller already associated.
-  const describedBy =
-    [
-      hasError ? errorId : null,
-      hasDescription ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (entry): entry is string =>
-          typeof entry === "string" && entry.length > 0,
-      )
-      .join(" ") || undefined;
-
   const isRequired = member !== null ? member.required : required;
   const memberChecked =
     member !== null && value !== undefined
@@ -134,6 +129,7 @@ const Checkbox = ({
             type="checkbox"
             value={value}
             name={name ?? member?.name}
+            form={form ?? member?.form}
             // A member is controlled by the group; it never takes a default.
             checked={memberChecked ?? checked}
             defaultChecked={member !== null ? undefined : defaultChecked}

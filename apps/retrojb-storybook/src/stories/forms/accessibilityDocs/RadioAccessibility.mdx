@@ -84,6 +84,13 @@ the keyboard, but nothing names that group. A screen reader announces "Express,
 radio button, 2 of 2" with no question attached. Wrap them in a `RadioGroup`, or
 in your own `<fieldset>` + `<legend>`.
 
+### The browser's own validation
+
+A `required` control the user leaves unchecked gets the danger border on its
+circle through `:user-invalid`, once they have interacted with it or tried to
+submit. Hover keeps the danger border. `aria-invalid` follows `error` only,
+because the browser reports its own validation.
+
 ## Colors
 
 Measured against the default palette.

@@ -187,8 +187,17 @@ const comboBoxStyle = tv({
       // `border-border-strong` at 4.26:1 and `border-danger` at 6.53:1 both
       // clear 1.4.11, which applies to the field's boundary because the boundary
       // is what identifies the control.
+      //
+      // `has-[input:user-invalid]` shows the browser's own validation, a
+      // `required` combobox left empty, once the user has left the field or
+      // tried to submit. The hidden input is barred from validation, so only
+      // the visible one can match. The focused form is repeated so a focused
+      // invalid field stays red.
       false: {
-        field: "border-border-strong has-[input:focus-visible]:border-accent",
+        field: [
+          "border-border-strong has-[input:focus-visible]:border-accent",
+          "has-[input:user-invalid]:border-danger has-[input:focus-visible:user-invalid]:border-danger",
+        ],
       },
       true: { field: "border-danger" },
     },

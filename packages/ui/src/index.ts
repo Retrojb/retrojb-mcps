@@ -41,6 +41,22 @@ export {
   type TabGroupVariants,
 } from "./components/navigation/TabGroup";
 
+/*
+ * Field — a label, helper text and error message wired to one form control by
+ * generated ids.
+ *
+ * `children` is a function: it receives `id`, `aria-describedby`,
+ * `aria-invalid` and `required`, and you spread them onto your control. Field
+ * does not style the control. `Input` is a Field around a styled `<input>`.
+ */
+export {
+  Field,
+  fieldStyles,
+  type FieldVariants,
+  type IFieldControlProps,
+  type IFieldProps,
+} from "./components/forms/Field";
+
 export {
   Input,
   inputStyle,

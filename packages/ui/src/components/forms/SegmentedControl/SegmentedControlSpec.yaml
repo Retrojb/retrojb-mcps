@@ -63,6 +63,17 @@ api:
         Shared by every radio. A generated name is used when omitted, and is
         submitted too inside a form: pass name when the value belongs in
         FormData.
+    form:
+      type: "string"
+      note: >-
+        The id of the form every radio belongs to, for a control rendered
+        outside the form's markup.
+    required:
+      values: [true, false]
+      default: false
+      note: >-
+        Set natively on every radio, so the browser blocks submission until a
+        segment is selected. The track takes the danger border on :user-invalid.
 
 accessibility:
   element: fieldset
@@ -92,6 +103,9 @@ accessibility:
     - Selected is shown by shape, fill and weight together, not colour alone.
     - Unlike RadioGroup, the selection is React state in both modes, so
       form.reset() does not restore defaultValue.
+    - With required and nothing selected, the browser's validation marks the
+      radios :user-invalid after a submit attempt and the track border turns
+      danger. That state is the browser's to announce; aria-invalid is not set.
 
 usage:
   standalone: true

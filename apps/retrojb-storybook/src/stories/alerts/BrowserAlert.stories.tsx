@@ -32,13 +32,14 @@ const meta = {
     confirmLabel: { control: "text" },
     cancelLabel: { control: "text" },
     open: { table: { disable: true } },
+    onOpenChange: { table: { disable: true } },
     onClose: { table: { disable: true } },
     onConfirm: { table: { disable: true } },
     onCancel: { table: { disable: true } },
   },
   args: {
     open: false,
-    onClose: fn(),
+    onOpenChange: fn(),
     title: "Your session has expired",
     children: "Sign in again to pick up where you left off.",
   },
@@ -124,6 +125,7 @@ export const LongMessage: Story = {
 // `args.open` rides along in the spread and is overridden by the explicit `open`
 // below, which is passed after it.
 const TriggerDemo = ({
+  onOpenChange,
   onClose,
   onConfirm,
   onCancel,
@@ -132,9 +134,16 @@ const TriggerDemo = ({
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<string>("");
 
+  // Called by the dialog on every close: Escape, or a default action.
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+    onClose?.();
+  };
+
+  // The custom actions below close the dialog themselves, as a caller does.
   const close = () => {
     setOpen(false);
-    onClose();
   };
 
   return (
@@ -154,7 +163,7 @@ const TriggerDemo = ({
       <BrowserAlert
         {...args}
         open={open}
-        onClose={close}
+        onOpenChange={handleOpenChange}
         {...(onConfirm === undefined
           ? {}
           : {

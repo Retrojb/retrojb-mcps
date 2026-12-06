@@ -38,6 +38,12 @@ exports:
 api:
   extends: "Omit<ComponentPropsWithRef<'input'>, 'size'>"
   required: [label]
+  props:
+    onValueChange:
+      type: "(value: string) => void"
+      note: >-
+        Called with the new string on every change, after onChange. The
+        package's change convention, shared with ComboBox and the groups.
   variants:
     size:
       values: [sm, md, lg]
@@ -77,10 +83,13 @@ accessibility:
     - The required asterisk is decorative and aria-hidden; the required
       attribute is what is announced.
     - Focus changes the border colour as well as the outline.
+    - The browser's own validation (required, type, pattern) shows as the danger
+      border through :user-invalid once the user has interacted or tried to
+      submit. aria-invalid follows error only.
 
 usage:
   standalone: true
-  composes: []
+  composes: [field]
   nativeElement: true
 
 tokens:

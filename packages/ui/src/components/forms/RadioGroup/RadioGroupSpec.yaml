@@ -77,6 +77,11 @@ api:
     required:
       values: [true, false]
       note: One radio must be selected.
+    form:
+      type: "string"
+      note: >-
+        The id of the form every radio belongs to. Always the group's, because a
+        radio with another form owner leaves the native group.
 
 accessibility:
   element: fieldset
@@ -99,6 +104,8 @@ accessibility:
     - The legend is the accessible name, wired with aria-labelledby.
     - A group error turns every member invalid, so it is announced on each
       radio.
+    - The browser's own required check shows as the danger border on each radio
+      through :user-invalid. aria-invalid follows error only.
 
 usage:
   standalone: true

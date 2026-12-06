@@ -82,6 +82,12 @@ const segmentedControlStyles = tv({
     track: [
       "max-w-full items-stretch gap-(--space-1) p-(--space-1)",
       "rounded-control border border-border-strong bg-surface-base",
+      /*
+       * A `required` control with nothing selected, once the user has tried to
+       * submit: the browser marks the radios `:user-invalid` and the track takes
+       * the danger edge, 8.91 / 9.00:1 against `--surface-base`.
+       */
+      "has-[input:user-invalid]:border-danger",
     ],
     /*
      * The disabled look lives here rather than on the input so the fill and

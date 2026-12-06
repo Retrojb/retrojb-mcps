@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ChangeEvent, type ReactElement } from "react";
+import { type ChangeEvent, type ReactElement } from "react";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { toggleStyles } from "./styles";
 import type { IToggleProps } from "./types";
 
@@ -57,33 +58,26 @@ const Toggle = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: IToggleProps): ReactElement => {
-  const generatedId = useId();
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
+  const {
+    controlId: inputId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError,
+    describedBy,
+  } = useFieldIds({
+    id,
+    description,
+    error,
+    "aria-describedby": ariaDescribedBy,
+  });
 
-  const hasError = error != null && error !== false;
-  const hasDescription = description != null && description !== false;
   const slots = toggleStyles({ size, labelPosition, invalid: hasError });
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     onChange?.(event);
     onCheckedChange?.(event.target.checked);
   };
-
-  // Same composition and order as `Checkbox` and `Input`: error, then
-  // description, then whatever the caller already associated.
-  const describedBy =
-    [
-      hasError ? errorId : null,
-      hasDescription ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (entry): entry is string =>
-          typeof entry === "string" && entry.length > 0,
-      )
-      .join(" ") || undefined;
 
   const labelText = (
     <span className={slots.label()}>

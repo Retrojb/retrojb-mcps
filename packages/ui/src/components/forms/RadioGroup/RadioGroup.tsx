@@ -2,11 +2,11 @@
 
 import {
   useCallback,
-  useId,
   useMemo,
   type KeyboardEvent,
   type ReactElement,
 } from "react";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { DynamicContainer } from "../../containers/dynamicContainer/DynamicContainer";
 import { Radio } from "../Radio/Radio";
 import { RadioGroupContext } from "./context";
@@ -87,6 +87,7 @@ const RadioGroup = ({
   defaultValue,
   onValueChange,
   name,
+  form,
   required = false,
   disabled,
   size,
@@ -98,14 +99,17 @@ const RadioGroup = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: IRadioGroupProps): ReactElement => {
-  const generatedId = useId();
-  const legendId = `${generatedId}-label`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
-  const groupName = name ?? `${generatedId}-name`;
+  const {
+    baseId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError,
+    describedBy,
+  } = useFieldIds({ description, error, "aria-describedby": ariaDescribedBy });
+  const legendId = `${baseId}-label`;
+  const groupName = name ?? `${baseId}-name`;
 
-  const hasError = error != null && error !== false;
-  const hasDescription = description != null && description !== false;
   const slots = radioGroupStyles({ labelHidden });
 
   const select = useCallback(
@@ -118,6 +122,7 @@ const RadioGroup = ({
   const context = useMemo<IRadioGroupContextValue>(
     () => ({
       name: groupName,
+      form,
       value,
       defaultValue,
       select,
@@ -125,7 +130,7 @@ const RadioGroup = ({
       invalid: hasError,
       size,
     }),
-    [groupName, value, defaultValue, select, required, hasError, size],
+    [groupName, form, value, defaultValue, select, required, hasError, size],
   );
 
   /*
@@ -163,24 +168,14 @@ const RadioGroup = ({
     next.click();
   };
 
-  // Error first, then description, then the caller's — the order `Input` uses.
-  const describedBy =
-    [
-      hasError ? errorId : null,
-      hasDescription ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (entry): entry is string =>
-          typeof entry === "string" && entry.length > 0,
-      )
-      .join(" ") || undefined;
-
   return (
     <RadioGroupContext value={context}>
       <fieldset
         {...props}
         role="radiogroup"
+        // On the fieldset too, so it is listed in the form's `elements`. The
+        // attribute does not reach the radios inside; context does that.
+        form={form}
         disabled={disabled}
         aria-labelledby={legendId}
         aria-describedby={describedBy}

@@ -29,6 +29,15 @@ interface IInputProps
 
   /** Wrapper class. `className` goes to the input itself. */
   readonly rootClassName?: string;
+
+  /**
+   * Called with the input's new value on every change, after `onChange`.
+   *
+   * The package's convention for value changes, shared with `ComboBox`,
+   * `RadioGroup` and `SegmentedControl`. Pair it with `value` to control the
+   * input, or with `defaultValue` to observe an uncontrolled one.
+   */
+  readonly onValueChange?: (value: string) => void;
 }
 
 export type { IInputProps };

@@ -70,6 +70,11 @@ accessibility:
     - Radios outside a group that share a name still form a native group, but
       have no group label for a screen reader user.
     - The label wraps the circle and the text, so the whole row selects it.
+    - Inside a RadioGroup the group's name and form always win, because a radio
+      with either one different would leave the native group.
+    - A required control the user leaves unchecked, or tries to submit
+      unchecked, gets the danger border through :user-invalid. aria-invalid
+      follows error only, because the browser reports its own validation.
 
 usage:
   standalone: false

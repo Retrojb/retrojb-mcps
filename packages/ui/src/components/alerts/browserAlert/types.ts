@@ -2,24 +2,57 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import type { BrowserAlertVariants } from "./styles";
 
-interface IBrowserAlertProps
-  extends
-    Omit<ComponentPropsWithRef<"dialog">, "children" | "open" | "title">,
-    BrowserAlertVariants {
-  /** Whether the dialog is open. Controlled — the caller owns this. */
-  readonly open: boolean;
+/**
+ * The close callback, named the package's way. `onOpenChange` is the one to
+ * pass; `onClose` is kept for existing callers. At least one is required.
+ */
+type IBrowserAlertCloseProps =
+  | {
+      /**
+       * Called with `false` whenever the dialog closes, by any route: the
+       * default confirm or cancel action, Escape, or a programmatic `close()`.
+       * Set `open` to the value it receives.
+       *
+       * Escape is the one that catches people out. The platform closes a modal
+       * `<dialog>` on Escape whether or not React knows about it, so without
+       * this the element would be shut while `open` stayed `true` and the
+       * dialog could never be reopened. Closing on Escape is not optional,
+       * either — trapping the user inside with no keyboard way out is WCAG
+       * 2.1.2.
+       */
+      readonly onOpenChange: (open: boolean) => void;
+      /**
+       * Called whenever the dialog closes, alongside `onOpenChange`.
+       *
+       * @deprecated Use `onOpenChange`, which matches `Modal` and `Drawer`.
+       * Removed in 1.0.0.
+       */
+      readonly onClose?: () => void;
+    }
+  | {
+      /** See the other member of this union. */
+      readonly onOpenChange?: (open: boolean) => void;
+      /**
+       * Called whenever the dialog closes, by any route.
+       *
+       * @deprecated Use `onOpenChange`, which matches `Modal` and `Drawer`.
+       * Removed in 1.0.0.
+       */
+      readonly onClose: () => void;
+    };
 
+interface IBrowserAlertOwnProps
+  extends
+    Omit<
+      ComponentPropsWithRef<"dialog">,
+      "children" | "open" | "title" | "onClose"
+    >,
+    BrowserAlertVariants {
   /**
-   * Called whenever the dialog closes, by any route: the confirm button, the cancel
-   * button, or Escape.
-   *
-   * Escape is the one that catches people out. The platform closes a modal `<dialog>`
-   * on Escape whether or not React knows about it, so without this the element would
-   * be shut while `open` stayed `true` and the dialog could never be reopened.
-   * Closing on Escape is not optional, either — trapping the user inside with no
-   * keyboard way out is WCAG 2.1.2.
+   * Whether the dialog is open. Controlled: the caller owns this, and sets it
+   * to `false` from `onOpenChange`.
    */
-  readonly onClose: () => void;
+  readonly open: boolean;
 
   /**
    * The headline. Required, because it is the dialog's accessible name.
@@ -57,7 +90,7 @@ interface IBrowserAlertProps
    *
    * It does not close the dialog for you. The caller owns `open`, so an action that
    * needs to stay open — a request in flight, a validation failure — can leave it
-   * open, and one that is done calls `onClose` itself.
+   * open, and one that is done sets `open` to `false` itself.
    */
   readonly onConfirm?: () => void;
 
@@ -74,5 +107,8 @@ interface IBrowserAlertProps
   /** Class for the inner box. `className` goes to the `<dialog>` shell. */
   readonly boxClassName?: string;
 }
+
+/** `BrowserAlert`'s props: the dialog's own props plus a close callback. */
+type IBrowserAlertProps = IBrowserAlertOwnProps & IBrowserAlertCloseProps;
 
 export type { IBrowserAlertProps };

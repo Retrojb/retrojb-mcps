@@ -165,6 +165,13 @@ interface IUseComboBoxOptions<TOption> {
 
   /** Name for the hidden input, so the value reaches `FormData`. */
   readonly name?: string | undefined;
+
+  /**
+   * The id of the `<form>` the combobox belongs to, for one rendered outside
+   * that form's markup. Set on the hidden input, which submits the value, and
+   * on the visible one, so `required` is checked when that form submits.
+   */
+  readonly form?: string | undefined;
 }
 
 type ComboBoxOptionProps = ComponentPropsWithRef<"li"> & {
@@ -284,6 +291,7 @@ const useComboBox = <TOption>(
     id,
     inputRef: callerInputRef,
     name,
+    form,
   } = options;
 
   const generatedId = useId();
@@ -804,6 +812,7 @@ const useComboBox = <TOption>(
       value: query,
       disabled,
       required,
+      form,
 
       // Present whether open or closed. A combobox with no `aria-expanded` is
       // announced as a plain text field (WCAG 4.1.2).
@@ -1032,6 +1041,7 @@ const useComboBox = <TOption>(
       query,
       disabled,
       required,
+      form,
       isOpen,
       listboxId,
       autocomplete,
@@ -1186,9 +1196,10 @@ const useComboBox = <TOption>(
     (): ComponentPropsWithRef<"input"> => ({
       type: "hidden",
       ...(name === undefined ? {} : { name }),
+      ...(form === undefined ? {} : { form }),
       value: selectedValue ?? "",
     }),
-    [name, selectedValue],
+    [name, form, selectedValue],
   );
 
   return {

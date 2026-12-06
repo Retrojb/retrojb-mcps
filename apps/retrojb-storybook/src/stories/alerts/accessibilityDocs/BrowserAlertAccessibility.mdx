@@ -21,7 +21,7 @@ the component with the least accessibility code in it, because it is a real
 | 1.4.3 Contrast (Minimum)     | AA    | Title and message 20.31 / 13.46:1; tone labels 7.04–16.43:1                           |
 | 1.4.10 Reflow                | AA    | The action row wraps; the shell keeps a 2rem gap to the viewport at any zoom          |
 | 1.4.11 Non-text Contrast     | AA    | Tone bar 8.82–9.77:1; box edge `--border-strong`                                      |
-| 2.1.2 No Keyboard Trap       | A     | Escape closes it, and `onClose` keeps React's state in step when it does              |
+| 2.1.2 No Keyboard Trap       | A     | Escape closes it, and `onOpenChange` keeps React's state in step when it does         |
 | 2.4.3 Focus Order            | A     | Cancel precedes confirm in the DOM, so the safe option comes first                    |
 | 2.4.6 Headings and Labels    | AA    | `title` is a required prop — a dialog with no name is announced as just "dialog"      |
 | 2.4.7 Focus Visible          | AA    | The buttons are the package's `Button`, with its shared 2px outline                   |
@@ -69,15 +69,18 @@ Use it for what the name says. A dialog that is merely _modal_ — a form, a dat
 picker, a settings panel — should be `role="dialog"`, and this is the wrong
 component for it.
 
-### Escape is not optional, and it needs `onClose`
+### Escape is not optional, and it needs `onOpenChange`
 
 The platform closes a modal `<dialog>` on Escape whether or not React knows
 about it. So without a `close` listener the element would be shut while `open`
 stayed `true`, and the dialog could never be reopened — the classic
 controlled-dialog desync.
 
-`onClose` is therefore a required prop, and it fires for every route out:
-Escape, either button, or a programmatic `close()`. One handler, all exits.
+`onOpenChange` is therefore required, and it is called with `false` for every
+route out: Escape, either default button, or a programmatic `close()`. One
+handler, all exits. The older `onClose` still works and is called alongside it,
+but it is deprecated and removed in 1.0.0; a dialog needs one of the two to
+compile.
 
 Not offering Escape is not an option either. A modal with no keyboard way out is
 a keyboard trap (2.1.2).
@@ -99,7 +102,7 @@ button, so the control that does the irreversible thing looks like it does.
 ```tsx
 <BrowserAlert
   open={open}
-  onClose={() => setOpen(false)}
+  onOpenChange={setOpen}
   tone="danger"
   title="Delete workspace?"
   confirmLabel="Delete"
@@ -118,8 +121,8 @@ asks for when an action is irreversible.
 
 On purpose. The caller owns `open`, so an action that needs to stay open — a
 request in flight, a validation failure that has to be reported in place — can
-leave it open, and one that is done calls `onClose` itself. Omit `onConfirm` and
-the button just closes.
+leave it open, and one that is done sets `open` to `false` itself. Omit
+`onConfirm` and the button just closes.
 
 ### The title is required, and it is the accessible name
 

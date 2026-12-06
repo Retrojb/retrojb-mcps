@@ -78,6 +78,9 @@ accessibility:
       target.
     - error sets aria-invalid and the danger border together.
     - Uncontrolled state stays in the DOM, so form.reset() works.
+    - A required control the user leaves unchecked, or tries to submit
+      unchecked, gets the danger border through :user-invalid. aria-invalid
+      follows error only, because the browser reports its own validation.
 
 usage:
   standalone: true

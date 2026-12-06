@@ -63,6 +63,13 @@ The native `disabled` attribute takes the input out of the tab order. The row
 dims with `has-[input:disabled]:opacity-60`, which also matches an input
 disabled by an ancestor `<fieldset disabled>`.
 
+### The browser's own validation
+
+A `required` control the user leaves unchecked gets the danger border on its box
+through `:user-invalid`, once they have interacted with it or tried to submit.
+Hover keeps the danger border. `aria-invalid` follows `error` only, because the
+browser reports its own validation.
+
 ## Colors
 
 Measured against the default palette.

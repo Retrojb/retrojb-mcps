@@ -53,6 +53,19 @@ interface ISegmentedControlProps
    * inside a `<form>`; pass `name` whenever the value belongs in `FormData`.
    */
   readonly name?: string;
+  /**
+   * The id of the `<form>` every radio belongs to, for a control rendered
+   * outside that form's markup.
+   */
+  readonly form?: string;
+  /**
+   * A segment must be selected before the form submits. Set natively on every
+   * radio, which the browser treats as "one of these", as on `RadioGroup`.
+   * Only matters with no `defaultValue`, because a selection cannot be cleared.
+   *
+   * @default false
+   */
+  readonly required?: boolean;
 }
 
 export type { ISegmentedControlOption, ISegmentedControlProps };

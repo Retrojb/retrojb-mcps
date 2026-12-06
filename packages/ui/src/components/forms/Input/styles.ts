@@ -50,7 +50,17 @@ const inputStyle = tv({
       // `border-border-strong` at 4.26:1 and `border-danger` at 6.53:1 both
       // clear 1.4.11, which applies to the input's boundary because the boundary
       // is what identifies the control.
-      false: { control: "border-border-strong focus-visible:border-accent" },
+      //
+      // `user-invalid:` shows the browser's own validation (`required`,
+      // `type="email"`, `pattern`) once the user has interacted with the field
+      // or tried to submit, never on first render. The focus variant is
+      // repeated with it so a focused invalid field stays red.
+      false: {
+        control: [
+          "border-border-strong focus-visible:border-accent",
+          "user-invalid:border-danger focus-visible:user-invalid:border-danger",
+        ],
+      },
       true: { control: "border-danger" },
     },
 

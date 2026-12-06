@@ -92,6 +92,13 @@ option disables that radio only, and the arrow keys skip it. Both dim with
 from the contrast criteria; the selection stays readable because the shape cue
 does not depend on contrast.
 
+### Required
+
+`required` is set natively on every radio, which the browser reads as "one of
+these". With nothing selected, a submit attempt is blocked, the radios match
+`:user-invalid`, and the track border turns `--danger` (8.91 / 9.00:1 on
+`--surface-base`). `aria-invalid` is not set; the browser reports the state.
+
 ### Known gaps
 
 - Segments do not wrap or truncate. A long set in a narrow container overflows

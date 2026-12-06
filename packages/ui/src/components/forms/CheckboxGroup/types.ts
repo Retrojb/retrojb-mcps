@@ -52,6 +52,11 @@ interface ICheckboxGroupProps
   /** The `name` every member checkbox submits under. */
   readonly name?: string;
   /**
+   * The id of the `<form>` every member checkbox belongs to, for a group
+   * rendered outside that form's markup. A member's own `form` wins.
+   */
+  readonly form?: string;
+  /**
    * At least one checkbox must be checked.
    *
    * Native `required` on a checkbox means *that* checkbox must be checked, so
@@ -74,6 +79,8 @@ interface ICheckboxGroupProps
 /** What a group shares with the `Checkbox` elements inside it. */
 interface ICheckboxGroupContextValue {
   readonly name: string | undefined;
+  /** The `form` every member submits with, unless it sets its own. */
+  readonly form: string | undefined;
   readonly value: readonly string[];
   readonly toggle: (value: string, checked: boolean) => void;
   /** The computed per-checkbox `required` — see `ICheckboxGroupProps.required`. */

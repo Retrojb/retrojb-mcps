@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ChangeEvent, type ReactElement } from "react";
+import { type ChangeEvent, type ReactElement } from "react";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { useRadioGroupContext } from "../RadioGroup/context";
 import { radioStyles } from "./styles";
 import type { IRadioProps } from "./types";
@@ -35,12 +36,14 @@ import type { IRadioProps } from "./types";
  * ever fires when it becomes checked, so the boolean would always be `true`.
  *
  *
- * WHY THE GROUP'S `name` WINS
+ * WHY THE GROUP'S `name` AND `form` WIN
  *
  * `Checkbox` lets its own `name` override the group's. A radio cannot: a member
  * with a different `name` silently becomes a separate native group, with its own
  * tab stop and its own selection, while still looking like part of this one. So
- * inside a group the group's `name` is used and the radio's is ignored.
+ * inside a group the group's `name` is used and the radio's is ignored. `form`
+ * follows the same rule, because the browser groups radios by form owner as
+ * well as by name.
  */
 const Radio = ({
   label,
@@ -48,6 +51,7 @@ const Radio = ({
   error,
   value,
   name,
+  form,
   checked,
   defaultChecked,
   required,
@@ -59,15 +63,22 @@ const Radio = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: IRadioProps): ReactElement => {
-  const generatedId = useId();
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
+  const {
+    controlId: inputId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError,
+    describedBy,
+  } = useFieldIds({
+    id,
+    description,
+    error,
+    "aria-describedby": ariaDescribedBy,
+  });
 
   const group = useRadioGroupContext();
 
-  const hasError = error != null && error !== false;
-  const hasDescription = description != null && description !== false;
   const invalid = hasError || (group?.invalid ?? false);
   const slots = radioStyles({ size: size ?? group?.size, invalid });
 
@@ -77,20 +88,6 @@ const Radio = ({
       group.select(value);
     }
   };
-
-  // Same composition and order as `Input`: error, then description, then
-  // whatever the caller already associated.
-  const describedBy =
-    [
-      hasError ? errorId : null,
-      hasDescription ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (entry): entry is string =>
-          typeof entry === "string" && entry.length > 0,
-      )
-      .join(" ") || undefined;
 
   /*
    * A member is controlled by the group when the group is, and otherwise takes
@@ -122,6 +119,7 @@ const Radio = ({
             type="radio"
             value={value}
             name={group !== null ? group.name : name}
+            form={group !== null ? group.form : form}
             checked={resolvedChecked}
             defaultChecked={resolvedDefaultChecked}
             required={group !== null ? group.required : required}

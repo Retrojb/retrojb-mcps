@@ -71,6 +71,11 @@ api:
       note: >-
         At least one box must be checked. Native required is set on every member
         only while none is checked.
+    form:
+      type: "string"
+      note: >-
+        The id of the form every member belongs to, for a group rendered outside
+        the form's markup. A member's own form wins.
     selectAllLabel:
       type: "ReactNode"
       note: >-
@@ -90,6 +95,8 @@ accessibility:
     - A group error turns every member invalid, so it is announced on each box.
     - The browser message for required reads as if the first box were mandatory.
       Pair it with a description saying "Choose at least one".
+    - The browser's own required check shows as the danger border on each box
+      through :user-invalid. aria-invalid follows error only.
 
 usage:
   standalone: true

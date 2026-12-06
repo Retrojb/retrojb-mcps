@@ -183,3 +183,27 @@ const FormDemo = (args: ComponentProps<typeof SegmentedControl>) => {
     </form>
   );
 };
+
+/**
+ * `required` with no `defaultValue`. Press **Apply** without choosing a range:
+ * the browser blocks the submit and the track takes the danger border through
+ * `:user-invalid`. Once a segment is chosen the requirement is met, and it
+ * cannot be cleared again.
+ */
+export const Required: Story = {
+  args: {
+    defaultValue: null,
+    required: true,
+  },
+  render: (args) => (
+    <form
+      className="flex flex-col items-start gap-(--space-4)"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <SegmentedControl {...args} />
+      <Button text="Apply" type="submit" />
+    </form>
+  ),
+};

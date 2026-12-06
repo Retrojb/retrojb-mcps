@@ -65,6 +65,8 @@ const SegmentedControl = ({
   defaultValue = null,
   onValueChange,
   name,
+  form,
+  required = false,
   disabled,
   size,
   fullWidth,
@@ -139,6 +141,9 @@ const SegmentedControl = ({
     <fieldset
       {...props}
       role="radiogroup"
+      // On the fieldset too, so it is listed in the form's `elements`. The
+      // attribute does not reach the radios inside, so each one gets it below.
+      form={form}
       disabled={disabled}
       aria-labelledby={legendId}
       onKeyDown={handleKeyDown}
@@ -146,6 +151,10 @@ const SegmentedControl = ({
     >
       <legend id={legendId} className={slots.legend()}>
         {label}
+        {required ? (
+          // The radios carry the real `required`; this marker is decorative.
+          <span aria-hidden="true"> *</span>
+        ) : null}
       </legend>
       <div className={slots.track()}>
         {options.map((option) => (
@@ -153,6 +162,8 @@ const SegmentedControl = ({
             <input
               type="radio"
               name={groupName}
+              form={form}
+              required={required}
               value={option.value}
               checked={value === option.value}
               disabled={option.disabled}

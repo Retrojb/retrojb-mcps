@@ -91,6 +91,11 @@ api:
     blurBehaviour:
       values: [revert, clear, keep]
       note: What happens to an uncommitted query on blur.
+    form:
+      type: "string"
+      note: >-
+        The id of the form the combobox belongs to. Set on the hidden input that
+        submits the value and on the visible one, so required is checked too.
   defaults:
     showClear: true
     showToggle: true
@@ -138,6 +143,8 @@ accessibility:
     - Value and inputValue are separate state. value is the committed selection
       and reaches FormData through a hidden input when name is set.
     - Clear and toggle buttons are tabIndex -1, so the field is one tab stop.
+    - A required combobox left empty gets the danger border through
+      :user-invalid on the visible input. aria-invalid follows error only.
     - A permanently mounted role="status" region announces the result count.
     - Escape and Enter only stop the event when they act, so a ComboBox inside a
       BrowserAlert does not trap the dialog's Escape.

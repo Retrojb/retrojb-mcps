@@ -76,6 +76,11 @@ accessibility:
       at least 24px tall.
     - Checked and error states do not rely on colour alone; a glyph and an
       aria-invalid message accompany them.
+    - Inside a CheckboxGroup a member takes the group's name and form unless it
+      sets its own.
+    - A required control the user leaves unchecked, or tries to submit
+      unchecked, gets the danger border through :user-invalid. aria-invalid
+      follows error only, because the browser reports its own validation.
 
 usage:
   standalone: true

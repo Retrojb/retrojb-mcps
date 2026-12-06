@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useId, useMemo, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 import { useControllableState } from "../../../hooks/useControllableState";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { DynamicContainer } from "../../containers/dynamicContainer/DynamicContainer";
 import { Checkbox } from "../Checkbox/Checkbox";
 import { CheckboxGroupContext } from "./context";
@@ -66,6 +67,7 @@ const CheckboxGroup = ({
   defaultValue = EMPTY,
   onValueChange,
   name,
+  form,
   required = false,
   disabled,
   selectAllLabel,
@@ -76,12 +78,9 @@ const CheckboxGroup = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: ICheckboxGroupProps): ReactElement => {
-  const generatedId = useId();
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
+  const { descriptionId, errorId, hasDescription, hasError, describedBy } =
+    useFieldIds({ description, error, "aria-describedby": ariaDescribedBy });
 
-  const hasError = error != null && error !== false;
-  const hasDescription = description != null && description !== false;
   const slots = checkboxGroupStyles();
 
   /*
@@ -116,12 +115,13 @@ const CheckboxGroup = ({
   const context = useMemo<ICheckboxGroupContextValue>(
     () => ({
       name,
+      form,
       value,
       toggle,
       required: required && value.length === 0,
       invalid: hasError,
     }),
-    [name, value, toggle, required, hasError],
+    [name, form, value, toggle, required, hasError],
   );
 
   /*
@@ -146,23 +146,13 @@ const CheckboxGroup = ({
     setValue(checked ? [...kept, ...enabledValues] : kept);
   };
 
-  // Error first, then description, then the caller's — the order `Input` uses.
-  const describedBy =
-    [
-      hasError ? errorId : null,
-      hasDescription ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (entry): entry is string =>
-          typeof entry === "string" && entry.length > 0,
-      )
-      .join(" ") || undefined;
-
   return (
     <CheckboxGroupContext value={context}>
       <fieldset
         {...props}
+        // On the fieldset too, so it is listed in the form's `elements`. The
+        // attribute does not reach the checkboxes inside; context does that.
+        form={form}
         disabled={disabled}
         aria-describedby={describedBy}
         className={slots.root({ class: className })}

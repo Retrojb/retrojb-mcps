@@ -80,11 +80,11 @@ import { Button, Input, Link } from "@retrojb/ui";
 `Table` renders a TanStack Table v9 instance. It does not build one — which
 features a table registers, where its sorting state lives, whether filtering
 happens here or on a server are all decisions TanStack models well and a wrapper
-can only obscure. `@tanstack/react-table` is an **optional peer** dependency for the same
-reason the instance is a prop: its type crosses this boundary, and two copies in
-one tree means two structurally identical types that TypeScript will not accept
-for each other. It is imported from `@retrojb/ui/table`, not the root, so an app
-without tables never needs TanStack installed.
+can only obscure. `@tanstack/react-table` is an **optional peer** dependency for
+the same reason the instance is a prop: its type crosses this boundary, and two
+copies in one tree means two structurally identical types that TypeScript will
+not accept for each other. It is imported from `@retrojb/ui/table`, not the
+root, so an app without tables never needs TanStack installed.
 
 ```tsx
 import { Table } from "@retrojb/ui/table";
@@ -301,10 +301,22 @@ documented as insufficient without one.
 
 ## Server and client components
 
-All four components are client modules — `Input` and `Table` call `useId`, and
-`Table` also holds a context. The variant functions are not, and the split is
-deliberate: `"use client"` marks everything a module exports as client-only, so
-had `linkStyle()` lived in `Link.tsx` it could not be called from a server
+`"use client"` is a React Server Components (RSC) directive. In an RSC app such
+as Next.js App Router, components render on the server by default, and a server
+component cannot use state, effects, context, `useId`-driven wiring or event
+handlers. The directive marks a module as the point where the client bundle
+starts: the module and everything it imports are sent to the browser and
+hydrated there.
+
+A component module carries the directive when it uses any of those: every form
+control, `Button`, `Link`, the alerts, the cards, `Drawer`, `Modal`, `TabGroup`,
+`Table` and `RetroUIProvider`. Components that render static markup have no
+directive and stay server components: `Tag`, `PageGrid`, `GridItem` and the
+typography components. They still work inside client components.
+
+The variant functions are never client modules, and the split is deliberate:
+`"use client"` marks everything a module exports as client-only, so had
+`linkStyle()` lived in `Link.tsx` it could not be called from a server
 component, which is the default in App Router and where the
 `<NextLink className={linkStyle()}>` example above normally sits.
 
@@ -320,6 +332,14 @@ import { linkStyle } from "@retrojb/ui"; // fine on the server
 A barrel does not collapse the boundary — `index.ts` carries no directive of its
 own, and importing a client module from server code is allowed; it is _calling_
 an export of one that is not.
+
+### Apps without server components
+
+In an app that does not use RSC, such as a Vite SPA or a plain React Router app,
+everything already runs in the browser. The directive is a string expression
+with no effect there, and you do not need to configure anything. Some bundlers,
+Vite among them, may log that they ignored a module-level directive. That
+warning is harmless.
 
 ## Notes on the build
 

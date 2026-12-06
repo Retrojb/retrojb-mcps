@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, type ReactElement } from "react";
+import { type ReactElement } from "react";
 
 import { useComboBox } from "../../../hooks/useComboBox";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { OptionContent } from "./OptionContent";
 import { comboBoxStyle } from "./styles";
 import type { IComboBoxProps } from "./types";
@@ -61,7 +62,20 @@ const ComboBox = <TOption,>({
   id,
   ...hookOptions
 }: IComboBoxProps<TOption>): ReactElement => {
-  const generatedId = useId();
+  const {
+    baseId: generatedId,
+    controlId: inputId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError: invalid,
+    describedBy,
+  } = useFieldIds({
+    id,
+    description,
+    error,
+    "aria-describedby": ariaDescribedBy,
+  });
 
   /*
    * A caller-supplied `id` is the input's own id, matching `Input`, and doubles
@@ -72,11 +86,6 @@ const ComboBox = <TOption,>({
    * as soon as a field appears twice on a page.
    */
   const baseId = id ?? generatedId;
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
-
-  const invalid = error != null && error !== false;
 
   const combo = useComboBox<TOption>({
     ...hookOptions,
@@ -109,24 +118,6 @@ const ComboBox = <TOption,>({
   } = combo;
 
   const { required, name } = hookOptions;
-
-  /*
-   * Both messages are announced, and a caller-supplied `aria-describedby` is
-   * kept rather than replaced — dropping it would break any tooltip or hint the
-   * app has already associated with this field. Order matters: the error is
-   * listed first so it is read before the helper text.
-   */
-  const describedBy =
-    [
-      invalid ? errorId : null,
-      description != null ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (value): value is string =>
-          typeof value === "string" && value.length > 0,
-      )
-      .join(" ") || undefined;
 
   const hasSomethingToClear = inputValue !== "" || selectedValue !== null;
 
@@ -245,7 +236,7 @@ const ComboBox = <TOption,>({
         </ul>
       </div>
 
-      {description != null ? (
+      {hasDescription ? (
         <p className={slots.description()} id={descriptionId}>
           {description}
         </p>

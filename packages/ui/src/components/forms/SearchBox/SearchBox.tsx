@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, type ReactElement } from "react";
+import { type ReactElement } from "react";
 
 import { useComboBox } from "../../../hooks/useComboBox";
+import { useFieldIds } from "../../../hooks/useFieldIds";
 import { OptionContent } from "../ComboBox/OptionContent";
 import { comboBoxStyle } from "../ComboBox/styles";
 import type { ISearchBoxProps } from "./types";
@@ -91,13 +92,21 @@ const SearchBox = <TOption,>({
   id,
   ...hookOptions
 }: ISearchBoxProps<TOption>): ReactElement => {
-  const generatedId = useId();
+  const {
+    baseId: generatedId,
+    controlId: inputId,
+    descriptionId,
+    errorId,
+    hasDescription,
+    hasError: invalid,
+    describedBy,
+  } = useFieldIds({
+    id,
+    description,
+    error,
+    "aria-describedby": ariaDescribedBy,
+  });
   const baseId = id ?? generatedId;
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
-
-  const invalid = error != null && error !== false;
 
   const combo = useComboBox<TOption>({
     ...hookOptions,
@@ -134,18 +143,6 @@ const SearchBox = <TOption,>({
     getOptionProps,
     getClearButtonProps,
   } = combo;
-
-  const describedBy =
-    [
-      invalid ? errorId : null,
-      description != null ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (value): value is string =>
-          typeof value === "string" && value.length > 0,
-      )
-      .join(" ") || undefined;
 
   const body = (
     <>
@@ -273,7 +270,7 @@ const SearchBox = <TOption,>({
         </ul>
       </div>
 
-      {description != null ? (
+      {hasDescription ? (
         <p className={slots.description()} id={descriptionId}>
           {description}
         </p>

@@ -7,8 +7,9 @@ status: shipped
 complexity: molecule
 description: >-
   A modal alert dialog that replaces window.alert() and window.confirm(), built
-  on a real <dialog> opened with showModal(). The caller owns `open`, and
-  onConfirm does not close the dialog; call onClose yourself when done.
+  on a real <dialog> opened with showModal(). The caller owns `open` and sets it
+  from onOpenChange, and onConfirm does not close the dialog; set `open` to
+  false yourself when done.
 
 files:
   component: packages/ui/src/components/alerts/browserAlert/BrowserAlert.tsx
@@ -43,8 +44,9 @@ exports:
 
 api:
   extends:
-    "Omit<ComponentPropsWithRef<'dialog'>, 'children' | 'open' | 'title'>"
-  required: [open, onClose, title]
+    "Omit<ComponentPropsWithRef<'dialog'>, 'children' | 'open' | 'title' |
+    'onClose'>"
+  required: [open, title]
   variants:
     tone:
       values: [info, success, danger]
@@ -53,6 +55,16 @@ api:
         danger also gives the confirm button the danger intent. Shared AlertTone
         union; there is no warning tone.
   props:
+    onOpenChange:
+      type: "(open: boolean) => void"
+      note: >-
+        Called with false on every close: the default actions, Escape, or a
+        programmatic close(). Either this or the deprecated onClose is required.
+    onClose:
+      type: "() => void"
+      note: >-
+        Deprecated. Use onOpenChange, which matches Modal and Drawer. Still
+        called on every close. Removed in 1.0.0.
     cancelLabel:
       type: "string"
       note: >-
@@ -88,8 +100,8 @@ accessibility:
       is the description. aria-modal is deliberately not set.
     - An alertdialog needs a focusable control, so the confirm button always
       renders.
-    - Escape closes the element whether or not React knows, so onClose is
-      required to keep `open` in step.
+    - Escape closes the element whether or not React knows, so onOpenChange (or
+      the deprecated onClose) is required to keep `open` in step.
 
 usage:
   standalone: true

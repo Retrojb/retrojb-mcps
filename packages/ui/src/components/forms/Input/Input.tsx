@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, type ReactElement } from "react";
+import { type ChangeEvent, type ReactElement } from "react";
 
+import { Field } from "../Field/Field";
 import { inputStyle } from "./styles";
 import type { IInputProps } from "./types";
 
@@ -13,6 +14,11 @@ import type { IInputProps } from "./types";
  * description are correct without the caller doing anything. `useId` produces
  * ids that match between server and client render, which hand-written ones do
  * not once a component appears more than once on a page.
+ *
+ * The label, description and error come from `Field`, so a `<textarea>` or a
+ * `<select>` wrapped in a `Field` lines up with it. `onValueChange` is the
+ * package's change convention, called with the new string beside the native
+ * `onChange`.
  */
 const Input = ({
   label,
@@ -24,68 +30,40 @@ const Input = ({
   rootClassName,
   id,
   required,
+  onChange,
+  onValueChange,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: IInputProps): ReactElement => {
-  const generatedId = useId();
-  const inputId = id ?? `${generatedId}-input`;
-  const descriptionId = `${generatedId}-description`;
-  const errorId = `${generatedId}-error`;
-
   const invalid = error != null && error !== false;
 
-  const slots = inputStyle({ size, invalid, labelHidden });
+  const slots = inputStyle({ size, invalid });
 
-  /*
-   * Both messages are announced, and a caller-supplied `aria-describedby` is
-   * kept rather than replaced — dropping it would break any tooltip or hint the
-   * app has already associated with this field. Order matters: the error is
-   * listed first so it is read before the helper text.
-   */
-  const describedBy =
-    [
-      invalid ? errorId : null,
-      description != null ? descriptionId : null,
-      ariaDescribedBy,
-    ]
-      .filter(
-        (value): value is string =>
-          typeof value === "string" && value.length > 0,
-      )
-      .join(" ") || undefined;
+  const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    onChange?.(event);
+    onValueChange?.(event.target.value);
+  };
 
   return (
-    <div className={slots.root({ class: rootClassName })}>
-      <label className={slots.label()} htmlFor={inputId}>
-        {label}
-        {required === true ? (
-          // The `required` attribute is what assistive technology announces, so
-          // this marker is decorative and hidden from it to avoid "label star".
-          <span aria-hidden="true"> *</span>
-        ) : null}
-      </label>
-
-      <input
-        {...props}
-        id={inputId}
-        required={required}
-        className={slots.control({ class: className })}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-      />
-
-      {description != null ? (
-        <p className={slots.description()} id={descriptionId}>
-          {description}
-        </p>
-      ) : null}
-
-      {invalid ? (
-        <p className={slots.error()} id={errorId}>
-          {error}
-        </p>
-      ) : null}
-    </div>
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      required={required}
+      id={id}
+      labelHidden={labelHidden}
+      aria-describedby={ariaDescribedBy}
+      className={rootClassName}
+    >
+      {(control) => (
+        <input
+          {...props}
+          {...control}
+          onChange={handleChange}
+          className={slots.control({ class: className })}
+        />
+      )}
+    </Field>
   );
 };
 

@@ -77,6 +77,12 @@ interface IRadioGroupProps
    */
   readonly name?: string;
   /**
+   * The id of the `<form>` every radio belongs to, for a group rendered outside
+   * that form's markup. Always the group's: a radio with another form owner
+   * would leave the group.
+   */
+  readonly form?: string;
+  /**
    * One radio must be selected. Set natively on every member, which for radios
    * means exactly that: the browser treats a radio group with any required
    * member as satisfied once any one of them is checked.
@@ -95,6 +101,8 @@ interface IRadioGroupProps
 /** What a group shares with the `Radio` elements inside it. */
 interface IRadioGroupContextValue {
   readonly name: string;
+  /** The `form` every member submits with. */
+  readonly form: string | undefined;
   /** `undefined` when the group is uncontrolled and the DOM owns the selection. */
   readonly value: string | null | undefined;
   readonly defaultValue: string | null | undefined;

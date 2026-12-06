@@ -67,6 +67,18 @@ styling, and the same condition drives all three signals:
 So the visual state and the announced state cannot disagree — and because the
 border changes too, the error is conveyed by more than red text (1.4.1).
 
+### The browser's own validation
+
+`required`, `type="email"`, `pattern` and the other native constraints are
+checked by the browser. Once the user has changed and left the field, or tried
+to submit the form, an invalid input matches `:user-invalid` and takes the same
+`border-danger` as `error` gives it. It never matches on first render, so an
+empty required field is not red before anyone has touched it.
+
+`aria-invalid` is not set for this state. The browser reports its own validation
+and shows its own message, and `aria-invalid` stays tied to the `error` prop,
+which is the app's message.
+
 ### Focus
 
 `focus-visible:outline-2 focus-visible:outline-focus` with `outline-offset-2`,

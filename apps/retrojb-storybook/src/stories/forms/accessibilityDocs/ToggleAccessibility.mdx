@@ -103,6 +103,13 @@ The thumb is positioned with logical `margin-inline-start` and has an `rtl:`
 translate, so "off" is at the inline start and "on" at the inline end in either
 direction.
 
+### The browser's own validation
+
+A `required` control the user leaves unchecked gets the danger border on its
+track through `:user-invalid`, once they have interacted with it or tried to
+submit. Hover keeps the danger border. `aria-invalid` follows `error` only,
+because the browser reports its own validation.
+
 ## Colors
 
 Measured against the default palette.
