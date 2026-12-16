@@ -1,6 +1,6 @@
 {
   "name": "@retrojb/tokens",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "Design tokens for @retrojb/ui as CSS custom properties: colour ramps, semantic colours, spacing, radii, borders and type, with light and dark themes.",
   "type": "module",
   "license": "MIT",
