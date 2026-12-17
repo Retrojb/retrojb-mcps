@@ -71,7 +71,7 @@ const ALERT_SURFACE = [
   "bg-surface-base text-foreground",
   "rounded-control",
   "border border-y-border-strong border-e-border-strong",
-  "border-s-4",
+  "border-s-16",
 ];
 
 /**

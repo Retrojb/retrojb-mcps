@@ -1,0 +1,176 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: sideNav
+name: SideNav
+category: navigation
+status: shipped
+complexity: organism
+description: >-
+  A vertical list of links in sections, shown in a Drawer that the AppHeader
+  menu button opens, and pinned beside the content from pinnedFrom up. Give it
+  an id and pass that to the AppHeader's menuControls.
+
+files:
+  component: packages/ui/src/components/navigation/sideNav/SideNav.tsx
+  parts: packages/ui/src/components/navigation/sideNav/parts.tsx
+  types: packages/ui/src/components/navigation/sideNav/types.ts
+  styles: packages/ui/src/components/navigation/sideNav/styles.ts
+  barrel: packages/ui/src/components/navigation/sideNav/index.ts
+  story: apps/retrojb-storybook/src/stories/navigation/SideNav.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/navigation/accessibilityDocs/SideNavAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/navigation/SideNav.mdx
+
+exports:
+  - name: SideNav
+    kind: component
+    note: >-
+      Renders its children twice: once in a pinned nav and once in the Drawer.
+      Only one is ever displayed, so avoid ids in the children.
+  - name: SideNavSection
+    kind: part
+    note: An optional heading over a ul. Every SideNavItem goes in one.
+  - name: SideNavItem
+    kind: part
+    note: >-
+      One link, an li around an anchor. Routes through the link component
+      registered on RetroUIProvider, as Link does.
+  - name: sideNavStyles
+    kind: styles
+    note: >-
+      Slots pinned, drawer, drawerHeader, nav, section, sectionTitle, list and
+      item. Callable from a server component.
+  - name: SIDE_NAV_PIN_QUERIES
+    kind: constant
+    internal: true
+    note: >-
+      The media query for each pinnedFrom value, used to close the drawer when
+      the viewport widens into the pinned layout.
+  - name: ISideNavProps
+    kind: type
+  - name: ISideNavSectionProps
+    kind: type
+  - name: ISideNavItemProps
+    kind: type
+  - name: SideNavVariants
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'nav'>, 'aria-label'>"
+  required: [label]
+  variants:
+    pinnedFrom:
+      values: [never, sm, md, lg, xl]
+      default: never
+      note: >-
+        From this breakpoint up the list is pinned beside the content and the
+        drawer is closed. never keeps it a drawer at every width.
+  props:
+    label:
+      type: string
+      note: >-
+        The accessible name of the nav landmark and of the drawer dialog.
+        Required, because a page with two nav landmarks needs them told apart.
+    open:
+      values: [true, false]
+      note: Controlled drawer state, with onOpenChange.
+    defaultOpen:
+      values: [true, false]
+      default: false
+    onOpenChange:
+      type: "(open: boolean) => void"
+      note: >-
+        Fires on Escape, a backdrop click, the close button, a link click in the
+        drawer and the viewport widening into the pinned layout.
+    closeLabel:
+      type: string
+      default: Close navigation
+      note: The accessible name of the drawer's close button.
+    id:
+      type: string
+      note: Goes on the drawer dialog. Pass the same value to menuControls.
+  parts:
+    SideNavSection:
+      props:
+        title:
+          type: ReactNode
+          note: A visible heading that also names the list.
+    SideNavItem:
+      required: [href]
+      props:
+        current:
+          values: [true, false]
+          default: false
+          note: Sets aria-current="page" and draws the indicator bar.
+
+accessibility:
+  element: "nav > div > ul > li > a; dialog > nav (drawer)"
+  role: navigation
+  pattern: Dialog (Modal) (WAI-ARIA APG), for the drawer
+  keyboard: [Tab, Enter, Escape]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "1.4.12",
+      "2.1.1",
+      "2.1.2",
+      "2.3.3",
+      "2.4.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.8",
+      "4.1.2",
+    ]
+  notes:
+    - The drawer is Drawer, so it is a native modal dialog with a focus trap,
+      Escape to close and focus returned to the menu button.
+    - The drawer has a visible close button, so touch and switch users do not
+      depend on Escape or the backdrop.
+    - Following a link in the drawer closes it, so focus is not left trapped in
+      a dialog over the page that was navigated to.
+    - The current link has aria-current="page", a 3px accent bar, the semibold
+      weight and the accent text colour. Forced-colors mode drops the bar, so
+      the current link is underlined there instead.
+    - A section title names its list through aria-labelledby, so a screen reader
+      announces "Getting started, list, 3 items".
+
+usage:
+  standalone: true
+  composes: [drawer, button]
+  nativeElement: true
+  guidance:
+    do:
+      - Include every link the AppHeader shows in its centre, so small screens
+        can reach them.
+      - Pass the same breakpoint to pinnedFrom and the AppHeader's hideMenuFrom.
+      - Mark the link for the current page with current.
+    dont:
+      - Put ids inside the children. They render twice.
+      - Nest a SideNav inside the AppHeader. Render it beside the main content.
+
+tokens:
+  - surface-base
+  - surface-raised-1
+  - surface-overlay
+  - foreground
+  - foreground-muted
+  - accent
+  - accent-text
+  - border-strong
+  - focus
+  - radius-control
+  - label-md
+  - overline
+  - space-1
+  - space-2
+  - space-3
+  - space-4
+  - control-height-md
+
+figma:
+  syncedWith: null

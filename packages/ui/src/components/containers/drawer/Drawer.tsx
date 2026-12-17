@@ -166,12 +166,18 @@ const Drawer = ({
 
     /*
      * `transitionend` fires once per animated property; `propertyName` filters
-     * it to the panel's transform so the backdrop's opacity transition does not
-     * close early. `target === dialog` ignores transitions bubbling from the
-     * content inside.
+     * it to the panel's slide so the backdrop's opacity transition does not
+     * close early. Tailwind 4's `translate-x-*` sets the `translate` property,
+     * not `transform`, so that is the name the event reports; `transform` is
+     * kept for a caller who slides the panel with a `transform` of their own.
+     * `target === dialog` ignores transitions bubbling from the content inside.
      */
     const onTransitionEnd = (event: TransitionEvent): void => {
-      if (event.target === dialog && event.propertyName === "transform") {
+      if (
+        event.target === dialog &&
+        (event.propertyName === "translate" ||
+          event.propertyName === "transform")
+      ) {
         dialog.close();
       }
     };

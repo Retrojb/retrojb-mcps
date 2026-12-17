@@ -42,6 +42,43 @@ export {
 } from "./components/navigation/TabGroup";
 
 /*
+ * AppHeader — the bar across the top of an app: logo, centre links and a user
+ * section. `logo` is required.
+ *
+ * Below `collapseBelow` (default `md`), or always with `variant="compact"`,
+ * the centre links are hidden and a menu button shows instead, so pair it with
+ * a `SideNav` holding the same links. The menu button renders only when
+ * `onMenuClick` is passed.
+ */
+export {
+  AppHeader,
+  AppHeaderNavItem,
+  appHeaderStyles,
+  type AppHeaderVariants,
+  type IAppHeaderNavItemProps,
+  type IAppHeaderProps,
+} from "./components/navigation/appHeader";
+
+/*
+ * SideNav — sections of links in a drawer that the AppHeader's menu button
+ * opens, pinned beside the content from `pinnedFrom` up. `label` is required.
+ *
+ * Its `id` goes on the drawer, so pass the same value to the AppHeader's
+ * `menuControls`. The children render twice (pinned and drawer), so keep ids
+ * out of them.
+ */
+export {
+  SideNav,
+  SideNavItem,
+  SideNavSection,
+  sideNavStyles,
+  type ISideNavItemProps,
+  type ISideNavProps,
+  type ISideNavSectionProps,
+  type SideNavVariants,
+} from "./components/navigation/sideNav";
+
+/*
  * Field — a label, helper text and error message wired to one form control by
  * generated ids.
  *

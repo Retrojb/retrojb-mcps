@@ -40,10 +40,10 @@
 - [x] Progress Loader
 - [ ] Ranking
 - [ ] Rating
-- [ ] Key Value
+- [ ] Key Information
 - [x] Tab & Tab Group
 - [ ] Footer - flexible composite component
-- [ ] Header - flexible composite component
+- [x] Header - flexible composite component
 - [x] Radio & Radio Group
 - [ ] File Upload
 

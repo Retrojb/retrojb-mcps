@@ -1,0 +1,95 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  ArgTypes,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import { AppHeaderNavItem } from "@retrojb/ui";
+import * as AppHeaderStories from "./AppHeader.stories";
+import specSource from "../../../../../packages/ui/src/components/navigation/appHeader/AppHeaderSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={AppHeaderStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+### AppHeaderNavItem
+
+<ArgTypes of={AppHeaderNavItem} />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Compact
+
+<Description of={AppHeaderStories.Compact} />
+
+<Canvas of={AppHeaderStories.Compact} />
+
+### Small screen
+
+<Description of={AppHeaderStories.SmallScreen} />
+
+<Canvas of={AppHeaderStories.SmallScreen} />
+
+### Collapse below large
+
+<Description of={AppHeaderStories.CollapseBelowLarge} />
+
+<Canvas of={AppHeaderStories.CollapseBelowLarge} />
+
+### Signed out
+
+<Description of={AppHeaderStories.SignedOut} />
+
+<Canvas of={AppHeaderStories.SignedOut} />
+
+### Sticky
+
+<Description of={AppHeaderStories.Sticky} />
+
+<Canvas of={AppHeaderStories.Sticky} />
+
+### With a side navigation
+
+<Description of={AppHeaderStories.WithSideNav} />
+
+<Canvas of={AppHeaderStories.WithSideNav} />
+
+### Compact with a pinned side navigation
+
+<Description of={AppHeaderStories.CompactWithPinnedSideNav} />
+
+<Canvas of={AppHeaderStories.CompactWithPinnedSideNav} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/navigation-appheader-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

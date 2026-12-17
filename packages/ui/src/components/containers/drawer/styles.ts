@@ -93,6 +93,13 @@ const drawerStyles = tv({
       "backdrop:motion-reduce:transition-none",
       "data-[state=closed]:backdrop:opacity-0",
       "focus-visible:outline-none",
+      /*
+       * Hidden while closed. The UA rule `dialog:not([open]) { display: none }`
+       * loses to the `flex` above, because author styles beat the UA sheet, so
+       * without this a closed drawer sits off-screen with its content still in
+       * the tab order and the accessibility tree (2.4.3, 1.3.1).
+       */
+      "not-open:hidden",
     ],
     /*
      * The scrollable content region. The scroll lives here, not on the
@@ -150,6 +157,9 @@ const drawerStyles = tv({
           "start-0 end-auto border-e border-border-strong",
           "rounded-e-control",
           "data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full",
+          // The slide in. A closed drawer is `display: none`, so the first
+          // frame after `showModal()` starts from `@starting-style`.
+          "starting:-translate-x-full rtl:starting:translate-x-full",
         ],
         handle: "end-0",
       },
@@ -158,6 +168,7 @@ const drawerStyles = tv({
           "end-0 start-auto border-s border-border-strong",
           "rounded-s-control",
           "data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full",
+          "starting:translate-x-full rtl:starting:-translate-x-full",
         ],
         handle: "start-0",
       },

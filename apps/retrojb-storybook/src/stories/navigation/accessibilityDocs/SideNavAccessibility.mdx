@@ -1,0 +1,102 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Navigation/SideNav/Accessibility" />
+
+# SideNav Accessibility
+
+Extracted from `packages/ui/src/components/navigation/sideNav/styles.ts`, plus
+the markup in `SideNav.tsx` and `parts.tsx`. The drawer is `Drawer`; see the
+Drawer accessibility page for the dialog itself. Ratios are measured with
+`checkContrast` from `@retrojb/wcag-a11y-scanner` against the tokens in
+`packages/tokens/src/light.css` and `dark.css`, in the light theme and the dark
+theme.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                                       |
+| --------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | A `<nav>` landmark; each section is an `<h2>` and a `<ul>` that the heading names through `aria-labelledby`                      |
+| 1.4.1 Use of Color                | A     | The current link has a 3px bar and a heavier weight as well as the accent colour; forced-colors mode underlines it instead       |
+| 1.4.3 Contrast (Minimum)          | AA    | Links and section titles are `--foreground-muted`; the current link is `--accent-text`. All clear 4.5:1 pinned and in the drawer |
+| 1.4.10 Reflow                     | AA    | The drawer is 320px wide, capped at 85vw, so at a 320px viewport it fits with a strip of scrim showing                           |
+| 1.4.11 Non-text Contrast          | AA    | The current-link bar is `--accent`, 8.82 / 9.72:1 pinned and 9.45 / 7.60:1 in the drawer; the pinned edge is `--border-strong`   |
+| 1.4.12 Text Spacing               | AA    | Links use `min-h`, not `h`, so text-spacing overrides grow them                                                                  |
+| 2.1.1 Keyboard                    | A     | Native links; the close button is a native button. Escape closes the drawer                                                      |
+| 2.1.2 No Keyboard Trap            | A     | The drawer traps focus while open, as a modal must, and Escape, the close button and every link let the user out                 |
+| 2.3.3 Animation from Interactions | AAA   | The drawer slide and colour transitions are dropped under `prefers-reduced-motion`                                               |
+| 2.4.3 Focus Order                 | A     | Opening moves focus to the close button, then the links in order; closing returns focus to the menu button                       |
+| 2.4.7 Focus Visible               | AA    | The package-wide 2px `outline` on every link and on the close button                                                             |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus a 2px offset                                                                                                  |
+| 2.5.8 Target Size (Minimum)       | AA    | Links are 40px tall and the full width of the column; the close button is a 48px square                                          |
+| 4.1.2 Name, Role, Value           | A     | The `nav` and the drawer dialog are named by the required `label`; `aria-current="page"` marks the current link                  |
+
+### One list, rendered twice
+
+The pinned column is a `<nav>` in the page, and the drawer is a modal `<dialog>`
+in the top layer, so the links are rendered in each. Below `pinnedFrom` the
+pinned column is `display: none`, and from `pinnedFrom` up the drawer is closed,
+so assistive technology only ever finds one navigation landmark named `label`.
+Ids inside the children would appear twice in the DOM, which is why the docs say
+to keep them out.
+
+### When the drawer closes on its own
+
+- **A link is followed.** In an app with client-side routing the page changes
+  without a reload. A drawer left open would cover the new page and keep it
+  inert, so a plain click on a link closes it. A Ctrl, Cmd, Shift, Alt or middle
+  click opens a new tab and leaves the drawer open.
+- **The viewport widens into the pinned layout.** The pinned column is then
+  showing, and a modal over it would hide it.
+
+Both report through `onOpenChange(false)`, so a controlled caller stays in step.
+
+### The close button
+
+Escape and a tap on the scrim close the drawer, but neither can be seen. The
+close button is the first thing in the drawer, so `showModal()` focuses it, and
+a touch or switch user always has a visible way out. Its name is `closeLabel`,
+"Close navigation" by default.
+
+### Known gaps
+
+- The drawer always slides in from the start edge. There is no `side` prop.
+- The pinned column's height is the caller's. Put it in a row that fills the
+  space under the header, or a long list ends where the content does.
+- Section headings are `<h2>`. A page whose own outline already uses `<h2>` for
+  its main sections will see the navigation's headings mixed in with them.
+
+## Colors
+
+Measured against the default palette. The pinned column is `--surface-base`; the
+drawer is `--surface-overlay`.
+
+### Text (needs 4.5:1)
+
+| Role                 | Pairing                                     |   Light |    Dark |
+| -------------------- | ------------------------------------------- | ------: | ------: |
+| Link, pinned         | `--foreground-muted` on `--surface-base`    |  8.91:1 |  7.25:1 |
+| Link, drawer         | `--foreground-muted` on `--surface-overlay` |  9.55:1 |  5.67:1 |
+| Hovered link         | `--foreground` on `--surface-raised-1`      | 20.31:1 | 16.04:1 |
+| Current link, pinned | `--accent-text` on `--surface-base`         | 15.33:1 | 14.50:1 |
+| Current link, drawer | `--accent-text` on `--surface-overlay`      | 16.43:1 | 11.34:1 |
+| Section title        | `--foreground-muted` on `--surface-base`    |  8.91:1 |  7.25:1 |
+
+### Boundaries and indicators (needs 3:1)
+
+| Role                     | Pairing                               |  Light |   Dark |
+| ------------------------ | ------------------------------------- | -----: | -----: |
+| Current-link bar, pinned | `--accent` on `--surface-base`        | 8.82:1 | 9.72:1 |
+| Current-link bar, drawer | `--accent` on `--surface-overlay`     | 9.45:1 | 7.60:1 |
+| Pinned column edge       | `--border-strong` on `--surface-base` | 5.93:1 | 4.83:1 |
+| Focus ring, drawer       | `--focus-ring` on `--surface-overlay` | 9.45:1 | 7.60:1 |
+
+## Aria
+
+| Attribute         | On                | Set when      | Value                    |
+| ----------------- | ----------------- | ------------- | ------------------------ |
+| `aria-label`      | pinned `<nav>`    | always        | the `label` prop         |
+| `aria-label`      | drawer `<dialog>` | always        | the `label` prop         |
+| `aria-label`      | drawer `<nav>`    | always        | the `label` prop         |
+| `aria-labelledby` | section `<ul>`    | `title` given | the section heading's id |
+| `aria-current`    | link              | `current`     | `page`                   |
+| `aria-label`      | close button      | always        | the `closeLabel` prop    |

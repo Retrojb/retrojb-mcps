@@ -21,10 +21,25 @@ Before writing a single line, **read at least two existing components** from the
 same or an adjacent group to confirm conventions are consistent with what is
 documented here. Structure and style must match what is already in the codebase.
 
-Also read **`../../project-docs/references/TSDOC.md`** in full. It is the standard for every doc
-comment you write; sections 3, 8 and 9 below only summarise it. `Button`
-(`actions/Button`) is the reference implementation: copy the comments in its
-`Button.tsx`, `types.ts` and `styles.ts`.
+Also read **`../../project-docs/references/TSDOC.md`** in full. It is the
+standard for every doc comment you write; sections 3, 8 and 9 below only
+summarise it. `Button` (`actions/Button`) is the reference implementation: copy
+the comments in its `Button.tsx`, `types.ts` and `styles.ts`.
+
+When the code and this file disagree, the code wins, and this file is the one to
+fix. The token names in particular come from `packages/ui/src/styles/theme.css`
+and `packages/tokens/src/`, so check there before using a utility you have not
+seen in an existing `styles.ts`. These references cover topics this file only
+summarises:
+
+| Topic                                      | Reference                                         |
+| ------------------------------------------ | ------------------------------------------------- |
+| Colour, surface and type tokens            | `../../project-docs/references/TOKENS.md`         |
+| `--space-*` scale and density              | `../../project-docs/references/SPACING.md`        |
+| Shadows, bevels and `data-surface`         | `../../project-docs/references/ELEVATION.md`      |
+| Breakpoints, `PageGrid`, container queries | `../../project-docs/references/LAYOUT.md`         |
+| Tailwind 4 usage in this package           | `../../project-docs/references/TAILWIND.md`       |
+| Docs pages built from specs                | `../../project-docs/references/STORYBOOK_DOCS.md` |
 
 ### Order of work
 
@@ -50,10 +65,20 @@ Every component lives at:
 packages/ui/src/components/{group}/{camelCaseName}/
 ```
 
-Example: `packages/ui/src/components/forms/checkboxGroup/`
+Example: `packages/ui/src/components/navigation/appHeader/`
 
 Valid groups: `actions`, `alerts`, `containers`, `content`, `data`, `forms`,
-`navigation`, `typography`.
+`foundations`, `navigation`, `typography`. `foundations` holds layout and
+app-wide plumbing (`PageGrid`, `RetroUIProvider`), not visual components.
+
+Folder names are mixed in the codebase: older folders are PascalCase
+(`actions/Button`, `forms/Checkbox`, `navigation/TabGroup`), newer ones are
+camelCase (`content/avatar`, `containers/drawer`, `navigation/appHeader`). Use
+camelCase for new folders and do not rename existing ones.
+
+Each group has an `index.ts` that re-exports what the package root exports from
+that group, for the `@retrojb/ui/<group>` subpath. Add a new component there as
+well as in `src/index.ts`.
 
 Every component directory contains exactly four source files:
 
@@ -71,7 +96,8 @@ Add extra files only when needed:
 
 - `context.ts` — `"use client"` — for compound components sharing state via
   React Context
-- `parts.tsx` — `"use client"` — named sub-components that consume the context
+- `parts.tsx` — `"use client"` — named sub-components, with or without a context
+  (`TabList`, `AppHeaderNavItem`)
 - A group-level shared module (e.g. `alerts/tone.ts`) — class-name fragments and
   constants shared by multiple components in the group
 
@@ -109,18 +135,21 @@ which wins.
 
 ### Function naming — plural for all new components
 
-Older components use singular (`buttonStyle`). All components from the alerts
-group forward use **plural** (`inlineAlertStyles`, `browserAlertStyles`). Use
-plural for every new component.
+Older components use singular (`buttonStyle`, `linkStyle`). All components from
+the alerts group forward use **plural** (`inlineAlertStyles`, `drawerStyles`,
+`appHeaderStyles`). Use plural for every new component.
 
 ### Single-element vs slotted
 
 ```ts
 // Single-element (a button, a link)
 const componentStyles = tv({
-  base: ["inline-flex items-center gap-(--spacing-20) rounded-control"],
+  base: ["inline-flex items-center gap-(--space-2) rounded-control"],
   variants: {
-    size: { sm: "h-8", md: "h-10" },
+    size: {
+      sm: "h-(--control-height-sm)",
+      md: "h-(--control-height-md)",
+    },
   },
   defaultVariants: { size: "md" },
 });
@@ -128,33 +157,68 @@ const componentStyles = tv({
 // Multi-element (wrapper + inner elements)
 const componentStyles = tv({
   slots: {
-    root: "flex flex-col gap-(--spacing-20)",
+    root: "flex flex-col gap-(--space-2)",
     label: "text-foreground",
-    control: "border border-border-strong bg-surface-raised rounded-control",
+    control: "border border-border-strong bg-surface-raised-1 rounded-control",
   },
   variants: {
     size: {
-      sm: { control: "h-8" },
-      md: { control: "h-10" },
+      sm: { control: "h-(--control-height-sm)" },
+      md: { control: "h-(--control-height-md)" },
     },
   },
   defaultVariants: { size: "md" },
 });
 ```
 
+On a slotted recipe every variant value must be an object keyed by slot
+(`{ control: "..." }`). A bare string goes to the implicit `base` slot, which a
+slotted recipe does not render, so it is dropped without an error.
+
+A variant whose classes depend on another variant (a layout that only applies to
+one `variant`) goes in `compoundVariants`, with `class: { slot: "..." }`. Give
+the dependent variant empty values (`md: {}`) so its type still exists.
+
+### Responsive variants
+
+Breakpoint classes must be written out literally. Tailwind only emits a class it
+can read as a whole string, so `${bp}:hidden` produces nothing. Write one entry
+per breakpoint (`sm: { nav: "sm:block" }`, `md: { nav: "md:block" }`). The
+breakpoints are `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem. Use media
+queries for page-level navigation and layout, and container queries for
+components that sit in a column of unknown width (see `LAYOUT.md`). When
+JavaScript also needs a breakpoint (a `matchMedia` listener), keep the query
+strings in a constant beside the recipe, as `SIDE_NAV_PIN_QUERIES` does.
+
+### No preflight
+
+The package ships no CSS reset, so the browser defaults show through. Reset them
+explicitly:
+
+- lists: `m-0 list-none p-0`
+- buttons: `m-0 appearance-none border-0 bg-transparent [font-family:inherit]`
+- headings and paragraphs: `m-0`
+- any element with padding and a width: `box-border`
+- a single-side border: `border-0 border-b border-solid border-border-strong`
+- a flex or grid child that must shrink: `min-w-0`
+
 ### Document contrast ratios inline
 
 Every colour choice with an accessibility contract gets a comment with measured
-ratios and the WCAG criterion:
+ratios (light / dark) and the WCAG criterion:
 
 ```ts
-// `border-border-strong` rather than `border-border`: at 4.16–6.36:1 it is the
-// only one of the two that clears 1.4.11 as a control boundary.
-control: "border-border-strong bg-surface-raised ...",
+// `border-border-strong` rather than `border-border`: at 4.16–6.36:1 light and
+// 3.78–5.12:1 dark it is the only one of the two that clears 1.4.11 as a
+// control boundary.
+control: "border-border-strong bg-surface-raised-1 ...",
 
-// 15.33 / 14.50:1 on --surface in light / dark
+// 15.33 / 14.50:1 on --surface-base in light / dark
 label: "text-accent-text",
 ```
+
+Measure the ratios; never copy them from another comment. Section 13 has the
+command.
 
 ### TSDoc the style function and the variants type
 
@@ -175,67 +239,125 @@ Comments beside class lists and contrast notes stay plain `//` or `/* */`.
 Ramp utilities (`bg-primary-8`, `text-neutral-9`) are for app-level layout and
 story decorators. Components use semantic utilities exclusively.
 
-**Semantic colour utilities:**
+**Surfaces.** Six levels, lowest first. In light mode `raised-1`, `raised-2` and
+`overlay` are all white and are told apart by border and shadow; dark mode steps
+lighter per level.
 
-| Purpose               | Utility                  | Resolves to                         |
-| --------------------- | ------------------------ | ----------------------------------- |
-| Page background       | `bg-background`          | `--neutral-0`                       |
-| Card / alert fill     | `bg-surface`             | `--surface`                         |
-| Input fill            | `bg-surface-raised`      | `--surface-raised`                  |
-| Body text             | `text-foreground`        | `--neutral-9`                       |
-| Secondary text        | `text-foreground-muted`  | `--neutral-7`                       |
-| Brand fill            | `bg-accent`              | `--primary-8`                       |
-| Brand fill hover      | `bg-accent-hover`        | `--primary-9`                       |
-| Label on brand fill   | `text-accent-foreground` | `--primary-0`                       |
-| Brand text on surface | `text-accent-text`       | `--primary-9`                       |
-| Error fill            | `bg-danger`              | `--danger`                          |
-| Error text            | `text-danger`            | `--danger`                          |
-| Error label on fill   | `text-danger-foreground` | `--primary-0`                       |
-| Success text / bar    | `text-success`           | `--success`                         |
-| Decorative border     | `border-border`          | `--neutral-4` — decorative ONLY     |
-| Control boundary      | `border-border-strong`   | `--neutral-5` — required for 1.4.11 |
-| Focus ring            | `outline-focus`          | `--focus-ring` = `--primary-8`      |
+| Level    | Utility                                | Use                                          |
+| -------- | -------------------------------------- | -------------------------------------------- |
+| Page     | `bg-background`                        | the page itself                              |
+| Sunken   | `bg-surface-sunken`                    | a well: code blocks, inset panels            |
+| Base     | `bg-surface-base`                      | default content surface: cards, alerts, bars |
+| Raised 1 | `bg-surface-raised-1`                  | fields, a card on a surface, hover fills     |
+| Raised 2 | `bg-surface-raised-2`                  | a raised element inside a raised one         |
+| Overlay  | `bg-surface-overlay`                   | menus, popovers, toasts, dialogs, drawers    |
+| Scrim    | `bg-scrim-sm` / `backdrop:bg-scrim-md` | behind a modal `<dialog>`                    |
+
+`bg-surface` and `bg-surface-raised` still compile but are **deprecated**. Use
+`bg-surface-base` and `bg-surface-raised-1`.
+
+**Semantic colour utilities.** Ranges are measured against all six surface
+levels, light then dark.
+
+| Purpose               | Utility                  | Resolves to                        | Contrast on surfaces      |
+| --------------------- | ------------------------ | ---------------------------------- | ------------------------- |
+| Body text             | `text-foreground`        | `--neutral-9`                      | 13.30–20.31 / 13.46–18.24 |
+| Secondary text        | `text-foreground-muted`  | `--neutral-7`                      | 6.25–9.55 / 5.67–7.68     |
+| Brand fill / bar      | `bg-accent`              | `--primary-8`                      | 6.19–9.45 / 7.60–10.30    |
+| Brand fill hover      | `bg-accent-hover`        | `--primary-9`                      |                           |
+| Label on brand fill   | `text-accent-foreground` | `--primary-0`                      | 9.32 / 10.19 on `accent`  |
+| Brand text on surface | `text-accent-text`       | `--primary-9`                      | 10.76–16.43 / 11.34–15.36 |
+| Error fill            | `bg-danger`              | `--danger`                         |                           |
+| Error text            | `text-danger`            | `--danger`                         | 6.26–9.56 / 7.04–9.54     |
+| Error label on fill   | `text-danger-foreground` | `--primary-0`                      | 9.42 / 9.44 on `danger`   |
+| Success text / bar    | `text-success`           | `--success`                        | 6.31–9.64 / 7.64–10.35    |
+| Decorative border     | `border-border`          | `--neutral-4`, decorative ONLY     | 1.75–2.67 / 1.73–2.34     |
+| Control boundary      | `border-border-strong`   | `--neutral-5`, required for 1.4.11 | 4.16–6.36 / 3.78–5.12     |
+| Focus ring            | `outline-focus`          | `--focus-ring` = `--primary-8`     | 6.19–9.45 / 7.60–10.30    |
+
+Ramp-specific tints exist for single components (`bg-tag-*-surface` for `Tag`,
+`text-code-*` for code highlighting). Do not reuse them elsewhere.
 
 ### `border-border` vs `border-border-strong` — the most common mistake
 
-`--border` (`--neutral-4`) measures **1.75–2.67:1** in light and **2.02–2.21:1**
-in dark — it **fails WCAG 1.4.11** on every surface. Never use it as a control
+`--border` (`--neutral-4`) measures **1.75–2.67:1** in light and **1.73–2.34:1**
+in dark. It **fails WCAG 1.4.11** on every surface. Never use it as a control
 boundary or the border of a meaningful box. Use it only for decorative
-separators (table rows, dividers).
+separators (table rows, dividers, a tab list's baseline).
 
-`--border-strong` (`--neutral-5`) measures **4.16–6.36:1** — it **passes
-1.4.11**. Use it for: input borders, secondary button borders, card/alert edges,
-any border that identifies a control or a meaningful region.
+`--border-strong` (`--neutral-5`) measures **4.16–6.36:1** light and
+**3.78–5.12:1** dark. It **passes 1.4.11**. Use it for input borders, secondary
+button borders, card and alert edges, the edge of a header or side bar, and any
+border that identifies a control or a meaningful region.
 
 ### Spacing — always token form, never Tailwind numeric shorthands
 
 ```ts
 // CORRECT
-"p-(--spacing-40)"; // 16px
-"gap-(--spacing-20)"; // 8px
-"px-(--spacing-30)"; // 12px
+"p-(--space-4)"; // 16px
+"gap-(--space-2)"; // 8px
+"px-(--space-3)"; // 12px
 
 // WRONG
-"p-4"; // bypasses the design system
-"p-(spacing-40)"; // missing `--`; compiles to NOTHING silently
+"p-4"; // bypasses the design system and ignores density
+"p-(space-4)"; // missing `--`; compiles to NOTHING silently
+"p-(--spacing-40)"; // the old token name; it no longer exists
 ```
 
-Spacing scale:
+Spacing scale (comfort density, the default):
 
-| Token            | px   |
-| ---------------- | ---- |
-| `--spacing-10`   | 4px  |
-| `--spacing-20`   | 8px  |
-| `--spacing-30`   | 12px |
-| `--spacing-40`   | 16px |
-| `--spacing-50`   | 20px |
-| `--spacing-60`   | 24px |
-| `--spacing-70`   | 28px |
-| `--spacing-80`   | 32px |
-| `--spacing-100`  | 40px |
-| `--spacing-200`  | 44px |
-| `--spacing-300`  | 48px |
-| `--spacing-1000` | 96px |
+| Token        | px   |
+| ------------ | ---- |
+| `--space-0`  | 0    |
+| `--space-1`  | 4px  |
+| `--space-2`  | 8px  |
+| `--space-3`  | 12px |
+| `--space-4`  | 16px |
+| `--space-5`  | 20px |
+| `--space-6`  | 24px |
+| `--space-7`  | 32px |
+| `--space-8`  | 40px |
+| `--space-9`  | 48px |
+| `--space-10` | 64px |
+
+`data-density="compact"` or `"spacious"` on `<html>` or any ancestor rescales
+`--space-*`, so padding and gaps follow density automatically. See `SPACING.md`.
+
+### Heights — `--control-height-*`, which density never changes
+
+| Token                 | px   | Use                                                   |
+| --------------------- | ---- | ----------------------------------------------------- |
+| `--control-height-xs` | 24px | the smallest target that clears 2.5.8                 |
+| `--control-height-sm` | 32px | `sm` controls                                         |
+| `--control-height-md` | 40px | `md` controls, nav links                              |
+| `--control-height-lg` | 48px | `lg` controls; the only size that clears 2.5.5 (44px) |
+
+Use `min-h-(--control-height-*)` rather than `h-*` on anything holding text, so
+1.4.12 text-spacing overrides grow it instead of clipping it.
+
+### Typography — type roles, not font sizes
+
+Use the role utilities: `text-display`, `text-heading-{xl,lg,md,sm,xs}`,
+`text-title-{md,sm}`, `text-body-{lg,md,sm}`, `text-label-{lg,md,sm}`,
+`text-caption`, `text-overline`, `text-code`. Each sets size, line height,
+weight and tracking together. Never use `text-sm` or `text-lg`. Interactive
+labels use `text-label-*`. A role's weight can be raised with `font-semibold` on
+top of it (the selected tab and current nav link do this).
+
+### Elevation — shadow roles
+
+`shadow-control`, `shadow-control-hover`, `shadow-raised-1`, `shadow-raised-2`,
+`shadow-overlay`, `shadow-modal`, and the bevels `inset-shadow-bevel-*`. Pair
+each role with the surface of the same name. A shadow is always decoration:
+forced-colors mode removes it, so a border must still identify the element. An
+overlay surface sets `data-surface="overlay"`, which a nested `Card` reads to
+drop its own shadow. See `ELEVATION.md`.
+
+### Layering
+
+`Drawer`, `Modal` and `BrowserAlert` use `showModal()`, so they are in the top
+layer above every `z-index`. A sticky bar uses `z-40`, under the dialogs'
+`z-50`. Do not invent other values.
 
 ### Border widths — Tailwind shorthands, not border-weight tokens
 
@@ -279,6 +401,16 @@ Every focusable surface gets exactly this, without exception:
   box-shadows are dropped
 - 2px thickness + 2px offset — clears WCAG 2.4.13 (AAA) minimum focus appearance
 
+The ring sits 4px outside the element. Any ancestor with `overflow` other than
+`visible` (a scroller, a truncating wrapper) clips it, so give that ancestor
+`p-(--space-1)` of room. `TabGroup`'s scroller and `AppHeader`'s logo slot do
+this. Where padding is impossible (a strip inside a clipped dialog), draw the
+ring inward with `-outline-offset-2`, as `Drawer`'s resize handle does.
+
+Many style files declare the ring once as a constant
+(`const FOCUS_RING = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";`)
+and reuse it across slots.
+
 ---
 
 ## 6. MOTION REDUCE — ALWAYS PAIRED WITH TRANSITIONS
@@ -292,6 +424,17 @@ Every `transition-*` class is immediately followed by
 ```
 
 This is WCAG 2.3.3 (AAA). It is always present and is never omitted.
+
+Tailwind 4's `translate-*`, `scale-*` and `rotate-*` utilities set the
+individual `translate`, `scale` and `rotate` CSS properties, not `transform`. A
+`transitionend` handler must check `event.propertyName === "translate"`, not
+`"transform"`, or it never fires. Code that waits for an exit transition must
+also handle reduced motion, where no transition runs and no `transitionend`
+arrives.
+
+An element that is `display: none` until it opens (a closed `<dialog>`) cannot
+transition in from its closed state. Use `starting:` (`@starting-style`) for the
+entry frame, as `Drawer` does.
 
 ---
 
@@ -463,6 +606,27 @@ const describedBy =
     .join(" ") || undefined;
 ```
 
+### Reuse the package's own building blocks
+
+Do not rebuild what already exists. Compose these instead:
+
+| Need                                 | Use                                                    |
+| ------------------------------------ | ------------------------------------------------------ |
+| An icon button                       | `Button` with `iconOnly`, `startIcon` and `aria-label` |
+| An icon                              | `Icon` (Lucide); decorative unless given `label`       |
+| A link that follows the app's router | `RoutedAnchor` from `foundations/retroUiProvider`      |
+| A panel from the screen edge         | `Drawer` (native modal `<dialog>`)                     |
+| Controlled or uncontrolled state     | `useControllableState` from `src/hooks`                |
+| Label, help text and error wiring    | `Field` and `useFieldIds`                              |
+
+A component that renders a link must render it through `RoutedAnchor`, so it
+navigates on the client inside a `RetroUIProvider`, like `Link` does. List every
+component you render in the spec's `usage.composes`.
+
+A component that is controllable (`open`, `value`) takes the pair `value` /
+`onValueChange` (or `open` / `onOpenChange`) plus a `default*` prop, and goes
+through `useControllableState` so both modes are one code path.
+
 ### `!= null` checks for optional content, not truthiness
 
 ```ts
@@ -618,9 +782,10 @@ export const WithDismiss: Story = {
 ### Component docs page
 
 Every new component also gets a docs page, `{ComponentName}.mdx`, beside its
-stories file. Start from `../../apps/retrojb-storybook/templates/Component.mdx` and
-follow the steps in its header comment, and read
-`../../project-docs/references/STORYBOOK_DOCS.md` for how the page gets its content.
+stories file. Start from `../../apps/retrojb-storybook/templates/Component.mdx`
+and follow the steps in its header comment, and read
+`../../project-docs/references/STORYBOOK_DOCS.md` for how the page gets its
+content.
 
 - The page is built from Storybook Doc blocks and the `Doc*` blocks in
   `src/components/docSpec`. The summary and prop table come from the TSDoc, and
@@ -711,7 +876,13 @@ Measured against the default palette.
 ### Content rules
 
 - All contrast ratios come from `@retrojb/wcag-a11y-scanner` measurements — not
-  estimates or approximations
+  estimates or approximations. `apps/docs/scripts/check-contrast.mjs` shows how:
+  it reads `packages/tokens/src/light.css` and `dark.css`, resolves the `var()`
+  chains, and calls
+  `checkContrast({ foreground, background, contentType, targetLevel: "AA" })`.
+  For pairings it does not cover, run the same resolution on the exact pairs the
+  component uses. Run it from `apps/docs`, where the scanner package resolves.
+  Measure every surface the element can land on, in both themes
 - Every criterion entry explains _how_ the component meets it, not just that it
   does
 - Document honest gaps: if something is not covered or requires manual testing,
@@ -732,9 +903,10 @@ component) and `CardSpec.yaml` (a compound one) first and match their shape.
   `InteractiveCard` share a folder and have three specs. Parts such as
   `CardTitle` are listed in the root component's `exports`, not given their own
   spec.
-- **The name is the exported name**, exactly as in `../../packages/ui/src/index.ts`.
-  The file is `<name>Spec.yaml` (`TabGroupSpec.yaml`, not `TabsSpec.yaml`). `id`
-  is the same name with a lower-case first letter.
+- **The name is the exported name**, exactly as in
+  `../../packages/ui/src/index.ts`. The file is `<name>Spec.yaml`
+  (`TabGroupSpec.yaml`, not `TabsSpec.yaml`). `id` is the same name with a
+  lower-case first letter.
 - **First line:**
   `# yaml-language-server: $schema=<relative path>/componentSpec.schema.json`
   (copy it from a sibling spec) so the editor validates as you type.
@@ -772,8 +944,8 @@ the component by its exported name. CI fails without it.
 
 ### Quick reference
 
-`../../project-docs/references/COMPONENT_QUICK_REFERENCE.md` is no longer edited by this agent.
-It is being moved to output generated from the specs.
+`../../project-docs/references/COMPONENT_QUICK_REFERENCE.md` is no longer edited
+by this agent. It is being moved to output generated from the specs.
 
 ---
 
@@ -814,11 +986,46 @@ must all be present, and the page must not show an empty prop table:
 npm run build -w @retrojb/retrojb-storybook
 ```
 
+To confirm the prop table without opening a browser, read the docgen in the
+built bundle. Every component's `__docgenInfo` sits in
+`apps/retrojb-storybook/storybook-static/assets/*.js`. Each prop the component
+declares must have a `description`, and each variant a `defaultValue` matching
+`defaultVariants`.
+
 Then validate the spec from the workspace root. It must report 0 errors:
 
 ```bash
 npm run check:specs -w @retrojb/ui
 ```
+
+Then check formatting, and that the changeset is picked up:
+
+```bash
+npx prettier --check <every file you created or changed>
+npx changeset status
+```
+
+Run Prettier only on your own files. Running it on a folder also reformats files
+you did not change; revert those.
+
+### Check it in a browser
+
+Type checks and builds do not catch layout or behaviour bugs. For anything with
+a responsive layout, a dialog, or keyboard behaviour, serve the built Storybook
+and drive the stories with Playwright (installed at the workspace root). If
+Playwright's own browser is missing, launch the system Chrome with
+`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`
+rather than downloading one. Check at least:
+
+- 320px wide: `document.documentElement.scrollWidth` is 320, so there is no
+  horizontal scroll (1.4.10), and no two sections overlap
+- each breakpoint the component changes at, on both sides of it
+- every open and close path, that a closed overlay is `display: none` and out of
+  the tab order, and where focus lands after each
+- Tab order through the whole component
+
+Take screenshots and look at them. Put scratch scripts and screenshots in
+`temp/` and delete them when you are done.
 
 It checks the spec against the schema, that every path in `files` exists, that
 the file name and folder match `name` and `category`, that `status` agrees with
@@ -833,8 +1040,16 @@ Fix any error before reporting the component complete. Do not skip this step.
 
 | Wrong                                    | Right                                    | Why                                                 |
 | ---------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
-| `p-4`                                    | `p-(--spacing-40)`                       | Design-system tokens, not Tailwind defaults         |
-| `p-(spacing-40)`                         | `p-(--spacing-40)`                       | Missing `--`; compiles to nothing silently          |
+| `p-4`                                    | `p-(--space-4)`                          | Design-system tokens, not Tailwind defaults         |
+| `p-(space-4)`                            | `p-(--space-4)`                          | Missing `--`; compiles to nothing silently          |
+| `p-(--spacing-40)`                       | `p-(--space-4)`                          | Old token name; no longer exists                    |
+| `bg-surface`, `bg-surface-raised`        | `bg-surface-base`, `bg-surface-raised-1` | Deprecated aliases                                  |
+| `h-10` on a control                      | `min-h-(--control-height-md)`            | Token height; `min-h` survives text spacing         |
+| `text-sm`                                | `text-label-md`, `text-body-sm`          | Type roles set size, height, weight together        |
+| `` `${bp}:hidden` ``                     | `md:hidden` written out                  | Tailwind cannot see built class names               |
+| Bare string variant on a slotted recipe  | `{ slot: "..." }`                        | Goes to `base`, which slotted recipes drop          |
+| `propertyName === "transform"`           | `"translate"`                            | Tailwind 4 translates with the `translate` property |
+| A plain `<a>` for an in-app link         | `RoutedAnchor`                           | Skips the app's router                              |
 | `border-border` on a control             | `border-border-strong`                   | `--border` fails WCAG 1.4.11                        |
 | `border-l-(--border-weight-lg)`          | `border-s-4`                             | Width tokens compile to color in arbitrary form     |
 | `ring-*` for focus                       | `outline-*`                              | Rings are dropped in forced-colors mode             |

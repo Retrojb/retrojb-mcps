@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: appHeader
+name: AppHeader
+category: navigation
+status: shipped
+complexity: organism
+description: >-
+  The bar across the top of an app: a logo at the start, primary links in the
+  centre and a user section at the end. Below collapseBelow, or always when
+  variant="compact", it becomes a menu button, a centred logo and the user
+  section, so the same links must also be in a SideNav.
+
+files:
+  component: packages/ui/src/components/navigation/appHeader/AppHeader.tsx
+  parts: packages/ui/src/components/navigation/appHeader/parts.tsx
+  types: packages/ui/src/components/navigation/appHeader/types.ts
+  styles: packages/ui/src/components/navigation/appHeader/styles.ts
+  barrel: packages/ui/src/components/navigation/appHeader/index.ts
+  story: apps/retrojb-storybook/src/stories/navigation/AppHeader.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/navigation/accessibilityDocs/AppHeaderAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/navigation/AppHeader.mdx
+
+exports:
+  - name: AppHeader
+    kind: component
+    note: Renders a header element; its children go in a nav list.
+  - name: AppHeaderNavItem
+    kind: part
+    note: >-
+      One centre link, an li around an anchor. Routes through the link component
+      registered on RetroUIProvider, as Link does.
+  - name: appHeaderStyles
+    kind: styles
+    note: >-
+      Slots root, menu, logo, nav, list, user and item. Callable from a server
+      component.
+  - name: IAppHeaderProps
+    kind: type
+  - name: IAppHeaderNavItemProps
+    kind: type
+  - name: AppHeaderVariants
+    kind: type
+
+api:
+  extends: "ComponentPropsWithRef<'header'>"
+  required: [logo]
+  variants:
+    variant:
+      values: [full, compact]
+      default: full
+      note: >-
+        compact never shows the centre links and always shows the menu button
+        (unless hideMenuFrom hides it).
+    collapseBelow:
+      values: [sm, md, lg, xl]
+      default: md
+      note:
+        Where a full header switches to the compact layout. Ignored by compact.
+    hideMenuFrom:
+      values: [sm, md, lg, xl]
+      note: >-
+        compact only. Hides the menu button from this breakpoint up. Pass the
+        same value as the SideNav's pinnedFrom.
+    sticky:
+      values: [true, false]
+      default: false
+      note: Sticks the header to the top of its scroll container.
+  props:
+    logo:
+      type: ReactNode
+      note: >-
+        Usually a Link to the home page. It needs its own accessible name, such
+        as the product name or an image with alt text.
+    user:
+      type: ReactNode
+      note: The end section, such as an Avatar, a sign-in Button or a menu.
+    children:
+      type: ReactNode
+      note:
+        AppHeaderNavItem elements. Shown in the centre in the full layout only.
+    navLabel:
+      type: string
+      default: Main
+      note: The aria-label of the nav landmark around the centre links.
+    onMenuClick:
+      type: "(event: MouseEvent<HTMLButtonElement>) => void"
+      note: The menu button is only rendered when this is passed.
+    menuExpanded:
+      values: [true, false]
+      note: The menu button's aria-expanded. Pass the SideNav's open state.
+    menuControls:
+      type: string
+      note: The menu button's aria-controls. Pass the SideNav's id.
+    menuLabel:
+      type: string
+      default: Menu
+      note: The menu button's accessible name. It stays the same when open.
+  parts:
+    AppHeaderNavItem:
+      required: [href]
+      props:
+        current:
+          values: [true, false]
+          default: false
+          note: Sets aria-current="page" and draws the indicator bar.
+
+accessibility:
+  element: "header > nav > ul > li > a; button (menu)"
+  role: banner
+  keyboard: [Tab, Enter, Space]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "1.4.12",
+      "2.1.1",
+      "2.3.3",
+      "2.4.1",
+      "2.4.7",
+      "2.4.13",
+      "2.5.8",
+      "4.1.2",
+    ]
+  notes:
+    - A header element that is not inside article, aside, main, nav or section
+      is the banner landmark. The centre links are a nav landmark named by
+      navLabel.
+    - The current link has aria-current="page", plus a 3px accent bar and the
+      foreground colour. Forced-colors mode drops the bar, so the current link
+      is underlined there instead.
+    - The menu button is a native button with aria-expanded and aria-controls.
+      Its name does not change with the state; aria-expanded carries it.
+    - Below collapseBelow the centre links are display none and leave the
+      accessibility tree. Put the same links in a SideNav, or small screens
+      cannot reach them.
+    - Reflows to 320px without horizontal scrolling. The logo truncates first,
+      and a centre link row that does not fit scrolls inside itself.
+
+usage:
+  standalone: true
+  composes: [button]
+  nativeElement: true
+  alternatives:
+    - id: tabGroup
+      when: >-
+        The choices switch panels within one page rather than going to other
+        pages.
+  guidance:
+    do:
+      - Pair it with a SideNav that holds the same links, and wire onMenuClick,
+        menuExpanded and menuControls to it.
+      - Mark the link for the current page with current.
+      - Make the logo a Link to the home page with an accessible name.
+      - Raise collapseBelow to lg when the centre links do not fit at md.
+    dont:
+      - Put a call-to-action button in the centre links. Put actions in user.
+      - Render more than one AppHeader on a page; it is the banner landmark.
+
+tokens:
+  - surface-base
+  - surface-raised-1
+  - foreground
+  - foreground-muted
+  - accent
+  - border-strong
+  - focus
+  - radius-control
+  - label-md
+  - space-1
+  - space-2
+  - space-3
+  - space-4
+  - control-height-md
+  - control-height-lg
+
+figma:
+  syncedWith: null

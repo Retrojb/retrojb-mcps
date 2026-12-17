@@ -1,5 +1,5 @@
 /*
- * Navigation: `Link` and `TabGroup`.
+ * Navigation: `Link`, `TabGroup`, `AppHeader` and `SideNav`.
  *
  * A category entry point: it re-exports what the package root exports from this
  * group, so the group can be imported (or given a subpath) on its own. Add a
@@ -20,3 +20,23 @@ export {
   type TabActivation,
   type TabGroupVariants,
 } from "./TabGroup";
+
+export {
+  AppHeader,
+  AppHeaderNavItem,
+  appHeaderStyles,
+  type AppHeaderVariants,
+  type IAppHeaderNavItemProps,
+  type IAppHeaderProps,
+} from "./appHeader";
+
+export {
+  SideNav,
+  SideNavItem,
+  SideNavSection,
+  sideNavStyles,
+  type ISideNavItemProps,
+  type ISideNavProps,
+  type ISideNavSectionProps,
+  type SideNavVariants,
+} from "./sideNav";
