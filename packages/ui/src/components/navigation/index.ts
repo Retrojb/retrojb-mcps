@@ -35,8 +35,11 @@ export {
   SideNavItem,
   SideNavSection,
   sideNavStyles,
+  type ISideNavCollapsibleSectionProps,
   type ISideNavItemProps,
   type ISideNavProps,
+  type ISideNavSectionBaseProps,
   type ISideNavSectionProps,
+  type ISideNavStaticSectionProps,
   type SideNavVariants,
 } from "./sideNav";

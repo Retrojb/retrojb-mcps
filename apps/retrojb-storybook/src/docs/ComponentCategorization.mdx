@@ -1,7 +1,8 @@
-import { Meta } from "@storybook/addon-docs/blocks";
+import { Meta, Unstyled} from "@storybook/addon-docs/blocks";
 import { DocCode, DocCodeBlock } from "../components/docCode";
 import { DocHeading } from "../components/docHeading";
 import { DocParagraph } from "../components/docParagraph";
+import { Card, CardHeader, CardBody, InteractiveCard, Tag} from '@retrojb/ui';
 
 <Meta title="Component Categorizations" />
 
@@ -13,24 +14,11 @@ Purpose of this is to explain component categorization for consumers
 
 <DocHeading level={2}>Actions</DocHeading>
 
-Actions are defined as
 
-Examples of actions include
 
 ### Button
 
-<DocParagraph tone="muted">Status: Developed</DocParagraph>
-
-Brief use case for buttons
-
-<DocCodeBlock label="Button usage example">{`<Button>Press Me</Button>`}</DocCodeBlock>
-
-Import <DocCode>Button</DocCode> from <DocCode>@retrojb/ui</DocCode>.
-
-[Documentation](/docs/actions-button--documentation) |
-[Story](/story/content-icon--primary)
-
-## Alerts
+<DocHeading level={2}>Alerts</DocHeading>
 
 ### Inline alerts
 
@@ -40,7 +28,7 @@ Import <DocCode>Button</DocCode> from <DocCode>@retrojb/ui</DocCode>.
 
 ### Toast alerts
 
-## Containers
+<DocHeading level={2}>Containers</DocHeading>
 
 ### Card
 
@@ -50,41 +38,78 @@ Import <DocCode>Button</DocCode> from <DocCode>@retrojb/ui</DocCode>.
 
 ### Interactive Card
 
-## Content
+<DocHeading level={2}>Content</DocHeading>
 
 ### Icons
 
-## Data
+<DocHeading level={2}>Data</DocHeading>
 
 ### Table
+{/*  Should be able to accordion Categories*/}
+<div className='flex-col gap-20'>
+<DocHeading level={2}>Forms</DocHeading>
+<Unstyled>
+  <DocParagraph>
+    Brief description of the category and it's high level use case
+    Category is defined as
 
-## Forms
+    Examples of category include
+  </DocParagraph>
+  <div className='flex-row gap-10'>
+    <InteractiveCard href="/?path=/docs/forms-checkbox--documentation">
+      <div className='flex-col'>
+        <div className='flex-row pb-12'>
+        <DocHeading level={3}>Checkbox</DocHeading>
+    {/* This information should be accessible from the components spec files */}
+        {/*        Status should map to tones */}
+        <Tag text='status' tone='success' />
+{/*          Keep this synced with the spec version */}
+        <Tag text='specVersion' />
+{/*          Want to make sure that this is at a high level */}
+        <Tag text='complexity' tone='info' />
+{/*          As we extract things into figma we will want to be able to show consumers */}
+        <Tag text='figma.syncedWith' tone='info' />
+        </div>
+        <DocParagraph>
+          Brief use case for component
+        </DocParagraph>
+      </div>
+    </InteractiveCard>
+    <InteractiveCard href="/?path=/docs/forms-checkboxgroup--documentation">
+      <div className='flex-row justify-between'>
+        <DocHeading level={3}>Checkbox Group</DocHeading>
+        <Tag text='Stable' tone='success' />
+                <Tag text='Since version' />
+                <Tag text='Sub-Category' tone='info' />
 
-### Checkbox
-
-### Checkbox Group
-
-### Combobox
-
-### Input
-
-### Radio
-
-### Radio Group
-
-### Search box
-
-### Segmented control
-
-### Toggle
-
-## Navigation
+      </div>
+    </InteractiveCard>
+    <InteractiveCard href="/?path=/docs/forms-combobox--documentation">
+      <DocHeading level={3}>Combobox</DocHeading>
+      <div className='flex-row px-2'>
+        <Tag text='Stable' tone='success' />
+        <Tag text='Since version' />
+        <Tag text='Sub-Category' tone='info' />
+      </div>
+    </InteractiveCard>
+{/* <DocHeading level={3}>Combobox</DocHeading> */}
+{/* <DocHeading level={3}>Input</DocHeading> */}
+{/* <DocHeading level={3}>Radio</DocHeading> */}
+{/* <DocHeading level={3}> Radio Group</DocHeading> */}
+{/* <DocHeading level={3}>Search box</DocHeading> */}
+{/* <DocHeading level={3}>Segmented control</DocHeading> */}
+{/* <DocHeading level={3}>Toggle</DocHeading> */}
+{/* <DocHeading level={3}>Alerts</DocHeading> */}
+  </div>
+</Unstyled>
+</div>
+<DocHeading level={2}>Navigation</DocHeading>
 
 ### Links
 
 ### Tabs
 
-## Typography
+<DocHeading level={2}>Typography</DocHeading>
 
 ### body
 
@@ -107,3 +132,5 @@ Import <DocCode>Button</DocCode> from <DocCode>@retrojb/ui</DocCode>.
 #### Sub
 
 #### Title
+
+<DocHeading level={2}>Foundations</DocHeading>

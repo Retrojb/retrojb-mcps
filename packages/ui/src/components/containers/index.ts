@@ -1,5 +1,5 @@
 /*
- * Containers: cards, modal, drawer and the container-query wrapper.
+ * Containers: cards, modal, drawer, accordion and the container-query wrapper.
  *
  * A category entry point: it re-exports what the package root exports from this
  * group, so the group can be imported (or given a subpath) on its own. Add a
@@ -49,3 +49,14 @@ export {
   type IModalProps,
   type ModalVariants,
 } from "./modal";
+
+export {
+  Accordion,
+  AccordionItem,
+  accordionStyles,
+  type AccordionHeadingLevel,
+  type AccordionType,
+  type AccordionVariants,
+  type IAccordionItemProps,
+  type IAccordionProps,
+} from "./accordion";

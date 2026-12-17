@@ -5,9 +5,12 @@ import { type MouseEvent, type ReactElement, useEffect } from "react";
 
 import { useControllableState } from "../../../hooks/useControllableState";
 import { Button } from "../../actions/Button";
+import { Accordion } from "../../containers/accordion";
 import { Drawer } from "../../containers/drawer";
 import { SIDE_NAV_PIN_QUERIES, sideNavStyles } from "./styles";
 import type { ISideNavProps } from "./types";
+
+const NO_SECTIONS: readonly string[] = [];
 
 /**
  * A vertical list of links in sections, shown in a `Drawer` that the
@@ -34,6 +37,14 @@ import type { ISideNavProps } from "./types";
  * column is then showing, and a modal over it would hide it. Both report
  * through `onOpenChange(false)`.
  *
+ * ### Why the sections' open state is held here
+ *
+ * A `SideNavSection` with `collapsible` is an `AccordionItem`. Each copy of
+ * the links sits in its own `Accordion`, and both are driven by one
+ * `openSections` value held by the side navigation, so the two copies never
+ * disagree. Pass `openSections` and `onOpenSectionsChange` to store it, in
+ * `localStorage` or the URL, or leave them off and let it be kept here.
+ *
  * ### Why there is a close button
  *
  * Escape and a tap on the backdrop close any `Drawer`, but neither is visible.
@@ -57,7 +68,9 @@ import type { ISideNavProps } from "./types";
  * a native modal `<dialog>` named by the same `label`: focus moves to its
  * close button and stays inside until it closes, Escape closes it, and focus
  * returns to the menu button. Tab moves through the links and Enter follows
- * one. Focus is a 2px outline at a 2px offset. WCAG 1.3.1, 1.4.1, 1.4.3,
+ * one. A collapsible section's heading is a native `<button>` with
+ * `aria-expanded`, and a closed section's links are `hidden`, out of the tab
+ * order. Focus is a 2px outline at a 2px offset. WCAG 1.3.1, 1.4.1, 1.4.3,
  * 1.4.10, 1.4.11, 1.4.12, 2.1.1, 2.1.2, 2.3.3, 2.4.3, 2.4.7, 2.4.13, 2.5.8,
  * 4.1.2.
  *
@@ -67,6 +80,7 @@ import type { ISideNavProps } from "./types";
  * @see apps/retrojb-storybook/src/stories/navigation/accessibilityDocs/SideNavAccessibility.mdx
  * @see packages/ui/src/components/navigation/appHeader/AppHeaderSpec.yaml
  * @see packages/ui/src/components/containers/drawer/DrawerSpec.yaml
+ * @see packages/ui/src/components/containers/accordion/AccordionSpec.yaml
  *
  * @public
  */
@@ -78,6 +92,9 @@ const SideNav = ({
   defaultOpen = false,
   onOpenChange,
   closeLabel = "Close navigation",
+  openSections,
+  defaultOpenSections = NO_SECTIONS,
+  onOpenSectionsChange,
   id,
   className,
   ...props
@@ -89,6 +106,38 @@ const SideNav = ({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
+
+  /*
+   * Which collapsible sections are open. Held here rather than in each
+   * `Accordion`, because the links render twice: the pinned column and the
+   * drawer both read this one value, so collapsing a section in the drawer
+   * collapses it in the pinned column too.
+   */
+  const [sectionsOpen, setSectionsOpen] = useControllableState<
+    readonly string[]
+  >({
+    value: openSections,
+    defaultValue: defaultOpenSections,
+    onChange:
+      onOpenSectionsChange === undefined
+        ? undefined
+        : (next) => onOpenSectionsChange([...next]),
+  });
+
+  /*
+   * The props both copies' `Accordion` share. `multiple`, so each section opens
+   * on its own. No regions: the panels sit in a `<nav>`, which is already the
+   * landmark. `<h2>` headers, as the static section titles are.
+   */
+  const accordionProps = {
+    type: "multiple",
+    value: sectionsOpen,
+    onValueChange: setSectionsOpen,
+    divided: false,
+    panelsAsRegions: false,
+    headingLevel: 2,
+    className: slots.nav(),
+  } as const;
 
   /*
    * Close the drawer when the viewport widens into the pinned layout. The
@@ -139,7 +188,7 @@ const SideNav = ({
         className={slots.pinned({ class: className })}
         {...props}
       >
-        <div className={slots.nav()}>{children}</div>
+        <Accordion {...accordionProps}>{children}</Accordion>
       </nav>
       <Drawer
         id={id}
@@ -162,12 +211,8 @@ const SideNav = ({
             onClick={() => setOpen(false)}
           />
         </div>
-        <nav
-          aria-label={label}
-          className={slots.nav()}
-          onClick={handleDrawerClick}
-        >
-          {children}
+        <nav aria-label={label} onClick={handleDrawerClick}>
+          <Accordion {...accordionProps}>{children}</Accordion>
         </nav>
       </Drawer>
     </>

@@ -63,6 +63,30 @@ interface ISideNavProps
   readonly onOpenChange?: (open: boolean) => void;
 
   /**
+   * The `value`s of the collapsible sections that are open. Controlled: pass
+   * it with `onOpenSectionsChange`, for example to remember the state in
+   * `localStorage`. Leave it `undefined` to let the side navigation own the
+   * state from `defaultOpenSections`. The pinned column and the drawer share
+   * it, so a section collapsed in one is collapsed in the other.
+   */
+  readonly openSections?: readonly string[];
+
+  /**
+   * The collapsible sections open on mount, while uncontrolled. A section
+   * holding the `current` link opens on its own as well.
+   *
+   * @default []
+   */
+  readonly defaultOpenSections?: readonly string[];
+
+  /**
+   * Called with the new open section values whenever a collapsible section
+   * opens or closes, including when one opens because it holds the `current`
+   * link.
+   */
+  readonly onOpenSectionsChange?: (openSections: string[]) => void;
+
+  /**
    * The accessible name of the drawer's close button. Override it to translate
    * it.
    *
@@ -78,14 +102,24 @@ interface ISideNavProps
 }
 
 /**
- * The props of `SideNavSection`: a group of links under an optional heading.
+ * What every `SideNavSection` takes: a native `<div>`'s props and the links.
  *
  * @public
  */
-interface ISideNavSectionProps extends Omit<
+interface ISideNavSectionBaseProps extends Omit<
   ComponentPropsWithRef<"div">,
   "title"
 > {
+  /** The section's links, as `SideNavItem` elements. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * A section whose links are always shown, under an optional heading.
+ *
+ * @public
+ */
+interface ISideNavStaticSectionProps extends ISideNavSectionBaseProps {
   /**
    * A visible heading over the links, rendered as an `<h2>`. It also names the
    * list, so a screen reader announces the section's name with the list. Leave
@@ -93,9 +127,54 @@ interface ISideNavSectionProps extends Omit<
    */
   readonly title?: ReactNode;
 
-  /** The section's links, as `SideNavItem` elements. */
-  readonly children?: ReactNode;
+  /**
+   * Makes the heading a button that shows and hides the links. Set it to
+   * `true` for a collapsible section, which then needs `value` and `title`.
+   *
+   * @default false
+   */
+  readonly collapsible?: false;
+
+  /** Not allowed on a static section: only a collapsible section has state. */
+  readonly value?: never;
 }
+
+/**
+ * A section whose heading is a button that shows and hides its links, built
+ * on `AccordionItem`.
+ *
+ * @public
+ */
+interface ISideNavCollapsibleSectionProps extends ISideNavSectionBaseProps {
+  /** Makes the heading a button that shows and hides the links. */
+  readonly collapsible: true;
+
+  /**
+   * Identifies the section in `openSections`. Required, because the pinned
+   * column and the drawer each render the section and find their shared
+   * state by this value.
+   */
+  readonly value: string;
+
+  /**
+   * The heading, rendered as an `<h2>` holding the button. Required, because
+   * it is the button's accessible name.
+   */
+  readonly title: ReactNode;
+}
+
+/**
+ * The props of `SideNavSection`: a static section, or a collapsible one with
+ * `collapsible`, `value` and `title`.
+ *
+ * A type alias rather than an interface because it is a union. The collapsible
+ * member requires `value` and `title`, so a collapsible section without a
+ * name or a state key does not compile.
+ *
+ * @public
+ */
+type ISideNavSectionProps =
+  ISideNavStaticSectionProps | ISideNavCollapsibleSectionProps;
 
 /**
  * The props of `SideNavItem`: a native `<a>`'s props, with `href` required
@@ -119,4 +198,11 @@ interface ISideNavItemProps extends ComponentPropsWithRef<"a"> {
   readonly current?: boolean;
 }
 
-export type { ISideNavItemProps, ISideNavProps, ISideNavSectionProps };
+export type {
+  ISideNavCollapsibleSectionProps,
+  ISideNavItemProps,
+  ISideNavProps,
+  ISideNavSectionBaseProps,
+  ISideNavSectionProps,
+  ISideNavStaticSectionProps,
+};

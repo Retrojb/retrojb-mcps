@@ -30,7 +30,10 @@ exports:
       Only one is ever displayed, so avoid ids in the children.
   - name: SideNavSection
     kind: part
-    note: An optional heading over a ul. Every SideNavItem goes in one.
+    note: >-
+      An optional heading over a ul. Every SideNavItem goes in one. With
+      collapsible, value and title it is an AccordionItem whose heading shows
+      and hides the links.
   - name: SideNavItem
     kind: part
     note: >-
@@ -50,6 +53,15 @@ exports:
   - name: ISideNavProps
     kind: type
   - name: ISideNavSectionProps
+    kind: type
+    note: >-
+      A union of ISideNavStaticSectionProps and ISideNavCollapsibleSectionProps.
+      The collapsible member requires value and title.
+  - name: ISideNavStaticSectionProps
+    kind: type
+  - name: ISideNavCollapsibleSectionProps
+    kind: type
+  - name: ISideNavSectionBaseProps
     kind: type
   - name: ISideNavItemProps
     kind: type
@@ -83,6 +95,17 @@ api:
       note: >-
         Fires on Escape, a backdrop click, the close button, a link click in the
         drawer and the viewport widening into the pinned layout.
+    openSections:
+      type: "string[]"
+      note: >-
+        Controlled open collapsible sections, with onOpenSectionsChange. Shared
+        by the pinned column and the drawer.
+    defaultOpenSections:
+      type: "string[]"
+      default: "[]"
+    onOpenSectionsChange:
+      type: "(openSections: string[]) => void"
+      note: Also fires when a section opens because it holds the current link.
     closeLabel:
       type: string
       default: Close navigation
@@ -95,7 +118,16 @@ api:
       props:
         title:
           type: ReactNode
-          note: A visible heading that also names the list.
+          note: >-
+            A visible heading that also names the list. Required when
+            collapsible, as the button's name.
+        collapsible:
+          values: [true, false]
+          default: false
+          note: Makes the heading a button that shows and hides the links.
+        value:
+          type: string
+          note: Required when collapsible. The section's key in openSections.
     SideNavItem:
       required: [href]
       props:
@@ -108,7 +140,7 @@ accessibility:
   element: "nav > div > ul > li > a; dialog > nav (drawer)"
   role: navigation
   pattern: Dialog (Modal) (WAI-ARIA APG), for the drawer
-  keyboard: [Tab, Enter, Escape]
+  keyboard: [Tab, Enter, Space, Escape, ArrowDown, ArrowUp, Home, End]
   wcag:
     [
       "1.3.1",
@@ -136,12 +168,16 @@ accessibility:
     - The current link has aria-current="page", a 3px accent bar, the semibold
       weight and the accent text colour. Forced-colors mode drops the bar, so
       the current link is underlined there instead.
-    - A section title names its list through aria-labelledby, so a screen reader
-      announces "Getting started, list, 3 items".
+    - A static section title names its list through aria-labelledby, so a screen
+      reader announces "Getting started, list, 3 items".
+    - A collapsible section's heading is an h2 holding a native button with
+      aria-expanded and aria-controls. A closed section's links are hidden, out
+      of the tab order, and the section holding the current link opens on its
+      own.
 
 usage:
   standalone: true
-  composes: [drawer, button]
+  composes: [drawer, button, accordion]
   nativeElement: true
   guidance:
     do:
@@ -149,6 +185,8 @@ usage:
         can reach them.
       - Pass the same breakpoint to pinnedFrom and the AppHeader's hideMenuFrom.
       - Mark the link for the current page with current.
+      - Make long groups collapsible, and store openSections if the state should
+        survive a reload.
     dont:
       - Put ids inside the children. They render twice.
       - Nest a SideNav inside the AppHeader. Render it beside the main content.
@@ -166,6 +204,7 @@ tokens:
   - radius-control
   - label-md
   - overline
+  - control-height-sm
   - space-1
   - space-2
   - space-3

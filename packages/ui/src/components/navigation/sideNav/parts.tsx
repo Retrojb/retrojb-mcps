@@ -1,23 +1,46 @@
 "use client";
 
-import { type ReactElement, useId } from "react";
+import {
+  Children,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useId,
+} from "react";
 
+import { useAccordionContext } from "../../containers/accordion/context";
+import { AccordionItem } from "../../containers/accordion/parts";
 import { RoutedAnchor } from "../../foundations/retroUiProvider/RoutedAnchor";
 import { sideNavStyles } from "./styles";
-import type { ISideNavItemProps, ISideNavSectionProps } from "./types";
+import type {
+  ISideNavCollapsibleSectionProps,
+  ISideNavItemProps,
+  ISideNavSectionProps,
+  ISideNavStaticSectionProps,
+} from "./types";
 
 /**
- * A group of links in a `SideNav`, under an optional heading that also names
- * the list.
- *
- * @public
+ * Whether any direct child is an element with `current` set, which is how a
+ * `SideNavItem` marks the page being shown. Shallow on purpose: the items are
+ * the section's children, and reading deeper would mean walking the caller's
+ * own components.
  */
-const SideNavSection = ({
+const holdsCurrent = (children: ReactNode): boolean =>
+  Children.toArray(children).some(
+    (child) =>
+      isValidElement<{ current?: unknown }>(child) &&
+      child.props.current === true,
+  );
+
+const StaticSection = ({
   title,
   children,
   className,
+  collapsible: _collapsible,
+  value: _value,
   ...props
-}: ISideNavSectionProps): ReactElement => {
+}: ISideNavStaticSectionProps): ReactElement => {
   const slots = sideNavStyles();
   // `SideNav` renders its children twice, and each copy calls `useId` on its
   // own, so the two headings get different ids.
@@ -42,6 +65,57 @@ const SideNavSection = ({
     </div>
   );
 };
+
+const CollapsibleSection = ({
+  value,
+  title,
+  children,
+  className,
+  collapsible: _collapsible,
+  ...props
+}: ISideNavCollapsibleSectionProps): ReactElement => {
+  const slots = sideNavStyles();
+  const { setItemOpen } = useAccordionContext("SideNavSection");
+  const containsCurrent = holdsCurrent(children);
+
+  /*
+   * Open the section holding the current link, so the page being shown is
+   * never hidden in a closed section. Runs when the section starts holding it,
+   * not on every render, so the user can still collapse it afterwards.
+   */
+  useEffect(() => {
+    if (containsCurrent) setItemOpen(value, true);
+  }, [containsCurrent, setItemOpen, value]);
+
+  return (
+    <AccordionItem
+      value={value}
+      title={title}
+      headingLevel={2}
+      className={slots.section({ class: className })}
+      triggerClassName={slots.sectionTrigger()}
+      panelClassName={slots.sectionPanel()}
+      {...props}
+    >
+      <ul className={slots.list()}>{children}</ul>
+    </AccordionItem>
+  );
+};
+
+/**
+ * A group of links in a `SideNav`. Static by default, under an optional
+ * heading that names the list. With `collapsible`, `value` and `title`, the
+ * heading is a button that shows and hides the links, built on
+ * `AccordionItem`; the section holding the `current` link opens on its own.
+ *
+ * @public
+ */
+const SideNavSection = (props: ISideNavSectionProps): ReactElement =>
+  props.collapsible === true ? (
+    <CollapsibleSection {...props} />
+  ) : (
+    <StaticSection {...props} />
+  );
 
 /**
  * One link in a `SideNavSection`: an `<li>` around an `<a>`. Inside a

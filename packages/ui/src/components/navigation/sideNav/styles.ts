@@ -76,6 +76,19 @@ const sideNavStyles = tv({
      * `--surface-base` and 9.55 / 5.67:1 on `--surface-overlay`, the drawer.
      */
     sectionTitle: "m-0 px-(--space-3) text-overline text-foreground-muted",
+    /*
+     * A collapsible section's header, restyled from `accordionStyles` to read
+     * as the static section title does: the overline role in
+     * `--foreground-muted`, 8.91 / 7.25:1 on `--surface-base` and 9.55 /
+     * 5.67:1 on `--surface-overlay`. 32px tall (`--control-height-sm`), which
+     * clears the 24px minimum in 2.5.8, and the full width of the column.
+     */
+    sectionTrigger: [
+      "min-h-(--control-height-sm) px-(--space-3) py-0",
+      "text-overline text-foreground-muted hover:text-foreground",
+    ],
+    // The panel holds only the list, which brings its own gap.
+    sectionPanel: "p-0 pt-(--space-1)",
     // The list reset: there is no preflight, so the UA margin, padding and
     // bullets would show.
     list: "m-0 flex list-none flex-col gap-(--space-1) p-0",

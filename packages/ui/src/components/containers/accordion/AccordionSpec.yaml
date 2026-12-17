@@ -1,0 +1,183 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: accordion
+name: Accordion
+category: containers
+status: shipped
+complexity: molecule
+description: >-
+  A stack of headings that each show or hide a panel of content (APG Accordion
+  pattern). type="multiple" lets several panels be open at once and
+  type="single" keeps at most one open; value is always an array of open item
+  values.
+
+files:
+  component: packages/ui/src/components/containers/accordion/Accordion.tsx
+  parts: packages/ui/src/components/containers/accordion/parts.tsx
+  context: packages/ui/src/components/containers/accordion/context.ts
+  types: packages/ui/src/components/containers/accordion/types.ts
+  styles: packages/ui/src/components/containers/accordion/styles.ts
+  barrel: packages/ui/src/components/containers/accordion/index.ts
+  story: apps/retrojb-storybook/src/stories/containers/Accordion.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/containers/accessibilityDocs/AccordionAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/containers/Accordion.mdx
+
+exports:
+  - name: Accordion
+    kind: component
+    note: Owns which items are open, and the arrow-key movement between headers.
+  - name: AccordionItem
+    kind: part
+    note: >-
+      A heading holding a button with aria-expanded, and the panel it controls.
+      Throws outside an Accordion.
+  - name: AccordionContext
+    kind: context
+    internal: true
+    note: >-
+      Carries the open values and setItemOpen to the items. SideNavSection reads
+      it to open the section holding the current link.
+  - name: accordionStyles
+    kind: styles
+    note: >-
+      Slots root, item, heading, trigger, chevron and panel. Callable from a
+      server component.
+  - name: IAccordionProps
+    kind: type
+  - name: IAccordionItemProps
+    kind: type
+  - name: AccordionType
+    kind: type
+  - name: AccordionHeadingLevel
+    kind: type
+  - name: AccordionVariants
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'div'>, 'defaultValue'>"
+  required: []
+  variants:
+    divided:
+      values: [true, false]
+      default: true
+      note: A decorative line between items. Turn it off inside a nav list.
+  props:
+    type:
+      values: [single, multiple]
+      default: multiple
+      note: >-
+        single closes the open item when another opens. Pressing the open item
+        closes it in both modes.
+    value:
+      type: "string[]"
+      note: Controlled open item values, with onValueChange.
+    defaultValue:
+      type: "string[]"
+      default: "[]"
+      note: The open items on mount while uncontrolled.
+    onValueChange:
+      type: "(value: string[]) => void"
+    headingLevel:
+      values: [2, 3, 4, 5, 6]
+      default: 3
+      note: The heading level of every item's header. An item can override it.
+    panelsAsRegions:
+      values: [true, false]
+      default: true
+      note: >-
+        Gives each panel role="region". Turn it off when there are more than
+        about six items, or inside a nav, so the page is not full of landmarks.
+  parts:
+    AccordionItem:
+      required: [value, title]
+      props:
+        value:
+          type: string
+          note:
+            Unique within the accordion; the value reported in onValueChange.
+        title:
+          type: ReactNode
+          note: The header text, and the button's accessible name.
+        disabled:
+          values: [true, false]
+          default: false
+        headingLevel:
+          values: [2, 3, 4, 5, 6]
+          note: Overrides the accordion's headingLevel for this item.
+        triggerClassName:
+          type: string
+          note: Class for the header button. className goes to the item wrapper.
+        panelClassName:
+          type: string
+
+accessibility:
+  element: "div > div > h3 > button[aria-expanded]; div[role=region]"
+  role: button
+  pattern: Accordion (WAI-ARIA APG)
+  keyboard: [Enter, Space, Tab, ArrowDown, ArrowUp, Home, End]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.11",
+      "1.4.12",
+      "2.1.1",
+      "2.3.3",
+      "2.4.3",
+      "2.4.6",
+      "2.4.7",
+      "2.4.13",
+      "2.5.8",
+      "4.1.2",
+    ]
+  notes:
+    - Each header is a heading element wrapping a native button, so it shows in
+      a screen reader's heading list and Enter and Space toggle it.
+    - The button has aria-expanded and aria-controls; the panel is
+      aria-labelledby the button.
+    - A closed panel has the hidden attribute, so its content leaves the tab
+      order and the accessibility tree.
+    - Arrow Down and Up move focus between headers and wrap; Home and End go to
+      the first and last. Disabled headers are skipped.
+    - The chevron turns to show the state as well as aria-expanded. It is
+      decorative to assistive technology.
+
+usage:
+  standalone: true
+  composes: [icon]
+  nativeElement: true
+  alternatives:
+    - id: tabGroup
+      when: >-
+        Exactly one panel should show at all times and the headers fit in one
+        row.
+  guidance:
+    do:
+      - Keep titles short; they are the button's name.
+      - Set headingLevel to fit the page's heading outline.
+      - Turn off panelsAsRegions when there are many items.
+    dont:
+      - Put a heading or interactive element inside title. It is already a
+        heading and a button.
+      - Hide content most people need behind a closed item.
+
+tokens:
+  - foreground
+  - foreground-muted
+  - surface-raised-1
+  - border
+  - focus
+  - radius-control
+  - label-lg
+  - body-md
+  - space-1
+  - space-2
+  - space-3
+  - space-4
+  - control-height-lg
+
+figma:
+  syncedWith: null

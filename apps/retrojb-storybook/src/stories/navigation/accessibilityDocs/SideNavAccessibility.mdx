@@ -50,6 +50,31 @@ to keep them out.
 
 Both report through `onOpenChange(false)`, so a controlled caller stays in step.
 
+### Collapsible sections
+
+A section with `collapsible` is an `AccordionItem`: an `<h2>` holding a native
+`<button>` named by the section's `title`, with `aria-expanded` and
+`aria-controls`. Enter and Space toggle it, and with focus on a section heading
+Arrow Down and Up move to the next and previous section heading. A closed
+section's list is `hidden`, so its links leave the tab order and the
+accessibility tree.
+
+- **The current page is never hidden.** A section holding the `current` link
+  opens on its own when it starts holding it. The user can still collapse it
+  afterwards.
+- **One state for both copies.** The pinned column and the drawer each render
+  the sections, and both read the one `openSections` value `SideNav` holds, so a
+  section collapsed in the drawer is collapsed in the pinned column.
+- **No extra landmarks.** The panels are not regions, because they are already
+  inside the `<nav>`.
+- The heading is the overline role in `--foreground-muted`, the same as a static
+  section title (8.91 / 7.25:1 pinned, 9.55 / 5.67:1 in the drawer), and 32px
+  tall, which clears 2.5.8. The chevron is the same colour, so it clears the 3:1
+  of 1.4.11 as the visible state cue.
+
+A collapsible section's list is not named by its heading, as a static section's
+is. The expanded button directly before it already announces the section's name.
+
 ### The close button
 
 Escape and a tap on the scrim close the drawer, but neither can be seen. The
@@ -92,11 +117,14 @@ drawer is `--surface-overlay`.
 
 ## Aria
 
-| Attribute         | On                | Set when      | Value                    |
-| ----------------- | ----------------- | ------------- | ------------------------ |
-| `aria-label`      | pinned `<nav>`    | always        | the `label` prop         |
-| `aria-label`      | drawer `<dialog>` | always        | the `label` prop         |
-| `aria-label`      | drawer `<nav>`    | always        | the `label` prop         |
-| `aria-labelledby` | section `<ul>`    | `title` given | the section heading's id |
-| `aria-current`    | link              | `current`     | `page`                   |
-| `aria-label`      | close button      | always        | the `closeLabel` prop    |
+| Attribute         | On                         | Set when       | Value                       |
+| ----------------- | -------------------------- | -------------- | --------------------------- |
+| `aria-label`      | pinned `<nav>`             | always         | the `label` prop            |
+| `aria-label`      | drawer `<dialog>`          | always         | the `label` prop            |
+| `aria-label`      | drawer `<nav>`             | always         | the `label` prop            |
+| `aria-labelledby` | static section `<ul>`      | `title` given  | the section heading's id    |
+| `aria-expanded`   | collapsible section button | always         | whether the section is open |
+| `aria-controls`   | collapsible section button | always         | the panel's id              |
+| `hidden`          | collapsible section panel  | section closed | present                     |
+| `aria-current`    | link                       | `current`      | `page`                      |
+| `aria-label`      | close button               | always         | the `closeLabel` prop       |

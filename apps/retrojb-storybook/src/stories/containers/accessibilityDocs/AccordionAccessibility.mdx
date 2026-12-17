@@ -1,0 +1,92 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Containers/Accordion/Accessibility" />
+
+# Accordion Accessibility
+
+Extracted from `packages/ui/src/components/containers/accordion/styles.ts`, plus
+the markup in `Accordion.tsx` and `parts.tsx`. Ratios are measured with
+`checkContrast` from `@retrojb/wcag-a11y-scanner` against the tokens in
+`packages/tokens/src/light.css` and `dark.css`, across all six surface levels,
+in the light theme and the dark theme.
+
+The component follows the
+[WAI-ARIA APG Accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/).
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                    |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | Each header is a heading element holding a button; `aria-controls` and `aria-labelledby` tie header and panel |
+| 1.4.1 Use of Color                | A     | Open and closed differ by the chevron's direction and by the panel showing, never by colour                   |
+| 1.4.3 Contrast (Minimum)          | AA    | Header text is `--foreground`, 13.30 to 20.31:1 light and 13.46 to 18.24:1 dark                               |
+| 1.4.11 Non-text Contrast          | AA    | The chevron is `--foreground-muted`, 6.25 to 9.55:1 light and 5.67 to 7.68:1 dark                             |
+| 1.4.12 Text Spacing               | AA    | Headers use `min-h`, not `h`, so text-spacing overrides grow them                                             |
+| 2.1.1 Keyboard                    | A     | Native buttons: Enter and Space toggle. Arrow Down and Up, Home and End move between headers                  |
+| 2.3.3 Animation from Interactions | AAA   | The chevron's turn and colour transitions are dropped under `prefers-reduced-motion`                          |
+| 2.4.3 Focus Order                 | A     | Tab goes header, open panel's content, next header. A closed panel is `hidden`, so its content is skipped     |
+| 2.4.6 Headings and Labels         | AA    | Every header is a real heading at `headingLevel`, so the items show in a screen reader's heading list         |
+| 2.4.7 Focus Visible               | AA    | The package-wide 2px `outline` on every header button                                                         |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus a 2px offset                                                                               |
+| 2.5.8 Target Size (Minimum)       | AA    | Headers are 48px tall and the full width, which also clears the 44px of 2.5.5                                 |
+| 4.1.2 Name, Role, Value           | A     | The button is named by `title`; `aria-expanded` reports the state; each panel is a region named by its header |
+
+### Heading, then button
+
+The header is a heading element (`<h3>` unless `headingLevel` says otherwise)
+holding a native `<button>`. The heading puts the items in the page outline, and
+the button is what is focused and pressed. Putting a click handler on the
+heading itself would give an element that cannot be focused and is not announced
+as operable.
+
+### Closed panels are hidden
+
+A closed panel has the `hidden` attribute. Its links, fields and text leave the
+tab order and the accessibility tree, so a keyboard user never tabs into content
+they cannot see. A caller's `flex` or `grid` class on the panel cannot undo
+this: the styles restate `display: none` for `[hidden]`.
+
+### Regions
+
+Each panel is `role="region"`, named by its header, so a screen reader can list
+it as a landmark. With many items that list becomes noise, so
+`panelsAsRegions={false}` drops the role, and with it the name, which a plain
+`<div>` would not expose anyway. `SideNav` turns it off, because its panels are
+already inside a `<nav>` landmark.
+
+### Known gaps
+
+- Opening and closing is not animated. The panel appears and disappears.
+- `title` is placed inside a heading and a button. A heading or a control inside
+  it makes invalid markup, and the types do not stop it.
+- The arrow keys only move between headers of the same accordion. A nested
+  accordion in a panel has its own.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role        | Pairing                                  |         Light |          Dark |
+| ----------- | ---------------------------------------- | ------------: | ------------: |
+| Header text | `--foreground` on the six surface levels | 13.30-20.31:1 | 13.46-18.24:1 |
+| Panel text  | `--foreground` on the six surface levels | 13.30-20.31:1 | 13.46-18.24:1 |
+
+### State indicators (needs 3:1)
+
+| Role       | Pairing                                        |       Light |         Dark |
+| ---------- | ---------------------------------------------- | ----------: | -----------: |
+| Chevron    | `--foreground-muted` on the six surface levels | 6.25-9.55:1 |  5.67-7.68:1 |
+| Focus ring | `--focus-ring` on the six surface levels       | 6.19-9.45:1 | 7.60-10.30:1 |
+
+The line between items is `--border`, the decorative token. It separates items
+and identifies nothing, so 1.4.11 does not apply.
+
+## Aria
+
+| Attribute         | On            | Set when           | Value                    |
+| ----------------- | ------------- | ------------------ | ------------------------ |
+| `aria-expanded`   | header button | always             | whether the item is open |
+| `aria-controls`   | header button | always             | the panel's id           |
+| `role`            | panel         | `panelsAsRegions`  | `region`                 |
+| `aria-labelledby` | panel         | `panelsAsRegions`  | the header button's id   |
+| `hidden`          | panel         | the item is closed | present                  |

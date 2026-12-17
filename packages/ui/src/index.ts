@@ -72,9 +72,12 @@ export {
   SideNavItem,
   SideNavSection,
   sideNavStyles,
+  type ISideNavCollapsibleSectionProps,
   type ISideNavItemProps,
   type ISideNavProps,
+  type ISideNavSectionBaseProps,
   type ISideNavSectionProps,
+  type ISideNavStaticSectionProps,
   type SideNavVariants,
 } from "./components/navigation/sideNav";
 
@@ -331,6 +334,23 @@ export {
   type DrawerVariants,
   type IDrawerProps,
 } from "./components/containers/drawer";
+
+/*
+ * Accordion — headings that each show or hide a panel (APG Accordion pattern).
+ *
+ * `type` is `multiple` (default) or `single`; `value` is an array of open item
+ * values in both modes. `AccordionItem` needs `value` and `title`.
+ */
+export {
+  Accordion,
+  AccordionItem,
+  accordionStyles,
+  type AccordionHeadingLevel,
+  type AccordionType,
+  type AccordionVariants,
+  type IAccordionItemProps,
+  type IAccordionProps,
+} from "./components/containers/accordion";
 
 /*
  * Modal — a centered dialog over a scrim for capturing a small amount of input,

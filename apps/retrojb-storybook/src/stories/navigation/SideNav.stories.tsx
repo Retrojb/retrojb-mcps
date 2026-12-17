@@ -51,6 +51,8 @@ const meta = {
     closeLabel: { control: "text" },
     children: { table: { disable: true } },
     open: { table: { disable: true } },
+    openSections: { table: { disable: true } },
+    onOpenSectionsChange: { table: { disable: true } },
     onOpenChange: { table: { disable: true } },
   },
   args: {
@@ -92,6 +94,57 @@ export const Pinned: Story = {
 export const WithAppHeader: Story = {
   args: { pinnedFrom: "lg" },
   render: (args) => <WithHeaderDemo {...args} />,
+};
+
+/**
+ * `collapsible` sections, with `value` and `title`. Each heading is a button
+ * that shows and hides its links, and any number can be open. "Getting
+ * started" holds the `current` link, so it opens on its own. The pinned
+ * column and the drawer share the state: collapse a section in one, and it is
+ * collapsed in the other. Static and collapsible sections can be mixed.
+ */
+export const CollapsibleSections: Story = {
+  args: {
+    pinnedFrom: "md",
+    children: (
+      <>
+        <SideNavSection
+          collapsible
+          value="getting-started"
+          title="Getting started"
+        >
+          <SideNavItem href="#install" current>
+            Install
+          </SideNavItem>
+          <SideNavItem href="#usage">Usage</SideNavItem>
+          <SideNavItem href="#theming">Theming</SideNavItem>
+        </SideNavSection>
+        <SideNavSection collapsible value="components" title="Components">
+          <SideNavItem href="#button">Button</SideNavItem>
+          <SideNavItem href="#drawer">Drawer</SideNavItem>
+          <SideNavItem href="#tab-group">TabGroup</SideNavItem>
+        </SideNavSection>
+        <SideNavSection collapsible value="tokens" title="Tokens">
+          <SideNavItem href="#colour">Colour</SideNavItem>
+          <SideNavItem href="#spacing">Spacing</SideNavItem>
+        </SideNavSection>
+        <SideNavSection title="Resources">
+          <SideNavItem href="#changelog">Changelog</SideNavItem>
+        </SideNavSection>
+      </>
+    ),
+  },
+};
+
+/**
+ * `openSections` and `onOpenSectionsChange` make the open sections
+ * controlled, so the app decides where the state lives. This story keeps it
+ * in `localStorage`: collapse a section, reload the canvas, and it stays
+ * collapsed.
+ */
+export const RememberedSections: Story = {
+  args: CollapsibleSections.args,
+  render: (args) => <RememberedDemo {...args} />,
 };
 
 /**
@@ -173,5 +226,37 @@ const WithHeaderDemo = ({
         </main>
       </div>
     </div>
+  );
+};
+
+const STORAGE_KEY = "retrojb-storybook-side-nav-sections";
+
+const readStored = (): string[] => {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw === null ? [] : JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+const RememberedDemo = (
+  args: React.ComponentProps<typeof SideNav>,
+): React.ReactElement => {
+  const [sections, setSections] = useState<string[]>(readStored);
+  const change = (next: string[]): void => {
+    setSections(next);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  };
+
+  return (
+    <TriggerDemo
+      {...args}
+      openSections={sections}
+      onOpenSectionsChange={change}
+    />
   );
 };
