@@ -150,9 +150,20 @@ const cardStyles = tv({
       "3/2": { media: "aspect-3/2" },
       "1/1": { media: "aspect-square" },
     },
+    /*
+     * The interactive card's own hover group. Not `group/card`, which every
+     * card root carries: hovering an outer `Card` would then underline the
+     * title of every `InteractiveCard` nested inside it.
+     *
+     * The transition covers the shadow as well as the colours, so the hover
+     * shadow animates with the edge. Dropped under reduced motion (2.3.3).
+     */
     interactive: {
       true: {
-        root: "transition-colors motion-reduce:transition-none",
+        root: [
+          "group/interactive-card",
+          "transition-[color,background-color,border-color,box-shadow] motion-reduce:transition-none",
+        ],
       },
     },
     disabled: {
@@ -174,19 +185,84 @@ const cardStyles = tv({
         root: "bg-surface-raised-1 shadow-raised-1 in-data-[surface=overlay]:shadow-none",
       },
     },
+    /*
+     * `InteractiveCard`'s resting elevation. Each level pairs the shadow role
+     * with the surface of the same name, as `ELEVATION.md` asks: `raised-1` on
+     * `--surface-raised-1`, `raised-2` on `--surface-raised-2`. `flat` keeps the
+     * base fill and no shadow.
+     *
+     * `raised-2` is "a raised element inside a raised one", so it is also the
+     * right level for an interactive card inside a `Card`.
+     *
+     * The shadow is decoration. `--border-strong` still carries the edge
+     * (1.4.11): 4.16–6.36:1 light and 3.78–5.12:1 dark across the six
+     * surfaces, and forced-colors mode removes the shadow and keeps the border.
+     * Inside an overlay the shadow is dropped, resting and hovered, as for
+     * `elevated`.
+     */
+    elevation: {
+      flat: {},
+      "raised-1": {
+        root: "bg-surface-raised-1 shadow-raised-1 in-data-[surface=overlay]:shadow-none",
+      },
+      "raised-2": {
+        root: "bg-surface-raised-2 shadow-raised-2 in-data-[surface=overlay]:shadow-none",
+      },
+    },
+    /*
+     * The shadow an elevated interactive card takes on hover. Decoration only:
+     * the accent edge and the underlined title are the hover cues that carry
+     * it. Ignored by a `flat` card.
+     */
+    hoverElevation: {
+      none: {},
+      "control-hover": {},
+      "raised-1": {},
+      "raised-2": {},
+      overlay: {},
+    },
   },
   compoundVariants: [
     {
       interactive: true,
       disabled: false,
       class: {
-        root: "hover:border-accent hover:bg-surface-raised-1",
+        root: "hover:border-accent",
         title: [
-          "group-hover/card:underline",
+          "group-hover/interactive-card:underline",
           "underline-offset-[0.15em] decoration-[0.08em]",
         ],
       },
     },
+    /*
+     * A flat card lightens its fill on hover, as it always has. An elevated one
+     * keeps its fill: in dark mode `--surface-raised-1` is darker than
+     * `--surface-raised-2`, so the old hover fill would sink a `raised-2` card.
+     */
+    {
+      interactive: true,
+      disabled: false,
+      elevation: "flat",
+      class: { root: "hover:bg-surface-raised-1" },
+    },
+    // The hover shadow, written out per value so Tailwind can see each class.
+    // A flat card and a disabled one take none.
+    ...(
+      [
+        ["control-hover", "hover:shadow-control-hover"],
+        ["raised-1", "hover:shadow-raised-1"],
+        ["raised-2", "hover:shadow-raised-2"],
+        ["overlay", "hover:shadow-overlay"],
+      ] as const
+    ).map(([hoverElevation, shadow]) => ({
+      interactive: true,
+      disabled: false,
+      elevation: ["raised-1", "raised-2"] as ("raised-1" | "raised-2")[],
+      hoverElevation,
+      class: {
+        root: [shadow, "in-data-[surface=overlay]:hover:shadow-none"],
+      },
+    })),
   ],
   defaultVariants: {
     size: "md",

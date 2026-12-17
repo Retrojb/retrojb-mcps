@@ -1,5 +1,9 @@
 import {
   Button,
+  Card,
+  CardBody,
+  CardHeader,
+  CardTitle,
   InteractiveCard,
   type IInteractiveCardLinkProps,
 } from "@retrojb/ui";
@@ -24,6 +28,8 @@ type StoryArgs = Pick<
   | "orientation"
   | "mediaRatio"
   | "headingLevel"
+  | "elevation"
+  | "hoverElevation"
 > & {
   readonly href?: string;
   readonly disabled?: boolean;
@@ -61,6 +67,14 @@ const meta = {
       options: ["16/9", "4/3", "3/2", "1/1"],
     },
     headingLevel: { control: "inline-radio", options: [2, 3, 4, 5, 6] },
+    elevation: {
+      control: "inline-radio",
+      options: ["flat", "raised-1", "raised-2"],
+    },
+    hoverElevation: {
+      control: "inline-radio",
+      options: ["none", "control-hover", "raised-1", "raised-2", "overlay"],
+    },
     title: { control: "text" },
     href: { control: "text" },
     children: { control: "text" },
@@ -93,7 +107,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The default: link mode, because `href` is set.
+ * The default: link mode, because `href` is set, at `elevation="raised-2"`
+ * with `hoverElevation="control-hover"`.
  *
  * Click anywhere on the card and the link activates. Tab to it and the focus ring
  * outlines the whole card. A screen reader announces "Atlas, link", then the
@@ -173,4 +188,77 @@ export const HorizontalWithMedia: Story = {
   },
   // `frameWidth` is a width utility: 40rem.
   parameters: { frameWidth: "w-160" },
+};
+
+/**
+ * The three resting levels, each with its default hover shadow. `flat` has no
+ * shadow and lightens its fill on hover instead. `raised-1` suits a card
+ * directly on the page; `raised-2`, the default, a card on a raised surface.
+ * Hover each one: the edge turns accent, the title underlines, and the shadow
+ * changes to `hoverElevation`.
+ */
+export const Elevation: Story = {
+  render: (args) => (
+    <ul className="m-0 grid list-none gap-(--space-4) p-0">
+      {(["flat", "raised-1", "raised-2"] as const).map((elevation) => (
+        <li key={elevation}>
+          {renderCard({
+            ...args,
+            elevation,
+            title: `elevation="${elevation}"`,
+          })}
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+/**
+ * `hoverElevation` sets the hover shadow separately from the resting level.
+ * `none` keeps the resting shadow on hover; `overlay` lifts the card well
+ * clear of the page.
+ */
+export const HoverElevation: Story = {
+  render: (args) => (
+    <ul className="m-0 grid list-none gap-(--space-4) p-0">
+      {(["none", "control-hover", "overlay"] as const).map((hoverElevation) => (
+        <li key={hoverElevation}>
+          {renderCard({
+            ...args,
+            hoverElevation,
+            title: `hoverElevation="${hoverElevation}"`,
+          })}
+        </li>
+      ))}
+    </ul>
+  ),
+};
+
+/**
+ * Interactive cards inside a `Card`. The default `raised-2` is the level for a
+ * raised element on a raised one, so the inner cards lift off the outer card
+ * without an override. Hovering the outer card does not underline the inner
+ * titles: the interactive card has its own hover group.
+ *
+ * Do not put an interactive card inside another interactive card. Their
+ * overlays would cover each other, and a link inside a link is invalid HTML.
+ */
+export const OnACard: Story = {
+  render: (args) => (
+    <Card elevated>
+      <CardHeader>
+        <CardTitle>Recent projects</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <ul className="m-0 grid list-none gap-(--space-3) p-0">
+          {["Atlas", "Beacon"].map((title) => (
+            <li key={title}>
+              {renderCard({ ...args, title, headingLevel: 4, size: "sm" })}
+            </li>
+          ))}
+        </ul>
+      </CardBody>
+    </Card>
+  ),
+  parameters: { frameWidth: "w-[28rem]" },
 };

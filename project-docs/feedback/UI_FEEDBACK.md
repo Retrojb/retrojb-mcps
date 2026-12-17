@@ -74,14 +74,14 @@ The garden-tracker screens (see `01-current-state-analysis.md`) and the new desi
 
 | Component | Used for in garden-buddy | garden-tracker equivalent | Notes |
 |---|---|---|---|
-| **Dialog** (modal) | New/edit plant, new bed, confirm delete, invite member | `Modal`, `FormModal`, `Alert.alert` | Build on native `<dialog>` with `showModal()`, which gives a focus trap and Esc handling for free. Slots: `Dialog.Title`, `Dialog.Body`, `Dialog.Actions` |
-| **AppShell + SideNav** | Responsive layout: permanent side nav on desktop, drawer on mobile | `CustomDrawerContent`, `PageHeader`, the 768 px breakpoint | Collapsible sections like garden-tracker's `ExpandableDrawerSection` (garden → beds) |
+| **X Dialog** (modal) | New/edit plant, new bed, confirm delete, invite member | `Modal`, `FormModal`, `Alert.alert` | Build on native `<dialog>` with `showModal()`, which gives a focus trap and Esc handling for free. Slots: `Dialog.Title`, `Dialog.Body`, `Dialog.Actions` |
+| **X AppShell + SideNav** | Responsive layout: permanent side nav on desktop, drawer on mobile | `CustomDrawerContent`, `PageHeader`, the 768 px breakpoint | Collapsible sections like garden-tracker's `ExpandableDrawerSection` (garden → beds) |
 | **Textarea** | Plant notes, event notes | `TextInput multiline` | Same label, description and error API as `Input`, with auto-grow |
 | **NumberInput** | Bed width, length and depth in inches. Harvest quantity | `FormField` with `keyboardType="number-pad"` | `inputMode="decimal"`, min/max/step, and an optional unit suffix ("in", "lb") |
 | **DateInput** | Planted on, event date | A read-only date label | Wrap native `<input type="date">` first. A custom picker can come later |
 | **Calendar / MonthGrid** | Care-log calendar with event dots | `react-native-calendars` | Display-only month grid with `renderDay` and roving-tabindex keyboard navigation |
 | **FileInput / ImagePicker** | Take or attach photos | `PhotoPicker` | Wraps `<input type="file" accept="image/*" capture>`, with preview thumbnails and drag and drop on desktop |
-| **Avatar + AvatarGroup** | Profile, "who changed this", members of a shared garden | `Avatar.tsx` | `dist/components/content/avatar/` already ships `styles` and `types` but no component, and it is not exported from `index`. Finish it or remove the folder |
+| **X Avatar + AvatarGroup** | Profile, "who changed this", members of a shared garden | `Avatar.tsx` | `dist/components/content/avatar/` already ships `styles` and `types` but no component, and it is not exported from `index`. Finish it or remove the folder |
 | **PresenceIndicator** | "Alex is viewing Bed 2" for live sharing | none | Avatar plus a status dot. Small to build once Avatar exists |
 | **Menu** (dropdown) | Per-plant actions: edit, move, delete | `PlantCard` action buttons | Use the `popover` attribute and `anchor` positioning where supported, with a fallback |
 | **Tooltip** | Map tool hints, icon-button labels | none | |

@@ -42,6 +42,8 @@ interface IComponentSpec {
     };
   };
   readonly versioning?: { readonly introducedIn?: string };
+  readonly specVersion?: number;
+  readonly figma?: { readonly syncedWith?: string | null };
 }
 
 /**

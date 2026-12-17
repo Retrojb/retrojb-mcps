@@ -29,7 +29,7 @@ Most of the family is an ordinary box. The part worth reading is
 | 2.4.7 Focus Visible               | AA    | The shared 2px outline, drawn on the card's overlay so it surrounds the card                                                             |
 | 2.4.13 Focus Appearance           | AAA   | 2px thickness at a 2px offset from the card's border edge; `--focus` on `--background` is 6.19 / 8.88:1                                  |
 | 2.5.8 Target Size (Minimum)       | AA    | The primary target is the whole card. Secondary `actions` are sized by the caller — `Button` at any size clears 24px                     |
-| 2.3.3 Animation from Interactions | AAA   | The hover transition is `transition-colors motion-reduce:transition-none`                                                                |
+| 2.3.3 Animation from Interactions | AAA   | The hover transition (colours and shadow) has `motion-reduce:transition-none`                                                            |
 | 4.1.2 Name, Role, Value           | A     | No role on a static card (ARIA has none). `title` is required on `InteractiveCard` because it is the control's accessible name           |
 
 ### The card is not the link
@@ -158,6 +158,14 @@ The last row is why the edge is `--border-strong` and not `--border`. At 1.10:1
 the fill is indistinguishable from the page in dark mode, so the edge is the
 only thing that makes the card read as a region. `--border` measures 1.75–2.67:1
 in light and 2.02–2.21:1 in dark and misses 1.4.11 on every surface.
+
+An `InteractiveCard` is lifted to `raised-2` by default and takes the
+`control-hover` shadow on hover (`elevation`, `hoverElevation`). The shadow is
+decoration: forced-colors mode removes it, and the border, the accent hover edge
+and the underline still mark the card. Its fill is `--surface-raised-2`, on
+which the title, body and `--border-strong` edge stay inside the six-surface
+ranges in the colour tables. The underline follows only the interactive card's
+own hover, so a `Card` holding interactive cards does not underline them all.
 
 The hover state changes the edge colour as well as the fill, and underlines the
 title. `--surface-raised-1` against `--surface-base` is barely a step, so the

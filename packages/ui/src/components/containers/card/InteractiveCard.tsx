@@ -17,6 +17,18 @@ const isLinkProps = (
   props: IInteractiveCardProps,
 ): props is IInteractiveCardLinkProps => typeof props.href === "string";
 
+/*
+ * The resting level: `elevation` when given, else the deprecated `elevated`
+ * boolean, else `raised-2`. Keep the default in step with the `@default` in
+ * `types.ts`.
+ */
+const resolveElevation = (
+  elevation: CardVariants["elevation"],
+  elevated: CardVariants["elevated"],
+): NonNullable<CardVariants["elevation"]> =>
+  elevation ??
+  (elevated === true ? "raised-1" : elevated === false ? "flat" : "raised-2");
+
 /** Composes the description id with any caller-supplied `aria-describedby`. */
 const joinIds = (
   ...ids: ReadonlyArray<string | undefined>
@@ -27,7 +39,7 @@ const joinIds = (
 
 interface IFrameProps extends Pick<
   CardVariants,
-  "size" | "orientation" | "mediaRatio" | "elevated"
+  "size" | "orientation" | "mediaRatio" | "elevation" | "hoverElevation"
 > {
   readonly as: CardElement;
   readonly headingLevel: CardHeadingLevel;
@@ -55,7 +67,8 @@ const InteractiveCardFrame = ({
   size,
   orientation,
   mediaRatio,
-  elevated,
+  elevation,
+  hoverElevation,
   rootClassName,
   control,
 }: IFrameProps): ReactElement => {
@@ -65,7 +78,8 @@ const InteractiveCardFrame = ({
     mediaRatio,
     interactive: true,
     disabled,
-    elevated,
+    elevation,
+    hoverElevation,
   });
   const Heading = `h${headingLevel}` as const;
   // `!= null` rather than truthiness, so `0` still renders; `false` is what
@@ -107,6 +121,8 @@ const LinkCard = ({
   size,
   orientation,
   mediaRatio,
+  elevation,
+  hoverElevation = "control-hover",
   elevated,
   rootClassName,
   className,
@@ -128,7 +144,8 @@ const LinkCard = ({
       size={size}
       orientation={orientation}
       mediaRatio={mediaRatio}
-      elevated={elevated}
+      elevation={resolveElevation(elevation, elevated)}
+      hoverElevation={hoverElevation}
       rootClassName={rootClassName}
       control={
         <RoutedAnchor
@@ -157,6 +174,8 @@ const ButtonCard = ({
   size,
   orientation,
   mediaRatio,
+  elevation,
+  hoverElevation = "control-hover",
   elevated,
   rootClassName,
   className,
@@ -180,7 +199,8 @@ const ButtonCard = ({
       size={size}
       orientation={orientation}
       mediaRatio={mediaRatio}
-      elevated={elevated}
+      elevation={resolveElevation(elevation, elevated)}
+      hoverElevation={hoverElevation}
       rootClassName={rootClassName}
       control={
         <button

@@ -1,136 +1,28 @@
-import { Meta, Unstyled} from "@storybook/addon-docs/blocks";
-import { DocCode, DocCodeBlock } from "../components/docCode";
-import { DocHeading } from "../components/docHeading";
-import { DocParagraph } from "../components/docParagraph";
-import { Card, CardHeader, CardBody, InteractiveCard, Tag} from '@retrojb/ui';
+import { Meta } from "@storybook/addon-docs/blocks";
+import { DocCatalog } from "../components/docCatalog";
 
 <Meta title="Component Categorizations" />
 
-{/* Plain markdown here already renders with the design system (parameters.docs.components). Doc components are imported only for what markdown cannot say. */}
+{/* The catalog is built from the component specs: each card comes from its <Name>Spec.yaml and its link from the story title, so a new spec shows up here on its own. */}
+
+{/* The words for each category live in src/components/docCatalog/categories.ts. Edit them there, not here. */}
 
 # RetroJB UI Component Categorizations
 
-Purpose of this is to explain component categorization for consumers
+Every component in `@retrojb/ui`, grouped by the folder it lives in. Each
+category says what it is for and what puts a component in it, and each card
+links to that component's documentation.
 
-<DocHeading level={2}>Actions</DocHeading>
+The tags on a card come from the component's spec:
 
+- **Status**: `shipped` is stable, `experimental` may change without a major
+  release, `deprecated` is scheduled for removal, and `planned` or `stub` is not
+  exported yet.
+- **Spec version**: the version of the spec format the component is described
+  in.
+- **Complexity**: `atom` is one element, `molecule` a few parts working
+  together, `organism` a page section built from molecules.
+- **Since**: the release the component first shipped in, where one has.
+- **Figma**: whether the component has been checked against its Figma component.
 
-
-### Button
-
-<DocHeading level={2}>Alerts</DocHeading>
-
-### Inline alerts
-
-### Browser alerts
-
-### Progress Bars
-
-### Toast alerts
-
-<DocHeading level={2}>Containers</DocHeading>
-
-### Card
-
-### Dynamic Card
-
-### Graphic Card
-
-### Interactive Card
-
-<DocHeading level={2}>Content</DocHeading>
-
-### Icons
-
-<DocHeading level={2}>Data</DocHeading>
-
-### Table
-{/*  Should be able to accordion Categories*/}
-<div className='flex-col gap-20'>
-<DocHeading level={2}>Forms</DocHeading>
-<Unstyled>
-  <DocParagraph>
-    Brief description of the category and it's high level use case
-    Category is defined as
-
-    Examples of category include
-  </DocParagraph>
-  <div className='flex-row gap-10'>
-    <InteractiveCard href="/?path=/docs/forms-checkbox--documentation">
-      <div className='flex-col'>
-        <div className='flex-row pb-12'>
-        <DocHeading level={3}>Checkbox</DocHeading>
-    {/* This information should be accessible from the components spec files */}
-        {/*        Status should map to tones */}
-        <Tag text='status' tone='success' />
-{/*          Keep this synced with the spec version */}
-        <Tag text='specVersion' />
-{/*          Want to make sure that this is at a high level */}
-        <Tag text='complexity' tone='info' />
-{/*          As we extract things into figma we will want to be able to show consumers */}
-        <Tag text='figma.syncedWith' tone='info' />
-        </div>
-        <DocParagraph>
-          Brief use case for component
-        </DocParagraph>
-      </div>
-    </InteractiveCard>
-    <InteractiveCard href="/?path=/docs/forms-checkboxgroup--documentation">
-      <div className='flex-row justify-between'>
-        <DocHeading level={3}>Checkbox Group</DocHeading>
-        <Tag text='Stable' tone='success' />
-                <Tag text='Since version' />
-                <Tag text='Sub-Category' tone='info' />
-
-      </div>
-    </InteractiveCard>
-    <InteractiveCard href="/?path=/docs/forms-combobox--documentation">
-      <DocHeading level={3}>Combobox</DocHeading>
-      <div className='flex-row px-2'>
-        <Tag text='Stable' tone='success' />
-        <Tag text='Since version' />
-        <Tag text='Sub-Category' tone='info' />
-      </div>
-    </InteractiveCard>
-{/* <DocHeading level={3}>Combobox</DocHeading> */}
-{/* <DocHeading level={3}>Input</DocHeading> */}
-{/* <DocHeading level={3}>Radio</DocHeading> */}
-{/* <DocHeading level={3}> Radio Group</DocHeading> */}
-{/* <DocHeading level={3}>Search box</DocHeading> */}
-{/* <DocHeading level={3}>Segmented control</DocHeading> */}
-{/* <DocHeading level={3}>Toggle</DocHeading> */}
-{/* <DocHeading level={3}>Alerts</DocHeading> */}
-  </div>
-</Unstyled>
-</div>
-<DocHeading level={2}>Navigation</DocHeading>
-
-### Links
-
-### Tabs
-
-<DocHeading level={2}>Typography</DocHeading>
-
-### body
-
-#### code
-
-#### list
-
-#### paragraph
-
-#### reference
-
-### Heading
-
-#### Page
-
-#### Product
-
-#### Section
-
-#### Sub
-
-#### Title
-
-<DocHeading level={2}>Foundations</DocHeading>
+<DocCatalog />

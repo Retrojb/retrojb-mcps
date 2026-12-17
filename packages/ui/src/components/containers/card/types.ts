@@ -129,7 +129,7 @@ interface IInteractiveCardBaseProps
   extends
     ICardLayoutProps,
     Pick<CardVariants, "size" | "orientation" | "mediaRatio">,
-    ICardElevationProps {
+    IInteractiveCardElevationProps {
   /**
    * The card's title, rendered inside the link or button. Required, deliberately.
    *
@@ -157,6 +157,54 @@ interface IInteractiveCardBaseProps
    * primary control in the tab order.
    */
   readonly actions?: ReactNode;
+}
+
+/**
+ * `InteractiveCard`'s elevation props: the resting level and the hover shadow.
+ *
+ * @remarks
+ * Replaces the boolean `elevated` the other cards take, because an
+ * interactive card has two states to lift, and sits at more than one level
+ * depending on what it is placed on.
+ *
+ * @public
+ */
+interface IInteractiveCardElevationProps {
+  /**
+   * How far the card is lifted at rest. Each level pairs its shadow with the
+   * surface of the same name: `raised-1` on `--surface-raised-1`, `raised-2` on
+   * `--surface-raised-2`. `flat` is the base fill with no shadow.
+   *
+   * `raised-2` is the default because it is the level for a raised element on
+   * a raised one, which also covers an interactive card inside a `Card`. Use
+   * `raised-1` for a card directly on the page background, and `flat` in a
+   * dense list. Inside an element with `data-surface="overlay"` the shadow is
+   * dropped at every level, and the border kept.
+   *
+   * @remarks
+   * Decoration only. Forced-colors mode removes the shadow, and the border is
+   * what marks the card's edge.
+   *
+   * @default raised-2
+   */
+  readonly elevation?: CardVariants["elevation"];
+
+  /**
+   * The shadow the card takes on hover, when `elevation` is not `flat`. `none`
+   * keeps the resting shadow. The accent edge and the underlined title are the
+   * hover cues that carry meaning; the shadow adds to them.
+   *
+   * @default control-hover
+   */
+  readonly hoverElevation?: CardVariants["hoverElevation"];
+
+  /**
+   * The older boolean form. `true` is `elevation="raised-1"` and `false` is
+   * `elevation="flat"`. Ignored when `elevation` is set.
+   *
+   * @deprecated Use `elevation`. Removed in 1.0.0.
+   */
+  readonly elevated?: CardVariants["elevated"];
 }
 
 /** Link mode: the primary control is an `<a href>`. */
@@ -200,6 +248,7 @@ export type {
   ICardTitleProps,
   IGraphicCardProps,
   IInteractiveCardButtonProps,
+  IInteractiveCardElevationProps,
   IInteractiveCardLinkProps,
   IInteractiveCardProps,
 };

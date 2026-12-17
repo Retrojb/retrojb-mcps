@@ -1,5 +1,5 @@
 import { Unstyled } from "@storybook/addon-docs/blocks";
-import { DynamicContainer, Tag, type TagVariants } from "@retrojb/ui";
+import { DynamicContainer, Tag } from "@retrojb/ui";
 import type { ReactElement } from "react";
 import { DocCode } from "../docCode";
 import { DocHeading } from "../docHeading";
@@ -7,8 +7,7 @@ import { DocList, DocListItem } from "../docList";
 import { DocParagraph } from "../docParagraph";
 import styles from "./DocSpec.module.css";
 import type { IComponentSpec } from "./spec";
-
-type TagTone = NonNullable<TagVariants["tone"]>;
+import { STATUS_TONE } from "./statusTone";
 
 /*
  * Blocks that render a component's `<Name>Spec.yaml` into its docs page.
@@ -30,21 +29,6 @@ const capitalize = (text: string): string =>
 
 const present = (items: readonly string[] | undefined): items is string[] =>
   items !== undefined && items.length > 0;
-
-/**
- * The tone each component status is drawn in. The word is the signal and the
- * tone reinforces it (1.4.1), so planned and stub share `neutral`: they read
- * differently because they say different words.
- *
- * A status the spec adds later falls back to `neutral` rather than failing.
- */
-const STATUS_TONE: Readonly<Record<string, TagTone>> = {
-  planned: "neutral",
-  stub: "neutral",
-  experimental: "info",
-  shipped: "success",
-  deprecated: "danger",
-};
 
 /**
  * A row of tags under the title: status (toned), complexity, category and the

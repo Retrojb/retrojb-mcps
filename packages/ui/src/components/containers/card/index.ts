@@ -12,6 +12,7 @@ export type {
   ICardTitleProps,
   IGraphicCardProps,
   IInteractiveCardButtonProps,
+  IInteractiveCardElevationProps,
   IInteractiveCardLinkProps,
   IInteractiveCardProps,
 } from "./types";

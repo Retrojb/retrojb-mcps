@@ -46,6 +46,21 @@
 - [x] Header - flexible composite component
 - [x] Radio & Radio Group
 - [ ] File Upload
+- [ ] Image Picker
+- [ ] Date Input
+- [ ] Number Input
+- [ ] TextArea
+- [ ] Calendar / Month Grid
+- [ ] PresenceIndicator
+- [ ] Menu 
+- [ ] Tooltip
+- [ ] Spinner
+- [ ] Skeleton Loader
+- [ ] Empty State 
+- [ ] 404 State
+- [ ] Banner (native and browser)
+- [ ] RTE Icon Set
+- [ ] Toolbar and Util bar
 
 ### Styling:
 

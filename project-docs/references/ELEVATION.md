@@ -104,13 +104,14 @@ shaded edge. A bevel reads fully on a mid-tone fill such as `--surface-base` or
 
 ## Where the library uses them
 
-| Component                                | Utility                                                              | When                                   |
-| ---------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
-| `Button`                                 | `shadow-control`, `hover:shadow-control-hover`, `active:shadow-none` | `elevated`; not on `ghost` or disabled |
-| `Card`, `GraphicCard`, `InteractiveCard` | `shadow-raised-1` on `bg-surface-raised-1`                           | `elevated`                             |
-| `ComboBox`, `SearchBox` popup            | `shadow-overlay` on `bg-surface-overlay`                             | Always                                 |
-| `ToastAlert`                             | `shadow-overlay` on `bg-surface-overlay`                             | Always                                 |
-| `BrowserAlert`                           | `shadow-modal` on `bg-surface-overlay`                               | Always                                 |
+| Component                     | Utility                                                                  | When                                                |
+| ----------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------- |
+| `Button`                      | `shadow-control`, `hover:shadow-control-hover`, `active:shadow-none`     | `elevated`; not on `ghost` or disabled              |
+| `Card`, `GraphicCard`         | `shadow-raised-1` on `bg-surface-raised-1`                               | `elevated`                                          |
+| `InteractiveCard`             | `shadow-raised-2` on `bg-surface-raised-2`, `hover:shadow-control-hover` | By default; set by `elevation` and `hoverElevation` |
+| `ComboBox`, `SearchBox` popup | `shadow-overlay` on `bg-surface-overlay`                                 | Always                                              |
+| `ToastAlert`                  | `shadow-overlay` on `bg-surface-overlay`                                 | Always                                              |
+| `BrowserAlert`                | `shadow-modal` on `bg-surface-overlay`                                   | Always                                              |
 
 Overlays always have their shadow, because without it they read as part of the
 page. Each overlay sets `data-surface="overlay"`.
@@ -187,7 +188,7 @@ by the surface steps, which get lighter as they rise (see Surfaces in
 
 author: John Baltes
 
-updated: 2026-11-06
+updated: 2026-12-16
 
 ---
 

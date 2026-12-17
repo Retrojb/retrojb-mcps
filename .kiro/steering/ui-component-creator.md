@@ -50,7 +50,9 @@ summarises:
    barrel, with doc comments as in sections 3, 8 and 9.
 3. Write the story, the component docs page (`{Name}.mdx`, section 12) and the
    accessibility MDX page.
-4. Run the verification in section 15.
+4. Check the component's card on the Component Categorizations page (section 12,
+   "Component catalog").
+5. Run the verification in section 15.
 
 When you finish, run the verification checks listed at the end. Do not report
 the component done until all checks pass.
@@ -798,6 +800,38 @@ content.
 - Name the stories the page uses so the page reads in order (`Intents`, `Sizes`,
   `Disabled`), and keep `Primary` first.
 
+### Component catalog
+
+`apps/retrojb-storybook/src/docs/ComponentCategorization.mdx` is the "Component
+Categorizations" page: one collapsible section per category, one card per
+component. It renders `<DocCatalog />` from
+`apps/retrojb-storybook/src/components/docCatalog`, which reads every
+`*Spec.yaml` at build time, so **a new spec adds its card with no edit to the
+page**. Do not hand-write cards into the MDX.
+
+Each card takes, from the spec: `name`, `status` (toned as in `DocSpecFacts`),
+`specVersion`, `complexity`, `versioning.introducedIn`, `figma.syncedWith`, and
+the first sentence of `description`. Its link comes from the `title` in the file
+at `files.story`: the docs page when there is an MDX page or an `autodocs` tag,
+otherwise the first story, and no link when there is no story. Typography cards
+are grouped by `subcategory`.
+
+When you add a component:
+
+- Write the spec's `description` so its **first sentence** stands alone as a
+  one-line use case. It is what the card shows.
+- Keep `status`, `complexity`, `versioning` and `figma` accurate. The card shows
+  them as they are.
+- If the component starts a new category or subcategory, add its `title`,
+  `summary` (what the category is for) and `definition` (what puts a component
+  in it) to `CATEGORIES` or `SUBCATEGORIES` in `docCatalog/categories.ts`.
+  Without one the section still renders, under the folder name and with no
+  description.
+- After the Storybook build (section 15), open
+  `iframe.html?id=component-categorizations--documentation&viewMode=docs` and
+  confirm the card is in the right section, its tags match the spec, and its
+  link opens the component's page.
+
 ### `layout` — which to use
 
 | Value          | When                                                                                   |
@@ -998,6 +1032,11 @@ Then validate the spec from the workspace root. It must report 0 errors:
 npm run check:specs -w @retrojb/ui
 ```
 
+It checks the spec against the schema, that every path in `files` exists, that
+the file name and folder match `name` and `category`, that `status` agrees with
+what `src/index.ts` exports, and that every exported component in the folder is
+covered by a spec.
+
 Then check formatting, and that the changeset is picked up:
 
 ```bash
@@ -1026,11 +1065,6 @@ rather than downloading one. Check at least:
 
 Take screenshots and look at them. Put scratch scripts and screenshots in
 `temp/` and delete them when you are done.
-
-It checks the spec against the schema, that every path in `files` exists, that
-the file name and folder match `name` and `category`, that `status` agrees with
-what `src/index.ts` exports, and that every exported component in the folder is
-covered by a spec.
 
 Fix any error before reporting the component complete. Do not skip this step.
 

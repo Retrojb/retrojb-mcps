@@ -33,6 +33,8 @@ exports:
     kind: type
   - name: IInteractiveCardButtonProps
     kind: type
+  - name: IInteractiveCardElevationProps
+    kind: type
 
 api:
   extends:
@@ -49,12 +51,22 @@ api:
     mediaRatio:
       values: ["16/9", "4/3", "3/2", "1/1"]
       default: "16/9"
+    elevation:
+      values: [flat, raised-1, raised-2]
+      default: raised-2
+      note: >-
+        Resting shadow on the surface of the same name. raised-2 also suits an
+        interactive card inside a Card. Dropped inside an ancestor with
+        data-surface="overlay"; the border stays.
+    hoverElevation:
+      values: [none, control-hover, raised-1, raised-2, overlay]
+      default: control-hover
+      note: The hover shadow. Ignored by flat and disabled cards.
     elevated:
       values: [true, false]
-      default: false
-      note:
-        raised-1 shadow on the raised-1 surface. Dropped inside an ancestor with
-        data-surface="overlay"; the border stays.
+      note: >-
+        Deprecated. true is elevation="raised-1", false is elevation="flat".
+        Ignored when elevation is set.
   props:
     as:
       values: [div, article, section, li]
@@ -90,6 +102,11 @@ accessibility:
     - Enter activates both modes; Space activates button mode only.
     - disabled exists in button mode only, because an <a> has no disabled state.
     - The focus ring is drawn on the overlay, so it outlines the whole card.
+    - The shadow is decoration and forced-colors mode removes it. The
+      --border-strong edge, the accent hover edge and the underlined title carry
+      the card's boundary and hover state.
+    - The title's hover underline follows only this card's own hover, so a Card
+      holding interactive cards does not underline them all.
     - Text under the overlay cannot be drag-selected. That is the trade-off of
       this pattern.
 
@@ -105,9 +122,12 @@ usage:
       - Put secondary controls in actions, which sits above the overlay and
         after the primary control in tab order.
       - Use cardStyles().raised() for a nested link outside actions.
+      - Use elevation="raised-1" for a card directly on the page background, and
+        keep the raised-2 default on a raised surface or inside a Card.
     dont:
       - Put links or buttons in children. They sit under the overlay and cannot
         be clicked.
+      - Put an InteractiveCard inside another InteractiveCard.
 
 tokens:
   - border-strong
@@ -118,7 +138,11 @@ tokens:
   - foreground-muted
   - focus
   - radius-control
+  - surface-raised-2
   - elevation-raised-1
+  - elevation-raised-2
+  - elevation-control-hover
+  - elevation-overlay
 
 versioning: {}
 

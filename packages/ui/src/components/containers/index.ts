@@ -24,6 +24,7 @@ export {
   type ICardTitleProps,
   type IGraphicCardProps,
   type IInteractiveCardButtonProps,
+  type IInteractiveCardElevationProps,
   type IInteractiveCardLinkProps,
   type IInteractiveCardProps,
 } from "./card";
