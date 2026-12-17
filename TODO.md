@@ -32,30 +32,35 @@
 - [ ] build out foundationals
 - [ ] clean up parts
 - [ ] export to Figma
-- [ ] write unit test and vr testing suites
-- [x] Typography
-- [x] Toggle
-- [x] Segmented Controller
-- [ ] InLine Loader
-- [x] Progress Loader
-- [ ] Ranking
-- [ ] Rating
-- [ ] Key Information
-- [x] Tab & Tab Group
-- [ ] Footer - flexible composite component
+- [X] write unit test and vr testing suites
+
+#### Net new components
+##### Complete:
+- [X] File Upload
 - [x] Header - flexible composite component
+- [X] Key Information
+- [X] Menu 
+- [x] Progress Loader
 - [x] Radio & Radio Group
-- [ ] File Upload
+- [x] Segmented Controller
+- [X] Skeleton Loader
+- [x] Tab & Tab Group
+- [x] Toggle
+- [x] Typography
+
+###### Slated:
+- [ ] InLine Loader
+- [ ] Ranking - 
+- [ ] Rating
+- [ ] Footer - flexible composite component
 - [ ] Image Picker
 - [ ] Date Input
 - [ ] Number Input
 - [ ] TextArea
 - [ ] Calendar / Month Grid
 - [ ] PresenceIndicator
-- [ ] Menu 
 - [ ] Tooltip
 - [ ] Spinner
-- [ ] Skeleton Loader
 - [ ] Empty State 
 - [ ] 404 State
 - [ ] Banner (native and browser)
@@ -92,3 +97,6 @@
 ### Components
 
 - [ ] Update examples to be more realistic
+
+npm run changeset:version  
+npx run publish

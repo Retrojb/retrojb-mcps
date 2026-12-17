@@ -1,6 +1,6 @@
 {
   "name": "@retrojb/wcag-a11y-scanner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server that applies WCAG 2 guidelines for color contrast, screen reader support, and keyboard/tab navigation.",
   "type": "module",
   "license": "MIT",
@@ -43,14 +43,17 @@
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "@retrojb/workspace-tools": "*",
-    "node-html-parser": "9.0.1",
+    "esbuild": "0.28.2",
+    "node-html-parser": "^9.0.22",
+    "typescript-eslint": "8.76.0",
+    "ws": "8.23.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@retrojb/eslint-config": "*",
     "@retrojb/typescript-config": "*",
     "@types/node": "26.3.0",
-    "eslint": "10.9.1",
+    "eslint": "^10.17.0",
     "typescript": "6.0.3"
   },
   "exports": {

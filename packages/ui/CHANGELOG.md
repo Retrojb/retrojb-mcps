@@ -1,5 +1,82 @@
 # @retrojb/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 29b94cf: Add `Accordion` and `AccordionItem`: headings that each show or hide
+  a panel, following the APG Accordion pattern. `type` is `multiple` (default)
+  or `single`, and `value` is an array of open item values in both modes,
+  controllable with `value` and `onValueChange`.
+
+  `SideNavSection` can now be collapsible: pass `collapsible`, `value` and
+  `title`. The section holding the `current` link opens on its own. `SideNav`
+  holds the open sections for both the pinned column and the drawer, and takes
+  `openSections`, `defaultOpenSections` and `onOpenSectionsChange` so an app can
+  store them.
+
+- d2df4e7: Add `AppHeader` and `SideNav`, the app navigation pair.
+
+  `AppHeader` (with `AppHeaderNavItem`) is the bar across the top of an app: a
+  logo at the start, links in the centre and a user section at the end. Below
+  `collapseBelow` (default `md`), or always with `variant="compact"`, it shows a
+  menu button, a centred logo and the user section. `sticky` is an opt-in prop.
+
+  `SideNav` (with `SideNavSection` and `SideNavItem`) holds the same links in a
+  drawer the menu button opens, and pins them beside the content from
+  `pinnedFrom` up. Pass its `id` to the header's `menuControls`.
+
+  Fix `Drawer` staying open, invisible, after a close by backdrop click or by
+  `onOpenChange(false)`. The close waited for a `transform` transition, but the
+  panel slides with the `translate` property, so the dialog was never closed and
+  blocked the page. Escape was not affected.
+
+  Fix a closed `Drawer` staying in the tab order. Its `flex` class beat the
+  browser's `dialog:not([open]) { display: none }`, so a closed drawer sat
+  off-screen with its controls still focusable. It is now hidden while closed,
+  and slides in from `@starting-style`.
+
+- 40217e6: Add a `caution` tone to `InlineAlert`, `ToastAlert`, `BrowserAlert`,
+  `ProgressBar` and `Icon`, using the `--caution` token. Its default label is
+  "Caution". `AlertTone` now includes `caution`.
+
+  `ComboBox` and `SearchBox` draw their toggle, clear and search affordances
+  with Lucide's `ChevronDown`, `X` and `Search` icons instead of text glyphs and
+  a hand-drawn SVG. The chevron turns up while the listbox is open. The
+  affordance buttons also drop the browser's default border and fill.
+
+- 40217e6: Add `FileUpload` (with `FileUrlInput`), `KeyInfo` (with
+  `KeyInfoList`), `Skeleton` (with `SkeletonGroup`), `DropdownMenu` and `Menu`
+  (with `MenuItem`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`,
+  `MenuGroup` and `MenuSeparator`).
+
+  `Input` takes `textArea` to render a `<textarea>` that starts at three lines
+  and grows with its text, with `rows` and `maxRows`. Both modes show a
+  character count with `maxLength` or `showCount`. `IInputProps` is now a union
+  of `IInputFieldProps` and `ITextAreaProps`.
+
+  `@retrojb/tokens` adds `--caution` (`#5c3500` light, `#e8b960` dark), checked
+  for 4.5:1 on every surface, and `@retrojb/ui` exposes it as `bg-caution` and
+  `text-caution`.
+
+- 5a11bb4: `InteractiveCard` is now elevated by default: `shadow-raised-2` on
+  `--surface-raised-2` at rest, and `shadow-control-hover` on hover. Set the
+  levels with the new `elevation` (`flat`, `raised-1`, `raised-2`) and
+  `hoverElevation` (`none`, `control-hover`, `raised-1`, `raised-2`, `overlay`)
+  props. Both shadows are dropped inside `data-surface="overlay"`. Pass
+  `elevation="flat"` for the previous look.
+
+  `elevated` on `InteractiveCard` is deprecated: `true` maps to `raised-1` and
+  `false` to `flat`.
+
+  Fix every `InteractiveCard` inside a `Card` underlining its title when the
+  outer card was hovered.
+
+### Patch Changes
+
+- Updated dependencies [40217e6]
+  - @retrojb/tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
