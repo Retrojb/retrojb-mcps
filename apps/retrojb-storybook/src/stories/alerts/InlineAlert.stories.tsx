@@ -15,7 +15,10 @@ const meta = {
   },
   tags: ["autodocs"],
   argTypes: {
-    tone: { control: "inline-radio", options: ["info", "success", "danger"] },
+    tone: {
+      control: "inline-radio",
+      options: ["info", "success", "caution", "danger"],
+    },
     size: { control: "inline-radio", options: ["sm", "md"] },
     live: { control: "inline-radio", options: ["off", "polite", "assertive"] },
     label: { control: "text" },
@@ -41,7 +44,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Primary: Story = {};
 
-/** The three tones. There is no `warning`; see the accessibility page for why. */
+/** `success`, for an outcome that went well. */
 export const Success: Story = {
   args: {
     tone: "success",
@@ -49,6 +52,19 @@ export const Success: Story = {
   },
 };
 
+/**
+ * `caution`, the warning tone: something to check before going on, which is
+ * not an error. Its label is "Caution".
+ */
+export const Caution: Story = {
+  args: {
+    tone: "caution",
+    children:
+      "Your card expires at the end of the month. Update it to avoid a gap in service.",
+  },
+};
+
+/** `danger`, for an error or a failure. */
 export const Danger: Story = {
   args: {
     tone: "danger",

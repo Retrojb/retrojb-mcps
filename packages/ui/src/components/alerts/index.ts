@@ -40,3 +40,12 @@ export {
   type IProgressBarValue,
   type ProgressBarVariants,
 } from "./progressBar";
+
+export {
+  Skeleton,
+  SkeletonGroup,
+  skeletonStyles,
+  type ISkeletonGroupProps,
+  type ISkeletonProps,
+  type SkeletonVariants,
+} from "./skeleton";

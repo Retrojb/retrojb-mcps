@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronDown, X } from "lucide-react";
 import { type ReactElement } from "react";
 
 import { useComboBox } from "../../../hooks/useComboBox";
 import { useFieldIds } from "../../../hooks/useFieldIds";
+import { Icon } from "../../content/icon";
 import { OptionContent } from "./OptionContent";
 import { comboBoxStyle } from "./styles";
 import type { IComboBoxProps } from "./types";
@@ -154,17 +156,16 @@ const ComboBox = <TOption,>({
           {showClear && hasSomethingToClear ? (
             <button {...getClearButtonProps()} className={slots.affordance()}>
               {/*
-               * The glyph is decorative — the `aria-label` from the getter is
-               * the button's accessible name (WCAG 4.1.2). Leaving this exposed
-               * would announce "multiplication sign" alongside it.
+               * The icon is decorative (`Icon` hides it): the `aria-label`
+               * from the getter is the button's accessible name (4.1.2).
                */}
-              <span aria-hidden="true">&times;</span>
+              <Icon icon={X} size="sm" />
             </button>
           ) : null}
 
           {showToggle ? (
             <button {...getToggleButtonProps()} className={slots.affordance()}>
-              <span aria-hidden="true">&#9662;</span>
+              <Icon icon={ChevronDown} size="sm" className={slots.chevron()} />
             </button>
           ) : null}
         </div>

@@ -38,7 +38,8 @@ interface IToastAlertProps
   readonly children?: ReactNode;
 
   /**
-   * The visible word for the tone. Defaults to `Note`, `Success` or `Error`.
+   * The visible word for the tone. Defaults to `Note`, `Success`, `Caution` or
+   * `Error`.
    *
    * Real text, so the tone survives greyscale and forced-colors mode where the bar
    * does not (WCAG 1.4.1). Something specific beats the default: `"Upload complete"`

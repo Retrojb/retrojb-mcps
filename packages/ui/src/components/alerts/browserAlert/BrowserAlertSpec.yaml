@@ -49,11 +49,11 @@ api:
   required: [open, title]
   variants:
     tone:
-      values: [info, success, danger]
+      values: [info, success, caution, danger]
       default: info
       note: >-
         danger also gives the confirm button the danger intent. Shared AlertTone
-        union; there is no warning tone.
+        union; caution is the warning tone.
   props:
     onOpenChange:
       type: "(open: boolean) => void"
@@ -120,6 +120,7 @@ usage:
         role="dialog".
 
 tokens:
+  - caution
   - surface-base
   - foreground
   - border-strong

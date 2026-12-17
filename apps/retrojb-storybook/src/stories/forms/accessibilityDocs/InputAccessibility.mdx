@@ -97,6 +97,25 @@ line up when they sit side by side in a row. The same AAA caveat applies: only
 `disabled:opacity-60` with `disabled:cursor-not-allowed`, on the native
 `disabled` attribute — dimmed, cursor-changed, and out of the tab order.
 
+### Text areas
+
+`textArea` renders a native `<textarea>` with the same label, description and
+error wiring. It starts at `rows` lines (three by default) and grows a line at a
+time as the text needs it, up to `maxRows`, after which it scrolls. Growing
+rather than scrolling means a 1.4.12 text-spacing override never hides text
+behind the bottom edge. The height is measured from the computed line height, so
+it follows the type role and density.
+
+### Character count
+
+With `maxLength`, or `showCount`, a count shows under the control. It is part of
+the control's description, so a screen reader reads "12 of 200 characters used"
+on focus. A polite live region speaks only in the last tenth of the limit, and
+at least the last ten characters, so it does not talk over every keystroke
+(4.1.3). At the limit the count turns `--danger` and bold, so the change is
+weight as well as colour (1.4.1). The count is `--foreground-muted`, 6.25 to
+9.55:1 light and 5.67 to 7.68:1 dark across the six surfaces.
+
 ## Colors
 
 The control sits on `--surface-raised-1`, not `--background`, so its pairings

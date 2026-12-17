@@ -1,0 +1,92 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Forms/FileUpload/Accessibility" />
+
+# FileUpload Accessibility
+
+Extracted from `packages/ui/src/components/forms/fileUpload/styles.ts`, plus
+`FileUpload.tsx` and `validation.ts`. Ratios are measured with `checkContrast`
+from `@retrojb/wcag-a11y-scanner` against the tokens in
+`packages/tokens/src/light.css` and `dark.css`, across all six surface levels,
+in the light theme and the dark theme.
+
+## WCAG Standard and Expectations
+
+| Criterion                    | Level | How the component meets it                                                                       |
+| ---------------------------- | ----- | ------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and Relationships | A     | A `<label>` for the native input; the selected files are a list                                  |
+| 1.4.1 Use of Color           | A     | While a file is dragged over it the drop zone's dashed edge goes solid as well as turning accent |
+| 1.4.3 Contrast (Minimum)     | AA    | Label, file names and hint clear 4.5:1 on every surface; errors are `--danger`                   |
+| 1.4.10 Reflow                | AA    | Long file names truncate; the URL field and its Add button wrap at 320px                         |
+| 1.4.11 Non-text Contrast     | AA    | Drop zone and file rows are edged in `--border-strong`, 4.16 to 6.36:1 / 3.78 to 5.12:1          |
+| 2.1.1 Keyboard               | A     | A real `Button` opens the picker; each file has a remove button                                  |
+| 2.4.3 Focus Order            | A     | Removing a file returns focus to the choose button                                               |
+| 2.4.7 Focus Visible          | AA    | The package-wide 2px outline on every button                                                     |
+| 2.5.7 Dragging Movements     | AA    | Dragging files in is never required; the button does the same                                    |
+| 2.5.8 Target Size (Minimum)  | AA    | The choose button is 40px tall; remove buttons are 32px squares                                  |
+| 3.3.1 Error Identification   | A     | Each turned-away file is named in the error with the reason                                      |
+| 3.3.2 Labels or Instructions | A     | The required label, plus `description` for the allowed types and size                            |
+| 4.1.2 Name, Role, Value      | A     | The button is named by the label and its text; remove buttons by "Remove" and the file name      |
+| 4.1.3 Status Messages        | AA    | The error is a polite live region, so a rejection is announced without moving focus              |
+
+### The button is the control
+
+The native `<input type="file">` is visually hidden and out of the tab order. It
+is what the label names and what a form posts, and it is kept in step with the
+visible list. People reach the visible button, which opens the browser's picker.
+Its name is the label plus its own text ("Attachments, Choose files"), and it is
+described by the description and any error.
+
+### Dropping files
+
+The drop zone is a bigger target around the button. A file dragged over it turns
+the dashed `--border-strong` edge into a solid `--accent` one, 6.19 to 9.45:1
+light and 7.60 to 10.30:1 dark, so the state change is the line's shape as well
+as its colour. Dropping is never the only way in.
+
+### Checks and errors
+
+Every file, picked or dropped, is checked against `accept`, `maxSize` and
+`maxFiles`. Turned-away files are listed by name and reason in the error text,
+which is a polite live region. The checks are a convenience; an app must check
+again on the server.
+
+### Upload progress
+
+The app reports each file's progress and errors through `fileStatus`. Progress
+is a `ProgressBar` named by the file name; an error shows under the file in
+`--danger`.
+
+### Known gaps
+
+- Progress changes are not announced as they happen. The `ProgressBar` exposes
+  its value when the user reaches it.
+- `FileUrlInput` checks the link's form and extension only. Whether the link
+  works is for the app to find out and report through `error`.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role                    | Pairing                                  |         Light |          Dark |
+| ----------------------- | ---------------------------------------- | ------------: | ------------: |
+| Label, file name        | `--foreground` on the six surfaces       | 13.30-20.31:1 | 13.46-18.24:1 |
+| Hint, size, description | `--foreground-muted` on the six surfaces |   6.25-9.55:1 |   5.67-7.68:1 |
+| Errors                  | `--danger` on the six surfaces           |   6.26-9.56:1 |   7.04-9.54:1 |
+
+### Boundaries (needs 3:1)
+
+| Role                     | Pairing                               |       Light |         Dark |
+| ------------------------ | ------------------------------------- | ----------: | -----------: |
+| Drop zone, file row edge | `--border-strong` on the six surfaces | 4.16-6.36:1 |  3.78-5.12:1 |
+| Drop zone while dragging | `--accent` on the six surfaces        | 6.19-9.45:1 | 7.60-10.30:1 |
+
+## Aria
+
+| Attribute          | On                   | Value                                  |
+| ------------------ | -------------------- | -------------------------------------- |
+| `aria-labelledby`  | choose button        | the label's id and the button's own id |
+| `aria-describedby` | choose button, input | the error and description ids          |
+| `aria-invalid`     | input                | set while there is an error            |
+| `aria-live`        | error text           | `polite`                               |
+| `aria-label`       | remove button        | "Remove" plus the file name            |

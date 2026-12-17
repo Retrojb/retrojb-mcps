@@ -10,6 +10,34 @@ export {
 } from "./components/actions/Button";
 
 /*
+ * DropdownMenu — a button that opens a menu of actions (APG Menu Button).
+ * Menu is the same list shown on its own. Items: MenuItem (an action, or a
+ * link with href), MenuCheckboxItem, MenuRadioGroup with MenuRadioItem,
+ * MenuGroup and MenuSeparator. For a form value use ComboBox instead.
+ */
+export {
+  DropdownMenu,
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  menuStyles,
+  type IDropdownMenuProps,
+  type IMenuCheckboxItemProps,
+  type IMenuGroupProps,
+  type IMenuItemBaseProps,
+  type IMenuItemProps,
+  type IMenuProps,
+  type IMenuRadioGroupProps,
+  type IMenuRadioItemProps,
+  type IMenuSeparatorProps,
+  type MenuVariants,
+} from "./components/actions/dropdownMenu";
+
+/*
  * RetroUIProvider: app-wide settings. Register the router's link component
  * here and `Link` and link-mode `InteractiveCard` navigate on the client.
  */
@@ -100,7 +128,10 @@ export {
 export {
   Input,
   inputStyle,
+  type IInputBaseProps,
+  type IInputFieldProps,
   type IInputProps,
+  type ITextAreaProps,
   type InputVariants,
 } from "./components/forms/Input";
 
@@ -472,3 +503,57 @@ export { TYPE_ROLES, type TypeRole } from "./lib/tv";
 // The elevation roles (`shadow-${role}`) and bevels (`inset-shadow-${bevel}`).
 // See the elevation and bevel sections of `packages/tokens/src/base.css`.
 export { BEVELS, SHADOW_ROLES, type Bevel, type ShadowRole } from "./lib/tv";
+
+/*
+ * Skeleton — placeholder shapes (rect, circle, text lines) with a diagonal
+ * sheen while content loads. Wrap them in a SkeletonGroup, which sets
+ * aria-busy and announces "Loading"; a Skeleton on its own is aria-hidden.
+ */
+export {
+  Skeleton,
+  SkeletonGroup,
+  skeletonStyles,
+  type ISkeletonGroupProps,
+  type ISkeletonProps,
+  type SkeletonVariants,
+} from "./components/alerts/skeleton";
+
+/*
+ * KeyInfo — a coloured marker and its label: a map or chart legend key, a
+ * labelled metric, or a presence status. `label` is required; the marker is
+ * decorative. Put legend keys in a KeyInfoList, which needs a label too.
+ */
+export {
+  KeyInfo,
+  KeyInfoList,
+  keyInfoStyles,
+  type IKeyInfoListProps,
+  type IKeyInfoProps,
+  type KeyInfoColor,
+  type KeyInfoTone,
+  type KeyInfoVariants,
+} from "./components/content/keyInfo";
+
+/*
+ * FileUpload — a labelled file picker, as a button or a drop zone, that checks
+ * accept, maxSize and maxFiles and hands the files to the app through
+ * onFilesChange. It does not upload. FileUrlInput takes a link to a file
+ * instead. `label` is required on both.
+ */
+export {
+  FileUpload,
+  FileUrlInput,
+  fileUploadStyles,
+  formatBytes,
+  matchesAccept,
+  validateFiles,
+  validateFileUrl,
+  type FileRejectionReason,
+  type FileUploadVariants,
+  type FileUrlRejectionReason,
+  type IFileRejection,
+  type IFileStatus,
+  type IFileUploadMessages,
+  type IFileUploadProps,
+  type IFileUrlInputProps,
+} from "./components/forms/fileUpload";

@@ -71,6 +71,7 @@
     --danger: #ff9d95;
     --success: #6bd39a;
     --information: #32aee3;
+    --caution: #e8b960; /* 7.73-10.47:1 across the six surfaces */
 
     /*
      * SENTIMENT TINTS are not restated here. `--tag-info-surface` and

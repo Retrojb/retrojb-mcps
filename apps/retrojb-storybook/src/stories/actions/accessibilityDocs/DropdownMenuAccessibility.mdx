@@ -1,0 +1,99 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Actions/DropdownMenu/Accessibility" />
+
+# DropdownMenu and Menu Accessibility
+
+Extracted from `packages/ui/src/components/actions/dropdownMenu/styles.ts`, plus
+`DropdownMenu.tsx`, `Menu.tsx` and `parts.tsx`. Ratios are measured with
+`checkContrast` from `@retrojb/wcag-a11y-scanner` against the tokens in
+`packages/tokens/src/light.css` and `dark.css`, across all six surface levels,
+in the light theme and the dark theme.
+
+The components follow the WAI-ARIA APG
+[Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) and
+[Menu](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) patterns.
+
+## WCAG Standard and Expectations
+
+| Criterion                        | Level | How the component meets it                                                                                             |
+| -------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships     | A     | `menu`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `group` and `separator` roles; groups are named by headings   |
+| 1.4.1 Use of Color               | A     | Checked state is a check mark or dot plus `aria-checked`; focus is a fill plus an outline; danger items say so         |
+| 1.4.3 Contrast (Minimum)         | AA    | Item text `--foreground`, 13.30 to 20.31:1 light and 13.46 to 18.24:1 dark; danger items 6.26 to 9.56 / 7.04 to 9.54:1 |
+| 1.4.10 Reflow                    | AA    | The menu is capped at `100vw - 2rem` wide and flips to fit with anchor positioning                                     |
+| 1.4.11 Non-text Contrast         | AA    | The menu edge is `--border-strong`, 4.16 to 6.36:1 / 3.78 to 5.12:1; the focus ring 6.19 to 9.45 / 7.60 to 10.30:1     |
+| 1.4.12 Text Spacing              | AA    | Items use `min-h`, so text-spacing overrides grow them                                                                 |
+| 1.4.13 Content on Hover or Focus | AA    | The menu opens on a press, not on hover, stays open until dismissed, and Escape closes it                              |
+| 2.1.1 Keyboard                   | A     | Enter, Space and the arrow keys open it; arrows, Home, End and typeahead move; Enter or Space choose                   |
+| 2.1.2 No Keyboard Trap           | A     | Tab and Escape both leave the menu                                                                                     |
+| 2.4.3 Focus Order                | A     | Opening moves focus into the menu; closing returns it to the trigger                                                   |
+| 2.4.7 Focus Visible              | AA    | The 2px outline, drawn inside each item so the scroll clip does not cut it                                             |
+| 2.4.13 Focus Appearance          | AAA   | 2px thick, plus the raised fill                                                                                        |
+| 2.5.8 Target Size (Minimum)      | AA    | Items are 40px tall and the menu's full width                                                                          |
+| 3.2.1 On Focus                   | A     | Moving focus never chooses an item                                                                                     |
+| 4.1.2 Name, Role, Value          | A     | The trigger has `aria-haspopup`, `aria-expanded`, `aria-controls`; the menu is named by the trigger                    |
+
+### Keyboard
+
+| Key          | On the trigger          | In the menu                                              |
+| ------------ | ----------------------- | -------------------------------------------------------- |
+| Enter, Space | Opens on the first item | Chooses the item                                         |
+| Arrow Down   | Opens on the first item | Next item, wrapping                                      |
+| Arrow Up     | Opens on the last item  | Previous item, wrapping                                  |
+| Home, End    |                         | First, last item                                         |
+| A letter     |                         | Next item starting with it; typing quickly builds a word |
+| Escape       |                         | Closes, focus back on the trigger                        |
+| Tab          | Next control            | Closes, focus moves on                                   |
+
+Disabled items use the native `disabled` attribute, so the arrow keys skip them.
+Choosing an action closes the menu and returns focus to the trigger; checkbox
+and radio items keep it open, so several settings can be changed in a row. A
+pointer press outside closes the menu without moving focus.
+
+### Links in a menu
+
+`MenuItem` with `href` renders an `<a role="menuitem">` through the router
+registered on `RetroUIProvider`. An `external` link adds "(opens in a new tab)"
+to its name. A menu is the right home for a few links that sit with actions. It
+is not a site navigation: Tab leaves a menu rather than moving to the next link,
+which is not what people expect from links. Use `AppHeader` or `SideNav` for
+that.
+
+### Known gaps
+
+- No submenus.
+- `shortcut` is a visual hint only. The app binds the key, and can pass
+  `aria-keyshortcuts` on the item to expose it.
+- Without CSS anchor positioning the menu always opens below and does not flip.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role                  | Pairing                                  |         Light |          Dark |
+| --------------------- | ---------------------------------------- | ------------: | ------------: |
+| Item                  | `--foreground` on the six surfaces       | 13.30-20.31:1 | 13.46-18.24:1 |
+| Danger item           | `--danger` on the six surfaces           |   6.26-9.56:1 |   7.04-9.54:1 |
+| Shortcut, group label | `--foreground-muted` on the six surfaces |   6.25-9.55:1 |   5.67-7.68:1 |
+
+### Boundaries (needs 3:1)
+
+| Role       | Pairing                               |       Light |         Dark |
+| ---------- | ------------------------------------- | ----------: | -----------: |
+| Menu edge  | `--border-strong` on the six surfaces | 4.16-6.36:1 |  3.78-5.12:1 |
+| Focus ring | `--focus-ring` on the six surfaces    | 6.19-9.45:1 | 7.60-10.30:1 |
+
+The separator is `--border`, decorative.
+
+## Aria
+
+| Attribute         | On                       | Value                    |
+| ----------------- | ------------------------ | ------------------------ |
+| `aria-haspopup`   | trigger                  | `menu`                   |
+| `aria-expanded`   | trigger                  | whether the menu is open |
+| `aria-controls`   | trigger                  | the menu's id            |
+| `aria-labelledby` | menu (in dropdown)       | the trigger's id         |
+| `aria-label`      | menu (on its own)        | the `label` prop         |
+| `aria-checked`    | checkbox and radio items | whether it is on         |
+| `aria-labelledby` | group                    | its heading's id         |

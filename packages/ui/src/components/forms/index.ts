@@ -16,7 +16,10 @@ export {
 export {
   Input,
   inputStyle,
+  type IInputBaseProps,
+  type IInputFieldProps,
   type IInputProps,
+  type ITextAreaProps,
   type InputVariants,
 } from "./Input";
 
@@ -74,3 +77,21 @@ export {
 } from "./ComboBox";
 
 export { SearchBox, type ISearchBoxProps } from "./SearchBox";
+
+export {
+  FileUpload,
+  FileUrlInput,
+  fileUploadStyles,
+  formatBytes,
+  matchesAccept,
+  validateFiles,
+  validateFileUrl,
+  type FileRejectionReason,
+  type FileUploadVariants,
+  type FileUrlRejectionReason,
+  type IFileRejection,
+  type IFileStatus,
+  type IFileUploadMessages,
+  type IFileUploadProps,
+  type IFileUrlInputProps,
+} from "./fileUpload";

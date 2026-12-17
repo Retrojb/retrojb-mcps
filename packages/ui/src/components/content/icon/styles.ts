@@ -126,6 +126,8 @@ const ICON_TONE = {
   info: "text-accent",
   /** 6.31 · 8.99 · 9.64:1 light, 8.92 · 9.77 · 9.10:1 dark */
   success: "text-success",
+  /** 7.00 · 9.97 · 10.69:1 light, 9.02 · 9.88 · 9.21:1 dark */
+  caution: "text-caution",
   /** 6.26 · 8.91 · 9.56:1 light, 8.22 · 9.00 · 8.38:1 dark */
   danger: "text-danger",
 } as const satisfies Record<"inherit" | "muted" | AlertTone, string>;

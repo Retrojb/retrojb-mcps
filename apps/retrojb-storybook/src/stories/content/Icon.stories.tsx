@@ -74,7 +74,7 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     tone: {
       control: "inline-radio",
-      options: ["inherit", "muted", "info", "success", "danger"],
+      options: ["inherit", "muted", "info", "success", "caution", "danger"],
     },
     mirrorInRtl: { control: "boolean" },
     strokeWidth: { control: { type: "number", step: 0.25 } },

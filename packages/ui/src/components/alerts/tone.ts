@@ -29,18 +29,19 @@
  * quoted because both are perceivable content: the bar has to clear 1.4.11 at 3:1
  * as a meaningful graphic, and the label has to clear 1.4.3 at 4.5:1 as text.
  *
- * There is no `warning`, and that is a decision rather than an oversight. The
- * palette ships no `--warning` token, and an amber solved for 4.5:1 against
- * `--surface-base` lands at exactly 4.5:1 in both themes — no headroom left for
- * `--background` or `--surface-raised-1`, and nothing left for a filled variant. A
- * fourth tone wants its own ten-step ramp alongside `--primary` and `--secondary`,
- * not a single value squeezed onto one surface.
+ * `caution` is the warning tone. It uses `--caution`, an amber-brown dark
+ * enough to clear 4.5:1 as text on every surface in both themes (7.00-10.69:1
+ * light, 7.73-10.47:1 dark), which a bright warning yellow cannot. Use it for
+ * something the user should check before going on: an expiring card, a quota
+ * nearly used. It is not an error; that is `danger`.
  */
 const ALERT_TONE = {
   /** bar 8.82 / 9.72:1 · label 15.33 / 14.50:1 */
   info: { bar: "border-s-accent", label: "text-accent-text" },
   /** bar 8.99 / 9.77:1 · label 8.99 / 9.77:1 */
   success: { bar: "border-s-success", label: "text-success" },
+  /** bar 9.97 / 9.88:1 · label 9.97 / 9.88:1 (overlay 10.69 / 7.73:1) */
+  caution: { bar: "border-s-caution", label: "text-caution" },
   /** bar 8.91 / 9.00:1 · label 8.91 / 9.00:1 */
   danger: { bar: "border-s-danger", label: "text-danger" },
 } as const;
@@ -97,6 +98,7 @@ const ALERT_DISMISS = [
 const ALERT_TONE_LABELS = {
   info: "Note",
   success: "Success",
+  caution: "Caution",
   danger: "Error",
 } as const satisfies Record<AlertTone, string>;
 

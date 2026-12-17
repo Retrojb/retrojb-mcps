@@ -1,37 +1,14 @@
 "use client";
 
+import { ChevronDown, Search, X } from "lucide-react";
 import { type ReactElement } from "react";
 
 import { useComboBox } from "../../../hooks/useComboBox";
 import { useFieldIds } from "../../../hooks/useFieldIds";
+import { Icon } from "../../content/icon";
 import { OptionContent } from "../ComboBox/OptionContent";
 import { comboBoxStyle } from "../ComboBox/styles";
 import type { ISearchBoxProps } from "./types";
-
-/**
- * The magnifier.
- *
- * Inline SVG rather than a glyph, because the Unicode magnifiers render as emoji
- * on some platforms and as a missing box on others. `currentColor` so it follows
- * the token the surrounding text uses, and `aria-hidden` because the field's
- * label is already its accessible name — announcing "magnifying glass" in front
- * of it is noise (WCAG 4.1.2).
- */
-const SearchIcon = (): ReactElement => (
-  <svg
-    aria-hidden="true"
-    focusable="false"
-    viewBox="0 0 16 16"
-    className="size-4"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    strokeLinecap="round"
-  >
-    <circle cx="6.75" cy="6.75" r="4.5" />
-    <path d="M10.2 10.2 14 14" />
-  </svg>
-);
 
 /**
  * A search field with suggestions.
@@ -157,7 +134,7 @@ const SearchBox = <TOption,>({
             className="grid shrink-0 place-items-center text-foreground-muted"
             aria-hidden="true"
           >
-            <SearchIcon />
+            <Icon icon={Search} size="sm" />
           </span>
 
           <input
@@ -182,7 +159,7 @@ const SearchBox = <TOption,>({
 
           {showClear && inputValue !== "" ? (
             <button {...getClearButtonProps()} className={slots.affordance()}>
-              <span aria-hidden="true">&times;</span>
+              <Icon icon={X} size="sm" />
             </button>
           ) : null}
 
@@ -191,7 +168,7 @@ const SearchBox = <TOption,>({
               {...combo.getToggleButtonProps()}
               className={slots.affordance()}
             >
-              <span aria-hidden="true">&#9662;</span>
+              <Icon icon={ChevronDown} size="sm" className={slots.chevron()} />
             </button>
           ) : null}
 
@@ -211,7 +188,7 @@ const SearchBox = <TOption,>({
                 onSubmit?.(inputValue);
               }}
             >
-              <SearchIcon />
+              <Icon icon={Search} size="sm" />
             </button>
           )}
         </div>

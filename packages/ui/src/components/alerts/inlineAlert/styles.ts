@@ -53,7 +53,7 @@ const inlineAlertStyles = tv({
     /*
      * The tone, as words.
      *
-     * "Note" / "Success" / "Error" is text, so the tone survives greyscale, colour
+     * "Note" / "Success" / "Caution" / "Error" is text, so the tone survives greyscale, colour
      * blindness, and a forced-colors mode that discards the bar (WCAG 1.4.1). The
      * colour here is reinforcement and never the signal.
      */

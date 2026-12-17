@@ -54,9 +54,9 @@ api:
   required: []
   variants:
     tone:
-      values: [info, success, danger]
+      values: [info, success, caution, danger]
       default: info
-      note: Shared AlertTone union; there is no warning tone.
+      note: Shared AlertTone union; caution is the warning tone.
   props:
     duration:
       type: "number | null"
@@ -120,6 +120,7 @@ usage:
       - Keep errors until dismissed rather than setting a duration.
 
 tokens:
+  - caution
   - surface-base
   - foreground
   - border-strong

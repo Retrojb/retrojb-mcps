@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: fileUpload
+name: FileUpload
+category: forms
+status: shipped
+complexity: molecule
+description: >-
+  A labelled file picker that hands the chosen files to the app, as a button or
+  as a drop zone that also accepts dragged files. It checks accept, maxSize and
+  maxFiles and reports what it turns away; the app does the upload.
+
+files:
+  component: packages/ui/src/components/forms/fileUpload/FileUpload.tsx
+  types: packages/ui/src/components/forms/fileUpload/types.ts
+  styles: packages/ui/src/components/forms/fileUpload/styles.ts
+  barrel: packages/ui/src/components/forms/fileUpload/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/FileUpload.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/FileUploadAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/FileUpload.mdx
+
+exports:
+  - name: FileUpload
+    kind: component
+  - name: FileUrlInput
+    kind: part
+    note: >-
+      A field and Add button for the link to a file already online. Checks the
+      URL parses, is http or https, and ends in an accept extension.
+  - name: validateFiles
+    kind: utility
+    note: >-
+      The accept, maxSize and maxFiles checks, pure, so a server can run the
+      same rules.
+  - name: validateFileUrl
+    kind: utility
+  - name: matchesAccept
+    kind: utility
+  - name: formatBytes
+    kind: utility
+  - name: fileUploadStyles
+    kind: styles
+  - name: IFileUploadProps
+    kind: type
+  - name: IFileUrlInputProps
+    kind: type
+  - name: IFileStatus
+    kind: type
+  - name: IFileUploadMessages
+    kind: type
+  - name: IFileRejection
+    kind: type
+  - name: FileRejectionReason
+    kind: type
+  - name: FileUrlRejectionReason
+    kind: type
+  - name: FileUploadVariants
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'input'>, 'type' | 'value' | 'onChange'>"
+  required: [label]
+  variants:
+    variant:
+      values: [button, dropzone]
+      default: dropzone
+  props:
+    files:
+      type: "File[]"
+      note: Controlled list, with onFilesChange. defaultFiles is uncontrolled.
+    onFilesChange:
+      type: "(files: File[]) => void"
+      note: The whole accepted list after each add or remove. Upload from here.
+    onReject:
+      type: "(rejections: IFileRejection[]) => void"
+    accept:
+      type: string
+      note: Checked on every file, picked or dropped, not only by the picker.
+    multiple:
+      values: [true, false]
+      default: false
+      note: Without it, a new pick replaces the file.
+    maxSize:
+      type: number
+      note: Bytes.
+    maxFiles:
+      type: number
+      note: multiple only.
+    fileStatus:
+      type: "(file: File) => IFileStatus | undefined"
+      note: The app's progress (0 to 100) and error for each file.
+    messages:
+      type: IFileUploadMessages
+      note: Every visible string, for translation.
+  parts:
+    FileUrlInput:
+      required: [label, onAddUrl]
+      props:
+        accept:
+          type: string
+          note: Extensions only; a URL has no MIME type.
+        onAddUrl:
+          type: "(url: string) => void"
+          note: Called with a URL that passes the checks. The field then clears.
+        addLabel:
+          type: string
+          default: Add
+
+accessibility:
+  element: "label + input[type=file] (sr-only) + button; ul of selected files"
+  role: button
+  keyboard: [Tab, Enter, Space]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.5.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+      "4.1.3",
+    ]
+  notes:
+    - The drop zone is never the only way in. The choose button opens the picker
+      from the keyboard and assistive technology.
+    - The button is named by the label and its own text through aria-labelledby,
+      and described by the description and errors.
+    - Turned-away files are listed in the error text, a polite live region.
+    - Each file's remove button is named "Remove" plus the file name. After a
+      remove, focus returns to the choose button.
+    - While a file is dragged over the drop zone its dashed edge turns solid
+      accent, so the state is shape as well as colour.
+    - The hidden native input is kept in step with the list, so a native form
+      post sends the shown files.
+    - The checks are a convenience. Check again on the server.
+
+usage:
+  standalone: true
+  composes: [button, progressBar, input, field]
+  nativeElement: true
+  alternatives:
+    - id: input
+      when: The value is text, not a file.
+  guidance:
+    do:
+      - Say the allowed types and size in description.
+      - Report upload progress and failures through fileStatus.
+      - Offer FileUrlInput beside it when files are often already online.
+    dont:
+      - Rely on accept or maxSize alone for security.
+      - Make drag and drop the only way to add a file.
+
+tokens:
+  - border-strong
+  - accent
+  - surface-base
+  - surface-raised-1
+  - foreground
+  - foreground-muted
+  - danger
+  - radius-control
+  - body-sm
+  - caption
+  - space-2
+  - space-3
+  - space-4
+  - space-6
+
+figma:
+  syncedWith: null

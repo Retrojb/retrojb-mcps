@@ -109,6 +109,7 @@
   --color-danger: var(--danger, #900204);
   --color-danger-foreground: var(--danger-foreground, #fefdff);
   --color-success: var(--success, #005028);
+  --color-caution: var(--caution, #5c3500);
 
   /*
    * SENTIMENT TINTS
@@ -284,6 +285,27 @@
     }
     to {
       transform: translateX(calc(250% * var(--retrojb-progress-direction, 1)));
+    }
+  }
+
+  /*
+   * `animate-skeleton-shimmer` — the sheen across a `Skeleton` placeholder.
+   *
+   * The placeholder's background is a 135deg gradient, so the light band runs
+   * from the top left to the bottom right, and the gradient is three times the
+   * element's size. Moving `background-position` from the top left corner to
+   * the bottom right one carries the band diagonally across. 1.6s, eased, and
+   * low contrast: a movement, never a flash (2.3.1). `Skeleton` drops it under
+   * `prefers-reduced-motion: reduce`, leaving a solid fill (2.3.3).
+   */
+  --animate-skeleton-shimmer: retrojb-skeleton-shimmer 1.6s ease-in-out infinite;
+
+  @keyframes retrojb-skeleton-shimmer {
+    from {
+      background-position: 100% 100%;
+    }
+    to {
+      background-position: 0% 0%;
     }
   }
 

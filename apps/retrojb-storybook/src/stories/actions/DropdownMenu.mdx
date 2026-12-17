@@ -1,0 +1,121 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  ArgTypes,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import {
+  Menu,
+  MenuItem,
+  MenuCheckboxItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuGroup,
+} from "@retrojb/ui";
+import * as DropdownMenuStories from "./DropdownMenu.stories";
+import menuSpecSource from "../../../../../packages/ui/src/components/actions/dropdownMenu/MenuSpec.yaml?raw";
+import specSource from "../../../../../packages/ui/src/components/actions/dropdownMenu/DropdownMenuSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+export const menuSpec = parseSpec(menuSpecSource);
+
+<Meta of={DropdownMenuStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+### Menu
+
+<ArgTypes of={Menu} />
+
+### MenuItem
+
+<ArgTypes of={MenuItem} />
+
+### MenuCheckboxItem
+
+<ArgTypes of={MenuCheckboxItem} />
+
+### MenuRadioGroup
+
+<ArgTypes of={MenuRadioGroup} />
+
+### MenuRadioItem
+
+<ArgTypes of={MenuRadioItem} />
+
+### MenuGroup
+
+<ArgTypes of={MenuGroup} />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+### Menus and navigation
+
+A menu groups commands, which is why it sits in Actions. It often holds a few
+links too, such as a user menu's Profile and Sign out, and `MenuItem` takes
+`href` for them. But menu keyboard behaviour is not link-list behaviour: Tab
+leaves the menu instead of moving to the next link, and the arrow keys move
+inside it. When every item is a link to one of the site's main sections, use
+`AppHeader` or `SideNav`, where each link is its own tab stop.
+
+## Examples
+
+### User menu
+
+<Description of={DropdownMenuStories.UserMenu} />
+
+<Canvas of={DropdownMenuStories.UserMenu} />
+
+### Checkbox and radio items
+
+<Description of={DropdownMenuStories.CheckboxAndRadio} />
+
+<Canvas of={DropdownMenuStories.CheckboxAndRadio} />
+
+### Icon only
+
+<Description of={DropdownMenuStories.IconOnly} />
+
+<Canvas of={DropdownMenuStories.IconOnly} />
+
+### Menu on its own
+
+<Description of={DropdownMenuStories.StandaloneMenu} />
+
+<Canvas of={DropdownMenuStories.StandaloneMenu} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/actions-dropdownmenu-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />
+
+### Menu
+
+<DocSpecAccessibility spec={menuSpec} />
+
+<DocSpecExports spec={menuSpec} />

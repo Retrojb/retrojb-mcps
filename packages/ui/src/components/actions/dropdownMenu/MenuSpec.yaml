@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: menu
+name: Menu
+category: actions
+status: shipped
+complexity: molecule
+description: >-
+  A list of actions with menu keyboard behaviour: Arrow Down and Up move between
+  items and wrap, Home and End jump to the ends, and typing a letter moves to
+  the next item starting with it. Used inside DropdownMenu, or on its own with a
+  label.
+
+files:
+  component: packages/ui/src/components/actions/dropdownMenu/Menu.tsx
+  parts: packages/ui/src/components/actions/dropdownMenu/parts.tsx
+  context: packages/ui/src/components/actions/dropdownMenu/context.ts
+  types: packages/ui/src/components/actions/dropdownMenu/types.ts
+  styles: packages/ui/src/components/actions/dropdownMenu/styles.ts
+  barrel: packages/ui/src/components/actions/dropdownMenu/index.ts
+  story: apps/retrojb-storybook/src/stories/actions/DropdownMenu.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/actions/accessibilityDocs/DropdownMenuAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/actions/DropdownMenu.mdx
+
+exports:
+  - name: Menu
+    kind: component
+    note:
+      role="menu". One tab stop on its own; inside a DropdownMenu, opened on an
+      item.
+  - name: MenuItem
+    kind: part
+    note: >-
+      role="menuitem". A button, or a link through RoutedAnchor with href.
+      Closes the menu after onSelect unless keepOpen.
+  - name: MenuCheckboxItem
+    kind: part
+    note: role="menuitemcheckbox" with aria-checked. Keeps the menu open.
+  - name: MenuRadioGroup
+    kind: part
+    note: role="group" named by its visible label. Holds the chosen value.
+  - name: MenuRadioItem
+    kind: part
+    note: role="menuitemradio" with aria-checked. Keeps the menu open.
+  - name: MenuGroup
+    kind: part
+    note: role="group" under a visible heading that names it.
+  - name: MenuSeparator
+    kind: part
+    note: role="separator", a decorative line.
+  - name: MenuContext
+    kind: context
+    internal: true
+  - name: MenuRadioContext
+    kind: context
+    internal: true
+  - name: IMenuProps
+    kind: type
+  - name: IMenuItemProps
+    kind: type
+  - name: IMenuItemBaseProps
+    kind: type
+  - name: IMenuCheckboxItemProps
+    kind: type
+  - name: IMenuRadioGroupProps
+    kind: type
+  - name: IMenuRadioItemProps
+    kind: type
+  - name: IMenuGroupProps
+    kind: type
+  - name: IMenuSeparatorProps
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'div'>, 'role'>"
+  required: []
+  props:
+    label:
+      type: string
+      note:
+        Required on its own; ignored inside a DropdownMenu, whose trigger names
+        it.
+  parts:
+    MenuItem:
+      required: [children]
+      props:
+        href:
+          type: string
+          note: Makes the item a link.
+        external:
+          values: [true, false]
+          default: false
+        onSelect:
+          type: "(event: MouseEvent<HTMLElement>) => void"
+        intent:
+          values: [default, danger]
+          default: default
+        keepOpen:
+          values: [true, false]
+          default: false
+        shortcut:
+          type: string
+          note: A visual hint only; the app binds the key.
+    MenuCheckboxItem:
+      props:
+        checked:
+          values: [true, false]
+        defaultChecked:
+          values: [true, false]
+          default: false
+    MenuRadioGroup:
+      required: [label]
+      props:
+        value:
+          type: string
+    MenuRadioItem:
+      required: [value]
+      props:
+        value:
+          type: string
+    MenuGroup:
+      required: [label]
+      props:
+        label:
+          type: string
+
+accessibility:
+  element:
+    "div[role=menu] > button[role=menuitem|menuitemcheckbox|menuitemradio] |
+    a[role=menuitem]"
+  role: menu
+  pattern: Menu (WAI-ARIA APG)
+  keyboard: [ArrowDown, ArrowUp, Home, End, Enter, Space, Tab]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.11",
+      "1.4.12",
+      "2.1.1",
+      "2.4.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.8",
+      "4.1.2",
+    ]
+  notes:
+    - Items are out of the tab order. On its own the menu keeps one tab stop,
+      the last focused item.
+    - Arrow keys wrap and skip disabled items. Typeahead searches from the item
+      after the focused one, so pressing a letter again moves on.
+    - Checked state is aria-checked plus a check mark or dot, never colour
+      alone.
+    - A link item that opens a new tab adds "(opens in a new tab)" to its name.
+    - The focused item has a raised fill and a 2px outline drawn inside it, so
+      the menu's scroll clip does not cut it.
+
+usage:
+  standalone: true
+  composes: [icon]
+  nativeElement: false
+  alternatives:
+    - id: dropdownMenu
+      when: The menu opens from a button rather than always showing.
+
+tokens:
+  - surface-overlay
+  - surface-raised-1
+  - border-strong
+  - border
+  - foreground
+  - foreground-muted
+  - danger
+  - focus
+  - radius-control
+  - elevation-overlay
+
+figma:
+  syncedWith: null

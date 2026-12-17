@@ -231,6 +231,12 @@
     --danger-foreground: var(--primary-0);
     --success: #005028;
     --information: #0d80b1;
+    /*
+     * Caution: an amber-brown, darker than a "warning yellow" on purpose so it
+     * clears 4.5:1 as text on every surface: 7.00-10.69:1 light across the six
+     * surface levels. Used by `KeyInfo`; not yet an alert tone.
+     */
+    --caution: #5c3500;
 
     /*
      * SENTIMENT TINTS

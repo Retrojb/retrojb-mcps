@@ -87,10 +87,10 @@ and close to rude for anything else.
 ### The tone is words first
 
 `tone` sets three things: the bar colour, the label colour, and the default
-label text — `Note`, `Success` or `Error`. The text is the part that carries the
-meaning. The other two vanish in greyscale, in forced-colors mode, and for a
-user who cannot distinguish the hues, so neither can be the sole means of
-conveying which kind of message this is (1.4.1).
+label text — `Note`, `Success`, `Caution` or `Error`. The text is the part that
+carries the meaning. The other two vanish in greyscale, in forced-colors mode,
+and for a user who cannot distinguish the hues, so neither can be the sole means
+of conveying which kind of message this is (1.4.1).
 
 Override it whenever you can be more specific. `"Payment failed"` tells the user
 what happened; `"Error"` only tells them that something did.
@@ -101,15 +101,13 @@ what happened; `"Error"` only tells them that something did.
 </InlineAlert>
 ```
 
-### There is no warning tone
+### Caution is the warning tone
 
-Deliberately. The palette ships no `--warning` token, and an amber solved for
-4.5:1 against `--surface-base` lands at exactly 4.5:1 in both themes — nothing
-left over for `--background`, `--surface-raised-1`, or a filled variant.
-
-A fourth tone wants its own ten-step ramp alongside `--primary` and
-`--secondary`, not a single value squeezed onto one surface. Until there is one,
-`danger` and `info` cover the ground between them.
+`caution` uses `--caution`, an amber-brown rather than a bright yellow. A yellow
+solved for 4.5:1 against `--surface-base` lands at exactly 4.5:1, with nothing
+left for the other surfaces; `--caution` clears 7.00 to 10.69:1 light and 7.73
+to 10.47:1 dark across all six. Its label word is "Caution". Use it for
+something to check before going on, and `danger` for an error.
 
 ## Colors
 
@@ -124,6 +122,7 @@ page-background approximations.
 | Message       | `--foreground` on `--surface-base`  | 18.95:1 | 17.21:1 |
 | Info label    | `--accent-text` on `--surface-base` | 15.33:1 | 14.50:1 |
 | Success label | `--success` on `--surface-base`     |  8.99:1 |  9.77:1 |
+| Caution label | `--caution` on `--surface-base`     |  9.97:1 |  9.88:1 |
 | Error label   | `--danger` on `--surface-base`      |  8.91:1 |  9.00:1 |
 
 ### Boundaries (needs 3:1)
@@ -132,6 +131,7 @@ page-background approximations.
 | ----------- | ------------------------------- | ----------: | ----------: |
 | Info bar    | `--accent` on `--surface-base`  |      8.82:1 |      9.72:1 |
 | Success bar | `--success` on `--surface-base` |      8.99:1 |      9.77:1 |
+| Caution bar | `--caution` on `--surface-base` |      9.97:1 |      9.88:1 |
 | Error bar   | `--danger` on `--surface-base`  |      8.91:1 |      9.00:1 |
 | Box edge    | `--border-strong` on the page   | 4.16–6.36:1 | 4.41–4.83:1 |
 

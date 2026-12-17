@@ -62,7 +62,7 @@ api:
       default: md
       note: 16 / 20 / 24px.
     tone:
-      values: [inherit, muted, info, success, danger]
+      values: [inherit, muted, info, success, caution, danger]
       default: inherit
       note: inherit leaves the stroke as the surrounding text colour.
     mirrorInRtl:

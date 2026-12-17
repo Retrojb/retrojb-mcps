@@ -76,7 +76,12 @@ const comboBoxStyle = tv({
     ],
 
     affordance: [
-      "grid shrink-0 place-items-center rounded-control",
+      // `group/affordance` so the toggle's chevron can turn with its
+      // `aria-expanded`: down when closed, up when open.
+      "group/affordance grid shrink-0 place-items-center rounded-control",
+      // The button reset: no preflight ships, so the UA border, fill and
+      // padding would otherwise frame the icon.
+      "m-0 box-border appearance-none border-0 bg-transparent p-0 [font-family:inherit] cursor-pointer",
       "text-foreground-muted",
       "transition-colors motion-reduce:transition-none",
       "hover:bg-surface-base hover:text-foreground",
@@ -84,6 +89,16 @@ const comboBoxStyle = tv({
       // These are out of the tab order, so they are reached by pointer only and
       // never show a focus ring. They still get a hover and an accessible name.
       "disabled:cursor-not-allowed disabled:opacity-60",
+    ],
+
+    /*
+     * The toggle's chevron. It turns to point up while the listbox is open, a
+     * visible echo of `aria-expanded`. The turn is dropped under reduced
+     * motion (2.3.3); the icon still flips.
+     */
+    chevron: [
+      "transition-transform motion-reduce:transition-none",
+      "group-aria-expanded/affordance:rotate-180",
     ],
 
     /*

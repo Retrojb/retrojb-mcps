@@ -25,3 +25,14 @@ export {
 } from "./avatar";
 
 export { Chip, chipStyles, type ChipVariants, type IChipProps } from "./chip";
+
+export {
+  KeyInfo,
+  KeyInfoList,
+  keyInfoStyles,
+  type IKeyInfoListProps,
+  type IKeyInfoProps,
+  type KeyInfoColor,
+  type KeyInfoTone,
+  type KeyInfoVariants,
+} from "./keyInfo";

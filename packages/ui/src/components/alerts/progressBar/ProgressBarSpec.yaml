@@ -52,7 +52,7 @@ api:
       default: md
       note: Track is 8 / 12 / 16px tall.
     tone:
-      values: [info, success, danger]
+      values: [info, success, caution, danger]
       default: info
       note:
         Recolours the fill only. Say the status in label, valueText or
@@ -117,6 +117,7 @@ usage:
         starts, with live="polite" or "assertive".
 
 tokens:
+  - caution
   - foreground
   - foreground-muted
   - border-strong

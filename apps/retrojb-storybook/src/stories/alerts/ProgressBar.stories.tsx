@@ -26,7 +26,10 @@ const meta = {
     valueText: { control: "text" },
     showValue: { control: "boolean" },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
-    tone: { control: "inline-radio", options: ["info", "success", "danger"] },
+    tone: {
+      control: "inline-radio",
+      options: ["info", "success", "caution", "danger"],
+    },
     fullWidth: { control: "boolean" },
     labelHidden: { control: "boolean" },
     formatValue: { table: { disable: true } },
@@ -73,8 +76,7 @@ export const Sizes: Story = {
 };
 
 /**
- * The three tones: the same union as the alerts, and no `warning`, for the
- * same reason (there is no `--warning` token). Tone recolours the fill only.
+ * The four tones, the same union as the alerts. Tone recolours the fill only.
  * Each bar here also says its status in the label, because colour alone does
  * not carry it (1.4.1).
  */
@@ -88,6 +90,13 @@ export const Tones: Story = {
         label="Backup complete"
         value={100}
         showValue
+      />
+      <ProgressBar
+        {...args}
+        tone="caution"
+        label="Storage 92% full"
+        value={92}
+        description="Delete old files or upgrade before uploads stop."
       />
       <ProgressBar
         {...args}

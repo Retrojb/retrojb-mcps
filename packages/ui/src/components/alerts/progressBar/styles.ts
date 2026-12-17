@@ -87,14 +87,15 @@ import type { AlertTone } from "../tone";
  * motion stripes (`currentColor`) both pick it up from one class. Ratios are
  * against the `--surface-base` track, light / dark, from `checkContrast`.
  *
- * The same three tones as the alerts, for the same reason: there is no
- * `--warning` token. See the note on `ALERT_TONE` in `../tone.ts`.
+ * The same tones as the alerts. See the note on `ALERT_TONE` in `../tone.ts`.
  */
 const PROGRESS_TONE = {
   /** 8.82 / 9.72:1 */
   info: { indicator: "text-accent" },
   /** 8.99 / 9.77:1 */
   success: { indicator: "text-success" },
+  /** 9.97 / 9.88:1 */
+  caution: { indicator: "text-caution" },
   /** 8.91 / 9.00:1 */
   danger: { indicator: "text-danger" },
 } as const satisfies Record<AlertTone, { indicator: string }>;

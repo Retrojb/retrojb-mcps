@@ -75,7 +75,8 @@ interface IBrowserAlertOwnProps
   readonly children?: ReactNode;
 
   /**
-   * The eyebrow above the title. Defaults to `Note`, `Success` or `Error`.
+   * The eyebrow above the title. Defaults to `Note`, `Success`, `Caution` or
+   * `Error`.
    *
    * Part of the accessible name along with `title`, so the tone is announced rather
    * than being carried by the bar colour alone (WCAG 1.4.1).

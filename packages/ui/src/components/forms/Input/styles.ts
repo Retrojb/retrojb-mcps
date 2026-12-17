@@ -34,6 +34,18 @@ const inputStyle = tv({
     // 6.53:1 on --background. Paired with `aria-invalid` and the border colour,
     // so the error is conveyed by more than red text (WCAG 1.4.1).
     error: "text-body-sm font-medium text-danger",
+
+    /*
+     * The character count under the control, aligned to the end. Muted text at
+     * 6.25–9.55:1 light and 5.67–7.68:1 dark across the six surfaces. At the
+     * limit it turns `--danger` (6.26–9.56 / 7.04–9.54:1) and gains a weight,
+     * so the change is not carried by colour alone (1.4.1). `tabular-nums`
+     * stops the digits shifting as they change.
+     */
+    count: [
+      "m-0 self-end text-body-sm tabular-nums text-foreground-muted",
+      "data-[limit=true]:font-semibold data-[limit=true]:text-danger",
+    ],
   },
 
   variants: {
@@ -64,6 +76,21 @@ const inputStyle = tv({
       true: { control: "border-danger" },
     },
 
+    /*
+     * A text area. Its height is set from `rows` by `Input.tsx` and grows with
+     * the content, so the fixed heights of `size` are replaced by vertical
+     * padding. `resize-none` because the height follows the text; a drag
+     * handle would fight it. `min-h` is the 24px target floor (2.5.8).
+     */
+    multiline: {
+      true: {
+        control: [
+          "box-border block min-h-(--control-height-xs) resize-none overflow-y-auto",
+          "py-(--space-2) leading-normal",
+        ],
+      },
+    },
+
     labelHidden: {
       // Visually gone, still in the accessibility tree and still the input's
       // accessible name. `hidden` or `display: none` would remove it from both.
@@ -71,9 +98,22 @@ const inputStyle = tv({
     },
   },
 
+  compoundVariants: [
+    // The text area keeps the size's inline padding and type, but not its
+    // fixed height.
+    { multiline: true, size: "sm", class: { control: "h-auto" } },
+    { multiline: true, size: "md", class: { control: "h-auto" } },
+    {
+      multiline: true,
+      size: "lg",
+      class: { control: "h-auto py-(--space-3)" },
+    },
+  ],
+
   defaultVariants: {
     size: "md",
     invalid: false,
+    multiline: false,
   },
 });
 

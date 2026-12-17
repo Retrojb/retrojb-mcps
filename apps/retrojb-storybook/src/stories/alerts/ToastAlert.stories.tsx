@@ -24,7 +24,10 @@ const meta = {
   },
   tags: ["autodocs"],
   argTypes: {
-    tone: { control: "inline-radio", options: ["info", "success", "danger"] },
+    tone: {
+      control: "inline-radio",
+      options: ["info", "success", "caution", "danger"],
+    },
     label: { control: "text" },
     children: { control: "text" },
     dismissLabel: { control: "text" },

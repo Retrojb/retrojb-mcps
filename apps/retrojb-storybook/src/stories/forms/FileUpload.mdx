@@ -1,0 +1,77 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  ArgTypes,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import { FileUrlInput } from "@retrojb/ui";
+import * as FileUploadStories from "./FileUpload.stories";
+import specSource from "../../../../../packages/ui/src/components/forms/fileUpload/FileUploadSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={FileUploadStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+### FileUrlInput
+
+<ArgTypes of={FileUrlInput} />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Button only
+
+<Description of={FileUploadStories.ButtonOnly} />
+
+<Canvas of={FileUploadStories.ButtonOnly} />
+
+### With upload progress
+
+<Description of={FileUploadStories.WithUploadProgress} />
+
+<Canvas of={FileUploadStories.WithUploadProgress} />
+
+### From a URL
+
+<Description of={FileUploadStories.FromUrl} />
+
+<Canvas of={FileUploadStories.FromUrl} />
+
+### Error and disabled
+
+<Description of={FileUploadStories.ErrorAndDisabled} />
+
+<Canvas of={FileUploadStories.ErrorAndDisabled} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/forms-fileupload-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

@@ -1,0 +1,77 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  ArgTypes,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import { KeyInfoList } from "@retrojb/ui";
+import * as KeyInfoStories from "./KeyInfo.stories";
+import specSource from "../../../../../packages/ui/src/components/content/keyInfo/KeyInfoSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={KeyInfoStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+### KeyInfoList
+
+<ArgTypes of={KeyInfoList} />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Tones
+
+<Description of={KeyInfoStories.Tones} />
+
+<Canvas of={KeyInfoStories.Tones} />
+
+### Map legend
+
+<Description of={KeyInfoStories.MapLegend} />
+
+<Canvas of={KeyInfoStories.MapLegend} />
+
+### Metrics
+
+<Description of={KeyInfoStories.Metrics} />
+
+<Canvas of={KeyInfoStories.Metrics} />
+
+### Presence
+
+<Description of={KeyInfoStories.Presence} />
+
+<Canvas of={KeyInfoStories.Presence} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/content-keyinfo-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

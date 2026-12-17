@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: skeleton
+name: Skeleton
+category: alerts
+status: shipped
+complexity: atom
+description: >-
+  A placeholder shape that stands in for content while it loads: a rectangle, a
+  circle for an avatar, or lines of text, with a sheen that moves from the top
+  left to the bottom right. Put skeletons in a SkeletonGroup, which tells
+  assistive technology the region is loading.
+
+files:
+  component: packages/ui/src/components/alerts/skeleton/Skeleton.tsx
+  types: packages/ui/src/components/alerts/skeleton/types.ts
+  styles: packages/ui/src/components/alerts/skeleton/styles.ts
+  barrel: packages/ui/src/components/alerts/skeleton/index.ts
+  story: apps/retrojb-storybook/src/stories/alerts/Skeleton.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/alerts/accessibilityDocs/SkeletonAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/alerts/Skeleton.mdx
+
+exports:
+  - name: Skeleton
+    kind: component
+    note: aria-hidden. Silent on its own; wrap it in a SkeletonGroup.
+  - name: SkeletonGroup
+    kind: part
+    note: >-
+      The loading region. aria-busy while loading, one polite status message
+      with label, then the children.
+  - name: skeletonStyles
+    kind: styles
+    note: Slots group, shape and lines. Callable from a server component.
+  - name: ISkeletonProps
+    kind: type
+  - name: ISkeletonGroupProps
+    kind: type
+  - name: SkeletonVariants
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'div'>, 'children'>"
+  required: []
+  variants:
+    shape:
+      values: [rect, circle, text]
+      default: rect
+      note: rect and text take their width from className or style.
+    size:
+      values: [sm, md, lg]
+      default: md
+      note: circle only. 24 / 40 / 64px, matching Avatar.
+  props:
+    lines:
+      type: number
+      default: 3
+      note: text only. The last line is shorter.
+  parts:
+    SkeletonGroup:
+      props:
+        loading:
+          values: [true, false]
+          default: true
+        placeholder:
+          type: ReactNode
+          note: The Skeleton elements shown while loading.
+        label:
+          type: string
+          default: Loading
+          note: The polite status message while loading. Name what is loading.
+
+accessibility:
+  element: "div[aria-busy] > span[role=status] + div[aria-hidden]"
+  role: status
+  keyboard: []
+  wcag: ["1.3.1", "2.2.2", "2.3.1", "2.3.3", "4.1.3"]
+  notes:
+    - Every Skeleton is aria-hidden. The SkeletonGroup carries the state with
+      aria-busy and one polite role="status" message.
+    - The status element is always rendered, so its text change is announced. It
+      empties once loaded.
+    - The sheen runs only while loading, which ends on its own, so 2.2.2 is met
+      by the content arriving. Under prefers-reduced-motion it is a solid fill.
+    - In forced-colors mode the gradient is removed, so the outline is drawn in
+      CanvasText.
+    - A placeholder stands for no content and has no contrast contract.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: false
+  alternatives:
+    - id: progressBar
+      when: >-
+        The wait has a measurable amount done, or is long enough that the user
+        needs to know it is still going.
+  guidance:
+    do:
+      - Lay the placeholders out like the content they stand in for, so the page
+        does not jump when it arrives.
+      - Give SkeletonGroup a label that names what is loading.
+    dont:
+      - Use a Skeleton outside a SkeletonGroup without announcing the loading
+        state another way.
+      - Keep a skeleton up for a wait longer than a few seconds. Use a
+        ProgressBar.
+
+tokens:
+  - surface-sunken
+  - surface-raised-1
+  - radius-control
+  - space-2
+  - space-3
+  - space-10
+  - body-md
+
+figma:
+  syncedWith: null

@@ -49,9 +49,9 @@ api:
   required: []
   variants:
     tone:
-      values: [info, success, danger]
+      values: [info, success, caution, danger]
       default: info
-      note: Shared AlertTone union; there is no warning tone.
+      note: Shared AlertTone union; caution is the warning tone.
     size:
       values: [sm, md]
       default: md
@@ -107,6 +107,7 @@ usage:
       - Use live="assertive" for anything but errors that block the user.
 
 tokens:
+  - caution
   - surface-base
   - foreground
   - border-strong

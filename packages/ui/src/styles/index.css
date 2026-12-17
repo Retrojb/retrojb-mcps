@@ -100,3 +100,35 @@
     position-try-fallbacks: flip-block;
   }
 }
+
+/*
+ * DROPDOWN MENU POSITIONING
+ *
+ * The same approach as the combobox popup above: the menu is an absolutely
+ * positioned sibling of its trigger, opening below it from the edge `align`
+ * picks. Where anchor positioning is supported this restates that geometry
+ * against the trigger, and `position-try-fallbacks` lets the browser flip it
+ * above the trigger, to the other edge, or both, when it would not fit.
+ * `anchor-scope` keeps each menu anchored to its own trigger.
+ */
+@supports (anchor-name: --retrojb-probe) {
+  [data-menu-anchor] {
+    anchor-scope: --retrojb-menu;
+  }
+
+  [data-menu-trigger] {
+    anchor-name: --retrojb-menu;
+  }
+
+  [data-menu-popup] {
+    position-anchor: --retrojb-menu;
+    top: anchor(bottom);
+    bottom: auto;
+    margin-top: var(--space-1, 0.25rem);
+    margin-bottom: 0;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}

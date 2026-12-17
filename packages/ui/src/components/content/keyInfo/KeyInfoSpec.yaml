@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: keyInfo
+name: KeyInfo
+category: content
+status: shipped
+complexity: atom
+description: >-
+  A coloured marker and the words it stands for: a key in a map or chart legend,
+  a labelled metric, or a presence status. The label carries the meaning, so the
+  marker can be any tone or palette colour.
+
+files:
+  component: packages/ui/src/components/content/keyInfo/KeyInfo.tsx
+  types: packages/ui/src/components/content/keyInfo/types.ts
+  styles: packages/ui/src/components/content/keyInfo/styles.ts
+  barrel: packages/ui/src/components/content/keyInfo/index.ts
+  story: apps/retrojb-storybook/src/stories/content/KeyInfo.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/content/accessibilityDocs/KeyInfoAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/content/KeyInfo.mdx
+
+exports:
+  - name: KeyInfo
+    kind: component
+    note: A span, or an li inside a KeyInfoList.
+  - name: KeyInfoList
+    kind: part
+    note: A ul named by its required label, for a legend.
+  - name: keyInfoStyles
+    kind: styles
+    note: >-
+      Slots list, root, marker, label, value and text. Callable from a server
+      component.
+  - name: IKeyInfoProps
+    kind: type
+  - name: IKeyInfoListProps
+    kind: type
+  - name: KeyInfoTone
+    kind: type
+  - name: KeyInfoColor
+    kind: type
+  - name: KeyInfoVariants
+    kind: type
+
+api:
+  extends: "Omit<ComponentPropsWithRef<'span'>, 'color'>"
+  required: [label]
+  variants:
+    variant:
+      values: [legend, metric, presence]
+      default: legend
+    marker:
+      values: [dot, square, line, ring]
+      default: dot
+      note: Vary it between series so a legend does not rely on colour alone.
+    tone:
+      values: [neutral, info, success, caution, danger]
+      default: neutral
+    color:
+      values:
+        [primary-6, primary-8, secondary-6, secondary-8, neutral-5, neutral-7]
+      note: >-
+        A palette step for more series than tones. Overrides tone. Each clears
+        3:1 on every surface in both themes.
+  props:
+    value:
+      type: ReactNode
+      note: metric only. Shown under the label.
+  parts:
+    KeyInfoList:
+      required: [label]
+      props:
+        label:
+          type: string
+          note: The legend's subject, as the list's aria-label.
+        orientation:
+          values: [horizontal, vertical]
+          default: horizontal
+
+accessibility:
+  element: "span | li; ul (KeyInfoList)"
+  role: "list, listitem in a KeyInfoList"
+  keyboard: []
+  wcag: ["1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.11", "4.1.2"]
+  notes:
+    - The marker is aria-hidden. The label, then the value, is the text a screen
+      reader reads.
+    - Every tone and palette colour clears 3:1 as a graphic on all six surface
+      levels in both themes. caution is a new token for this component.
+    - Forced-colors mode draws the marker's edge in CanvasText, since it removes
+      background colours.
+    - A presence key is not a live region. Announce a status change that the
+      user must know about separately.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: true
+  alternatives:
+    - id: tag
+      when:
+        The label names the thing it sits on rather than explaining a colour.
+  guidance:
+    do:
+      - Put legend keys in a KeyInfoList with a label naming the map or chart.
+      - Give each series in a legend a different marker shape as well as a
+        colour.
+      - Use tone for meaning (success, caution, danger) and color for series
+        that only need to be told apart.
+    dont:
+      - Leave the label to colour alone, such as a label of "Green".
+      - Use a presence key as the only notice of a status change.
+
+tokens:
+  - foreground
+  - foreground-muted
+  - accent
+  - success
+  - caution
+  - danger
+  - body-sm
+  - title-md
+  - space-2
+  - space-4
+
+figma:
+  syncedWith: null

@@ -32,13 +32,42 @@ exports:
       surrounding markup.
   - name: IInputProps
     kind: type
+    note: >-
+      A union of IInputFieldProps (an input) and ITextAreaProps (a textarea,
+      picked by textArea).
+  - name: IInputFieldProps
+    kind: type
+  - name: ITextAreaProps
+    kind: type
+  - name: IInputBaseProps
+    kind: type
   - name: InputVariants
     kind: type
 
 api:
-  extends: "Omit<ComponentPropsWithRef<'input'>, 'size'>"
+  extends:
+    "Omit<ComponentPropsWithRef<'input'>, 'size'>, or
+    ComponentPropsWithRef<'textarea'> with textArea"
   required: [label]
   props:
+    textArea:
+      values: [true, false]
+      default: false
+      note: >-
+        Renders a textarea that starts at rows lines and grows with its text up
+        to maxRows.
+    rows:
+      type: number
+      default: 3
+      note: textArea only. The empty height and the least it shrinks to.
+    maxRows:
+      type: number
+      note: textArea only. The most lines before it scrolls. Unset grows freely.
+    showCount:
+      values: [true, false]
+      note: >-
+        Shows a character count under the control. On by default when maxLength
+        is set.
     onValueChange:
       type: "(value: string) => void"
       note: >-
@@ -68,6 +97,7 @@ accessibility:
       "1.4.1",
       "1.4.3",
       "1.4.11",
+      "1.4.12",
       "2.3.3",
       "2.4.7",
       "2.4.13",
@@ -76,6 +106,7 @@ accessibility:
       "3.3.1",
       "3.3.2",
       "4.1.2",
+      "4.1.3",
     ]
   notes:
     - Error text is listed before the description in aria-describedby, and a
@@ -83,6 +114,11 @@ accessibility:
     - The required asterisk is decorative and aria-hidden; the required
       attribute is what is announced.
     - Focus changes the border colour as well as the outline.
+    - The character count is in aria-describedby, read as "12 of 200 characters
+      used". A polite live region announces the characters left only in the last
+      tenth of maxLength. At the limit the count turns danger and bold.
+    - A text area grows with its text, so a text-spacing override does not hide
+      any of it.
     - The browser's own validation (required, type, pattern) shows as the danger
       border through :user-invalid once the user has interacted or tried to
       submit. aria-invalid follows error only.
@@ -103,6 +139,7 @@ tokens:
   - label-md
   - body-sm
   - body-md
+  - control-height-xs
   - control-height-sm
   - control-height-md
   - control-height-lg

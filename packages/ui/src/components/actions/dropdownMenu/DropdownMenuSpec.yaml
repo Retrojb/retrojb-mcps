@@ -1,0 +1,154 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: dropdownMenu
+name: DropdownMenu
+category: actions
+status: shipped
+complexity: molecule
+description: >-
+  A button that opens a menu of actions (APG Menu Button pattern). Arrow keys
+  move through the items, typing a letter jumps to one, and Escape closes the
+  menu and returns focus to the button. Items can be actions, links, checkboxes
+  or radios.
+
+files:
+  component: packages/ui/src/components/actions/dropdownMenu/DropdownMenu.tsx
+  parts: packages/ui/src/components/actions/dropdownMenu/parts.tsx
+  context: packages/ui/src/components/actions/dropdownMenu/context.ts
+  types: packages/ui/src/components/actions/dropdownMenu/types.ts
+  styles: packages/ui/src/components/actions/dropdownMenu/styles.ts
+  barrel: packages/ui/src/components/actions/dropdownMenu/index.ts
+  story: apps/retrojb-storybook/src/stories/actions/DropdownMenu.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/actions/accessibilityDocs/DropdownMenuAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/actions/DropdownMenu.mdx
+
+exports:
+  - name: DropdownMenu
+    kind: component
+    note: >-
+      The trigger Button and a Menu popup. Its children are the menu's items.
+  - name: DropdownContext
+    kind: context
+    internal: true
+    note: Carries the trigger id, open state and close to the Menu it renders.
+  - name: menuStyles
+    kind: styles
+    note: Shared with Menu. Slots root, menu, popup, item, indicator and others.
+  - name: IDropdownMenuProps
+    kind: type
+  - name: MenuVariants
+    kind: type
+
+api:
+  extends: none (not a native element)
+  required: [label]
+  variants:
+    align:
+      values: [start, end]
+      default: start
+      note: Which edge of the trigger the menu lines up with. Flips to fit.
+  props:
+    label:
+      type: string
+      note: The trigger text, or its aria-label with iconOnly. Names the menu.
+    open:
+      values: [true, false]
+      note: Controlled, with onOpenChange.
+    defaultOpen:
+      values: [true, false]
+      default: false
+    intent:
+      values: [primary, secondary, ghost, danger]
+      default: secondary
+    iconOnly:
+      values: [true, false]
+      default: false
+      note: Needs icon. The trigger is a square named by label.
+
+accessibility:
+  element: "button[aria-haspopup=menu] + div[role=menu]"
+  role: button
+  pattern: Menu Button (WAI-ARIA APG)
+  keyboard: [Enter, Space, ArrowDown, ArrowUp, Home, End, Escape, Tab]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "1.4.12",
+      "1.4.13",
+      "2.1.1",
+      "2.1.2",
+      "2.4.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.8",
+      "3.2.1",
+      "4.1.2",
+    ]
+  notes:
+    - The trigger has aria-haspopup="menu", aria-expanded and aria-controls. The
+      menu is aria-labelledby the trigger.
+    - Enter, Space and Arrow Down open on the first item; Arrow Up opens on the
+      last.
+    - Escape closes and returns focus to the trigger. Tab closes and moves on.
+      Choosing an action closes and returns focus to the trigger. A pointer
+      press outside closes without moving focus.
+    - Checkbox and radio items keep the menu open by default, so several can be
+      set in a row.
+    - The menu flips above or to the other edge with CSS anchor positioning
+      where it would not fit.
+
+usage:
+  standalone: true
+  composes: [button, menu, icon]
+  nativeElement: false
+  alternatives:
+    - id: comboBox
+      when: The user chooses a value for a form.
+    - id: appHeader
+      when: The items are the site's main sections, all links.
+    - id: sideNav
+      when: The items are a long set of links to pages.
+  guidance:
+    do:
+      - Use it for commands on one thing, such as a row's Rename, Duplicate and
+        Delete.
+      - Put a few related links in it where they sit with actions, such as a
+        user menu's Profile, Settings and Sign out.
+      - Name the trigger for what the menu acts on ("Project actions").
+      - Put destructive items last, after a MenuSeparator, with intent="danger".
+    dont:
+      - Use it as the site's main navigation. Links in a menu do not take Tab,
+        so people used to tabbing through links are surprised; use AppHeader or
+        SideNav.
+      - Use it to pick a form value. Use ComboBox, RadioGroup or
+        SegmentedControl.
+      - Hide the only way to do something important behind a menu.
+      - Nest menus. Submenus are not supported.
+
+tokens:
+  - surface-overlay
+  - surface-raised-1
+  - border-strong
+  - border
+  - foreground
+  - foreground-muted
+  - danger
+  - focus
+  - radius-control
+  - elevation-overlay
+  - body-sm
+  - caption
+  - overline
+  - control-height-md
+  - space-1
+  - space-2
+  - space-3
+
+figma:
+  syncedWith: null

@@ -36,7 +36,8 @@ interface IInlineAlertProps
   readonly children?: ReactNode;
 
   /**
-   * The visible word for the tone. Defaults to `Note`, `Success` or `Error`.
+   * The visible word for the tone. Defaults to `Note`, `Success`, `Caution` or
+   * `Error`.
    *
    * It is real text on purpose. The tone is also carried by the bar colour and the
    * label colour, but neither of those survives greyscale or a forced-colors mode,

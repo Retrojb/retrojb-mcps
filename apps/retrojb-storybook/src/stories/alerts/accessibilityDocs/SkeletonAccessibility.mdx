@@ -1,0 +1,57 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Alerts/Skeleton/Accessibility" />
+
+# Skeleton Accessibility
+
+Extracted from `packages/ui/src/components/alerts/skeleton/styles.ts`, plus
+`Skeleton.tsx` and the `retrojb-skeleton-shimmer` keyframes in
+`packages/ui/src/styles/theme.css`.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                |
+| --------------------------------- | ----- | ----------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | Placeholders are `aria-hidden`; the group's `aria-busy` says the region is loading        |
+| 2.2.2 Pause, Stop, Hide           | A     | The sheen runs only while loading and stops when the content arrives                      |
+| 2.3.1 Three Flashes               | A     | A slow, low-contrast sweep every 1.6s; nothing flashes                                    |
+| 2.3.3 Animation from Interactions | AAA   | Under `prefers-reduced-motion: reduce` the sheen is removed and the fill is solid         |
+| 4.1.3 Status Messages             | AA    | `SkeletonGroup` has one `role="status"` message, "Loading" by default, announced politely |
+
+### One announcement, not one per shape
+
+A placeholder stands for no content, so each `Skeleton` is `aria-hidden`. The
+`SkeletonGroup` around them sets `aria-busy` and holds a polite `role="status"`
+element that reads `label` while loading and is empty after. The status element
+is always rendered, so screen readers register it before its text changes. Give
+`label` a specific name ("Loading orders") when there is more than one loading
+region.
+
+### Motion
+
+The fill is a 135deg gradient, sunken to raised and back, three times the
+placeholder's size. The keyframes move it from the bottom-right corner to the
+top-left one, which carries the light band across from the top left to the
+bottom right. Under reduced motion the animation is dropped and the fill is a
+still `--surface-sunken`.
+
+### Forced colors
+
+Forced-colors mode removes background images, so the gradient disappears. The
+placeholder draws a `CanvasText` border there, so its shape still shows.
+
+### Known gaps
+
+- A placeholder has no contrast requirement, since it conveys no content. Its
+  fill is one step off the surface; on `--surface-sunken` itself it is hard to
+  see, so place skeletons on a base or raised surface.
+- The group does not announce "loaded". The content appearing is the signal. If
+  focus should move to the content, the app moves it.
+
+## Aria
+
+| Attribute     | On                  | Value              |
+| ------------- | ------------------- | ------------------ |
+| `aria-hidden` | every `Skeleton`    | `true`             |
+| `aria-busy`   | `SkeletonGroup`     | the `loading` prop |
+| `role`        | the group's message | `status`           |
