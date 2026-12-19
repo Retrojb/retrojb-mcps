@@ -1,0 +1,122 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Forms/Rating/Accessibility" />
+
+# Rating Accessibility
+
+Extracted from `packages/ui/src/components/forms/rating/styles.ts` and
+`Rating.tsx`. The thumbs are drawn by `buttonStyle({ intent: "secondary" })`.
+Ratios are measured with `checkContrast` from `@retrojb/wcag-a11y-scanner`
+against the tokens in `packages/tokens/src`, on all six surface levels in both
+themes. A range is the lowest to the highest across them, light / dark.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                                 |
+| --------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | A `<fieldset>` named by its `<legend>`, also wired with `aria-labelledby`; description and error with `aria-describedby`   |
+| 1.4.1 Use of Color                | A     | A chosen star is filled solid and a pressed thumb's glyph fills; the colour change is extra. See below                     |
+| 1.4.3 Contrast (Minimum)          | AA    | Legend, description and error clear 4.5:1 on every surface                                                                 |
+| 1.4.10 Reflow                     | AA    | The star row wraps, so ten `sm` stars fit a 320px column                                                                   |
+| 1.4.11 Non-text Contrast          | AA    | Empty and filled stars, thumb edges and pressed edges all clear 3:1; the lowest is the thumb edge at 3.78:1 dark           |
+| 2.1.1 Keyboard                    | A     | Stars: arrows choose, Home and End go to the ends, Space on the chosen star clears. Thumbs: Enter or Space toggles         |
+| 2.3.3 Animation from Interactions | AAA   | The star colour transition has `motion-reduce:transition-none`                                                             |
+| 2.4.7 Focus Visible               | AA    | The shared 2px outline: on the star's label through `has-[:focus-visible]`, and on each thumb button                       |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus 2px offset                                                                                              |
+| 2.5.5 Target Size (Enhanced)      | AAA   | Only `size="lg"`: 48px targets                                                                                             |
+| 2.5.8 Target Size (Minimum)       | AA    | Every star and thumb is a square at the control height, 32, 40 or 48px                                                     |
+| 3.3.1 Error Identification        | A     | `error` renders the message, lists it first in `aria-describedby`, sets `aria-invalid` on each control and turns stars red |
+| 3.3.2 Labels or Instructions      | A     | `label` is required; `description` holds instructions                                                                      |
+| 4.1.2 Name, Role, Value           | A     | Stars are radios named "n stars" with a checked state; thumbs are buttons with `aria-pressed` and a name                   |
+
+### Why the fill carries the value, not the colour
+
+Filled stars are `--accent` and empty ones `--foreground-muted`. Against each
+other those measure **1.00:1 in light and 1.34:1 in dark**: almost the same
+lightness. What tells them apart is the shape: an empty star is an outline and a
+chosen one is solid. Each still clears 3:1 against the page on its own. The same
+holds for the thumbs, whose glyph fills when pressed, and in forced colors mode,
+where both colours become the text colour and only the fill remains.
+
+### Stars are radios; thumbs are toggle buttons
+
+- **Stars.** Native radios, visually hidden, one per star. A screen reader hears
+  "Rate this recipe, group, 3 stars, radio button, checked, 3 of 5". Tab enters
+  the group once. The arrow keys move and choose, as in any radio group. Up and
+  Left go down a star, Down and Right go up, and the browser swaps Left and
+  Right in a right-to-left page.
+- **Thumbs.** Two buttons with `aria-pressed`, so each is heard as "Helpful,
+  toggle button, pressed". Each is a Tab stop. Pressing one releases the other.
+
+### Clearing
+
+A press on the chosen star, or Space on it, clears the rating, unless `required`
+is set. A press on the pressed thumb releases it. A cleared rating reports
+`null`.
+
+### Hover preview
+
+Hovering a star fills it and those before it, to show the value a click would
+set. Nothing is chosen until a press, and keyboard users get the same
+information from each star's name.
+
+### Gaps
+
+- **The clear on Space is not announced.** The radio is heard as "not checked"
+  on the next move, but no message says the rating was removed.
+- **Up and Down go the "wrong" way.** Down raises the rating, because the
+  browser moves to the next radio. This matches every native radio group, so it
+  is not changed.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role        | Pairing                                  |         Light |          Dark |
+| ----------- | ---------------------------------------- | ------------: | ------------: |
+| Legend      | `--foreground` on the six surfaces       | 13.30–20.31:1 | 13.46–18.24:1 |
+| Description | `--foreground-muted` on the six surfaces |   6.25–9.55:1 |   5.67–7.68:1 |
+| Error       | `--danger` on the six surfaces           |   6.26–9.56:1 |   7.04–9.54:1 |
+
+### Stars and thumbs (needs 3:1)
+
+| Role                   | Pairing                                  |       Light |         Dark |
+| ---------------------- | ---------------------------------------- | ----------: | -----------: |
+| Empty star             | `--foreground-muted` on the six surfaces | 6.25–9.55:1 |  5.67–7.68:1 |
+| Filled star            | `--accent` on the six surfaces           | 6.19–9.45:1 | 7.60–10.30:1 |
+| Invalid star           | `--danger` on the six surfaces           | 6.26–9.56:1 |  7.04–9.54:1 |
+| Filled vs empty star   | `--accent` on `--foreground-muted`       |      1.00:1 |       1.34:1 |
+| Thumb edge             | `--border-strong` on the six surfaces    | 4.16–6.36:1 |  3.78–5.12:1 |
+| Thumb edge on its fill | `--border-strong` on `--surface-base`    |      5.93:1 |       4.83:1 |
+| Thumb glyph            | `--foreground` on `--surface-base`       |     18.95:1 |      17.21:1 |
+| Pressed edge           | `--accent` on the six surfaces           | 6.19–9.45:1 | 7.60–10.30:1 |
+| Pressed glyph          | `--accent` on `--surface-base`           |      8.82:1 |       9.72:1 |
+| Pressed glyph, hovered | `--accent` on `--surface-raised-1`       |      9.45:1 |       9.05:1 |
+| Focus outline          | `--focus-ring` on the six surfaces       | 6.19–9.45:1 | 7.60–10.30:1 |
+
+Disabled controls are dimmed to 60% opacity and drop below these, which 1.4.3
+and 1.4.11 permit for inactive components.
+
+## Aria
+
+| Attribute          | On       | Set when                         | Value                                            |
+| ------------------ | -------- | -------------------------------- | ------------------------------------------------ |
+| `aria-labelledby`  | fieldset | always                           | the legend's id                                  |
+| `aria-describedby` | fieldset | `error`, `description` or caller | error id, then description id, then the caller's |
+| `aria-label`       | star     | always                           | `formatStarLabel(n, max)`, "3 stars"             |
+| `checked`          | star     | the star is the value            | native radio state                               |
+| `required`         | stars    | `required`                       | the native attribute on each radio               |
+| `aria-pressed`     | thumb    | always                           | `true` or `false`                                |
+| `aria-label`       | thumb    | always                           | `upLabel` / `downLabel`                          |
+| `aria-invalid`     | each     | `error` is present               | `true`, otherwise omitted                        |
+| `aria-hidden`      | icons    | always                           | `true`; the controls carry the names             |
+
+## Keyboard
+
+| Key        | Stars                                   | Thumbs                   |
+| ---------- | --------------------------------------- | ------------------------ |
+| Tab        | Enters the group at the chosen star     | Moves between the thumbs |
+| Arrow keys | Move to and choose the next or previous | None                     |
+| Home / End | Choose the first or last star           | None                     |
+| Space      | Chooses; on the chosen star, clears     | Toggles                  |
+| Enter      | Submits a surrounding form              | Toggles                  |

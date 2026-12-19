@@ -1,0 +1,99 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Forms/AvatarEditor/Accessibility" />
+
+# AvatarEditor Accessibility
+
+Extracted from `packages/ui/src/components/forms/avatarEditor/styles.ts` and
+`AvatarEditor.tsx`. The editor is built from `Avatar`, `DropdownMenu`, `Modal`
+and `Button`, and inherits their measured colours and keyboard behaviour; this
+page covers what it adds. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`, light
+/ dark.
+
+## WCAG Standard and Expectations
+
+| Criterion                    | Level | How the component meets it                                                                                                  |
+| ---------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text Content       | A     | The avatar inside the trigger is decorative; the button is named "Change picture for `name`". The camera badge is hidden    |
+| 1.3.1 Info and Relationships | A     | The dialog is named by its heading; the crop area is a group named "Photo position" and described by the instructions       |
+| 1.4.3 Contrast (Minimum)     | AA    | Heading, instructions and errors clear 4.5:1; the lowest is the instructions at 5.67:1 dark                                 |
+| 1.4.10 Reflow                | AA    | The crop stage is at most 240px and the dialog's width below that; the dialog fits a 320px viewport                         |
+| 1.4.11 Non-text Contrast     | AA    | The badge ring, the slider and the focus outline clear 3:1. The crop window's edge depends on the photo; see Gaps           |
+| 2.1.1 Keyboard               | A     | Menu: the `DropdownMenu` keys. Crop: arrows move the photo, Shift for larger steps, + and - zoom, and the zoom has a slider |
+| 2.1.2 No Keyboard Trap       | A     | Escape or Cancel closes the dialog, and focus returns to the trigger                                                        |
+| 2.4.3 Focus Order            | A     | Focus moves into the dialog on open and back to the trigger on close, by `Modal` and `DropdownMenu`                         |
+| 2.4.7 Focus Visible          | AA    | The shared 2px outline on the trigger (following the circle), the crop area (drawn inward), the slider and every button     |
+| 2.5.7 Dragging Movements     | AA    | Dragging is never the only way: a click centres the window on that point, the arrow keys move it, and zoom has buttons      |
+| 2.5.8 Target Size (Minimum)  | AA    | The trigger is the avatar's size, 40px or more; the zoom buttons are 32px; the slider is 24px tall                          |
+| 3.3.1 Error Identification   | A     | A rejected file shows a visible message, "That file is larger than 10 MB.", in an always-mounted polite live region         |
+| 4.1.2 Name, Role, Value      | A     | Native button, `role="menu"`, `<dialog>`, labelled `<input type="range">` with `aria-valuetext` as a percentage             |
+| 4.1.3 Status Messages        | AA    | "Picture updated" and "Picture removed" are announced in a `role="status"` region without moving focus                      |
+
+### Why the file is checked before it is opened
+
+The browser's `accept` filter is a hint; a user can pick any file. Each file is
+checked with `FileUpload`'s own `validateFiles` against `accept` and `maxSize`
+before it is decoded, and a file that cannot be decoded as an image is turned
+away with its own message. The app should check the upload again on the server.
+
+### Moving the photo without a drag
+
+| Input                | Effect                                  |
+| -------------------- | --------------------------------------- |
+| Drag                 | Moves the photo under the window        |
+| Click or tap a point | Centres the window on that point        |
+| Arrow keys           | Move the photo 10px; with Shift, 50px   |
+| + / -                | Zoom in or out by 10%                   |
+| Zoom slider          | 100% to 300%, announced as a percentage |
+| Zoom buttons         | Zoom out or in by 20%                   |
+
+The photo cannot be moved past the window's edge, so the saved square is always
+filled.
+
+### Gaps
+
+- **The crop window's edge depends on the photo.** Outside the window the photo
+  is dimmed with `--scrim-md`, and the window has a 2px `--surface-overlay`
+  ring. On a pale photo the ring is faint, but the dimmed and undimmed areas
+  still show the window. Its contrast cannot be measured from the tokens.
+- **The saved picture is not described.** The crop has no text alternative
+  beyond the person's name, which is how an avatar is announced everywhere else.
+- **The picker is the browser's.** Its labels and keyboard behaviour are the
+  operating system's, not this component's.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role         | Pairing                                     |       Light |        Dark |
+| ------------ | ------------------------------------------- | ----------: | ----------: |
+| Heading      | `--foreground` on `--surface-overlay`       |     20.31:1 |     13.46:1 |
+| Instructions | `--foreground-muted` on `--surface-overlay` |      9.55:1 |      5.67:1 |
+| Error        | `--danger` on the six surfaces              | 6.26–9.56:1 | 7.04–9.54:1 |
+| Initials     | `--foreground` on `--surface-sunken`        |     16.57:1 |     18.24:1 |
+
+### Graphics (needs 3:1)
+
+| Role                   | Pairing                               |       Light |        Dark |
+| ---------------------- | ------------------------------------- | ----------: | ----------: |
+| Badge glyph            | `--foreground` on `--surface-base`    |     18.95:1 |     17.21:1 |
+| Badge ring             | `--border-strong` on the six surfaces | 4.16–6.36:1 | 3.78–5.12:1 |
+| Badge ring on its fill | `--border-strong` on `--surface-base` |      5.93:1 |      4.83:1 |
+| Zoom slider            | `--accent` on `--surface-overlay`     |      9.45:1 |      7.60:1 |
+| Focus outline          | `--focus-ring` on `--surface-overlay` |      9.45:1 |      7.60:1 |
+
+## Aria
+
+| Attribute          | On          | Set when | Value                                           |
+| ------------------ | ----------- | -------- | ----------------------------------------------- |
+| `aria-label`       | trigger     | always   | `messages.trigger`, "Change picture for `name`" |
+| `aria-haspopup`    | trigger     | always   | `menu`, from `DropdownMenu`                     |
+| `aria-expanded`    | trigger     | always   | the menu's open state                           |
+| `aria-hidden`      | avatar      | always   | `true`; the avatar is `decorative`              |
+| `aria-labelledby`  | dialog      | open     | the heading's id, from `Modal`                  |
+| `role`             | crop area   | open     | `group`, named by `messages.position`           |
+| `aria-describedby` | crop area   | open     | the instructions' id                            |
+| `aria-valuetext`   | zoom slider | open     | the zoom as a percentage, "150%"                |
+| `aria-live`        | error       | always   | `polite`                                        |
+| `role`             | status      | always   | `status`, for "Picture updated" and "removed"   |

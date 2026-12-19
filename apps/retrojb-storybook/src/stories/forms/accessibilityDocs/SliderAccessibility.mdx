@@ -1,0 +1,103 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Forms/Slider/Accessibility" />
+
+# Slider Accessibility
+
+Extracted from `packages/ui/src/components/forms/slider/styles.ts` and
+`Slider.tsx`. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`, on the
+six surface levels, light / dark.
+
+`Slider` follows the APG Slider pattern, and the Multi-Thumb Slider pattern with
+`range`.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                              |
+| --------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | Each thumb is named by the label through `aria-labelledby`, and described by the description and error                  |
+| 1.4.3 Contrast (Minimum)          | AA    | Label and readout are `--foreground`, 13.30:1 or more; description and error clear 4.5:1                                |
+| 1.4.11 Non-text Contrast          | AA    | Track 3.78:1 or more, fill 6.19:1 or more, thumb edge 6.19:1 or more, against every surface                             |
+| 2.1.1 Keyboard                    | A     | Arrow keys, Page Up, Page Down, Home and End on each thumb                                                              |
+| 2.3.3 Animation from Interactions | AAA   | The thumb's shadow transition has `motion-reduce:transition-none`                                                       |
+| 2.4.7 Focus Visible               | AA    | The shared 2px outline at a 2px offset on the focused thumb                                                             |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus 2px offset                                                                                           |
+| 2.5.7 Dragging Movements          | AA    | A press on the track moves the nearest thumb there; every value is also reachable from the keyboard                     |
+| 2.5.8 Target Size (Minimum)       | AA    | Thumbs are 24px, and the track's hit area is 24px tall                                                                  |
+| 3.3.1 Error Identification        | A     | `error` renders the message, lists it in `aria-describedby` and sets `aria-invalid` on each thumb, whose edge turns red |
+| 3.3.2 Labels or Instructions      | A     | `label` is required; `description` holds the unit or the meaning of the ends                                            |
+| 4.1.2 Name, Role, Value           | A     | `role="slider"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext`                             |
+
+### The value in words
+
+`aria-valuetext` is `formatValue(value)`, so a rotation slider is read as "90°"
+and a price as "$200", not as a bare number. The visible readout uses the same
+function, and is `aria-hidden` because each thumb already says its value.
+
+### Two thumbs
+
+In range mode each thumb is named "Price, Minimum" and "Price, Maximum" from
+`thumbLabels`, and each one's `aria-valuemin` or `aria-valuemax` is the other
+thumb's value. A screen reader therefore reports the real limit of each thumb,
+and the thumbs cannot cross.
+
+### Keyboard
+
+| Key                 | Effect                                                              |
+| ------------------- | ------------------------------------------------------------------- |
+| Right / Up          | Raises the value by `step`; Right lowers it in a right-to-left page |
+| Left / Down         | Lowers the value by `step`; Left raises it in a right-to-left page  |
+| Page Up / Page Down | Raises or lowers it by `largeStep` (ten steps by default)           |
+| Home / End          | The lowest or highest value this thumb can take                     |
+
+### Why the fill is not the cue
+
+The fill (`--accent`) and the rest of the track (`--border-strong`) measure
+**1.48:1 light and 2.00:1 dark** against each other. Both clear 3:1 against the
+page, and the thumb's position is what shows the value, so the slider meets
+1.4.11 without relying on telling the two parts of the track apart.
+
+### Gaps
+
+- **No wrap-around.** A rotation does not go from 360° back to 0°. Pressing End
+  then Right does nothing.
+- **Horizontal only.** There is no vertical orientation yet.
+- **No tick marks.** A slider with a few meaningful stops should show them; this
+  one does not.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role           | Pairing                                  |         Light |          Dark |
+| -------------- | ---------------------------------------- | ------------: | ------------: |
+| Label, readout | `--foreground` on the six surfaces       | 13.30–20.31:1 | 13.46–18.24:1 |
+| Description    | `--foreground-muted` on the six surfaces |   6.25–9.55:1 |   5.67–7.68:1 |
+| Error          | `--danger` on the six surfaces           |   6.26–9.56:1 |   7.04–9.54:1 |
+
+### Graphics (needs 3:1)
+
+| Role                   | Pairing                               |       Light |         Dark |
+| ---------------------- | ------------------------------------- | ----------: | -----------: |
+| Track                  | `--border-strong` on the six surfaces | 4.16–6.36:1 |  3.78–5.12:1 |
+| Fill                   | `--accent` on the six surfaces        | 6.19–9.45:1 | 7.60–10.30:1 |
+| Fill against track     | `--accent` on `--border-strong`       |      1.48:1 |       2.00:1 |
+| Thumb edge             | `--accent` on the six surfaces        | 6.19–9.45:1 | 7.60–10.30:1 |
+| Thumb edge on its fill | `--accent` on `--surface-raised-1`    |      9.45:1 |       9.05:1 |
+| Invalid thumb edge     | `--danger` on the six surfaces        | 6.26–9.56:1 |  7.04–9.54:1 |
+| Focus outline          | `--focus-ring` on the six surfaces    | 6.19–9.45:1 | 7.60–10.30:1 |
+
+## Aria
+
+| Attribute          | On    | Set when                     | Value                                              |
+| ------------------ | ----- | ---------------------------- | -------------------------------------------------- |
+| `role`             | thumb | always                       | `slider`                                           |
+| `aria-labelledby`  | thumb | always                       | the label, plus the thumb's name in range mode     |
+| `aria-valuenow`    | thumb | always                       | the value                                          |
+| `aria-valuemin`    | thumb | always                       | `min`, or the low thumb's value for the high thumb |
+| `aria-valuemax`    | thumb | always                       | `max`, or the high thumb's value for the low thumb |
+| `aria-valuetext`   | thumb | always                       | `formatValue(value)`                               |
+| `aria-describedby` | thumb | description, error or caller | error id, then description id                      |
+| `aria-invalid`     | thumb | `error`                      | `true`                                             |
+| `aria-disabled`    | thumb | `disabled`                   | `true`; the thumb also leaves the tab order        |

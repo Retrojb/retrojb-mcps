@@ -1,0 +1,72 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Content/Score/Accessibility" />
+
+# Score Accessibility
+
+Extracted from `packages/ui/src/components/content/score/styles.ts` and
+`Score.tsx`. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`, on all
+six surface levels in both themes, light / dark.
+
+`Score` has nothing to operate. Its job is to say one fact, "4.3 out of 5", the
+same way to everyone.
+
+## WCAG Standard and Expectations
+
+| Criterion                    | Level | How the component meets it                                                              |
+| ---------------------------- | ----- | --------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text Content       | A     | The stars are one `role="img"` named "Rated 4.3 out of 5" by `formatLabel`              |
+| 1.3.1 Info and Relationships | A     | The count is text after the image, so it is read with it                                |
+| 1.4.1 Use of Color           | A     | Filled stars are solid and empty ones outlines, and the number states the score in text |
+| 1.4.3 Contrast (Minimum)     | AA    | The number and the count clear 4.5:1 on every surface                                   |
+| 1.4.11 Non-text Contrast     | AA    | Filled and empty stars each clear 3:1 against every surface                             |
+
+### One image, one name
+
+Five stars, some partly filled, are read as one fact. The star row is a single
+`role="img"` with a name, and the icons inside are hidden. The visible "4.3" is
+`aria-hidden`, because the name already says it, so a screen reader hears "Rated
+4.3 out of 5, (128 reviews)" rather than the score twice.
+
+### Why the number is shown by default
+
+A partial star cannot be read exactly by eye. In forced colors mode both the
+filled and the empty stars take the text colour, so a part fill disappears and
+only whole outlines are left. The number says the score in text in every mode.
+Hide it with `showValue={false}` only where the exact score does not matter.
+
+### Gaps
+
+- **Filled and empty stars are close in lightness.** `--accent` on
+  `--foreground-muted` is 1.00:1 light and 1.34:1 dark. A whole star is told
+  apart by its solid fill; a partial star's edge between the two is not, so read
+  the number.
+- **`formatLabel` must say the scale.** "4.3" alone is meaningless; the default
+  says "out of 5".
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role   | Pairing                                  |         Light |          Dark |
+| ------ | ---------------------------------------- | ------------: | ------------: |
+| Number | `--foreground` on the six surfaces       | 13.30–20.31:1 | 13.46–18.24:1 |
+| Count  | `--foreground-muted` on the six surfaces |   6.25–9.55:1 |   5.67–7.68:1 |
+
+### Stars (needs 3:1)
+
+| Role                 | Pairing                                  |       Light |         Dark |
+| -------------------- | ---------------------------------------- | ----------: | -----------: |
+| Empty star           | `--foreground-muted` on the six surfaces | 6.25–9.55:1 |  5.67–7.68:1 |
+| Filled star          | `--accent` on the six surfaces           | 6.19–9.45:1 | 7.60–10.30:1 |
+| Filled vs empty star | `--accent` on `--foreground-muted`       |      1.00:1 |       1.34:1 |
+
+## Aria
+
+| Attribute     | On       | Set when    | Value                                           |
+| ------------- | -------- | ----------- | ----------------------------------------------- |
+| `role`        | star row | always      | `img`                                           |
+| `aria-label`  | star row | always      | `formatLabel(value, max)`, "Rated 4.3 out of 5" |
+| `aria-hidden` | icons    | always      | `true`                                          |
+| `aria-hidden` | number   | `showValue` | `true`; the image's name says it                |

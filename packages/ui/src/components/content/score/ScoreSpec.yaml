@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: score
+name: Score
+category: content
+status: shipped
+complexity: atom
+description: >-
+  Shows a score out of five stars, such as an average rating, with partial stars
+  for fractions and an optional count of ratings. It is read-only; for a rating
+  the user gives, use Rating.
+
+files:
+  component: packages/ui/src/components/content/score/Score.tsx
+  types: packages/ui/src/components/content/score/types.ts
+  styles: packages/ui/src/components/content/score/styles.ts
+  barrel: packages/ui/src/components/content/score/index.ts
+  story: apps/retrojb-storybook/src/stories/content/Score.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/content/accessibilityDocs/ScoreAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/content/Score.mdx
+
+exports:
+  - name: Score
+    kind: component
+  - name: scoreStyles
+    kind: styles
+  - name: IScoreProps
+    kind: type
+  - name: ScoreVariants
+    kind: type
+
+api:
+  extends: "ComponentPropsWithRef<'span'> without children"
+  required: [value]
+  props:
+    value:
+      type: number
+      note: 0 to max. Fractions fill part of a star; values outside are clamped.
+    max:
+      type: number
+      default: 5
+    count:
+      type: number
+      note: How many ratings it is from, shown as "(128 reviews)".
+    showValue:
+      values: [true, false]
+      default: true
+      note: The number beside the stars. Keep it where the exact score matters.
+    precision:
+      type: number
+      default: 1
+    formatLabel:
+      type: "(value: string, max: number) => string"
+      note: The accessible name of the stars. "Rated 4.3 out of 5" by default.
+    formatCount:
+      type: "(count: number) => string"
+      note: The count's text. "128 reviews" by default.
+  variants:
+    size:
+      values: [sm, md, lg]
+      default: md
+      note: body-sm with 16px stars, body-md with 20px, body-lg with 24px.
+
+accessibility:
+  element: span
+  role: img
+  keyboard: []
+  wcag: ["1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.11"]
+  notes:
+    - The stars are one role="img" named "Rated 4.3 out of 5"; the icons inside
+      are hidden.
+    - The visible number is aria-hidden, because the image's name already says
+      it. The count is plain text after it.
+    - Filled stars are solid as well as coloured, and the number states the
+      score in text, so nothing depends on colour or on reading a partial star.
+    - No interaction.
+
+usage:
+  standalone: true
+  composes: [icon]
+  nativeElement: false
+  alternatives:
+    - id: rating
+      when: The user gives the rating.
+  guidance:
+    do:
+      - Pass count when the score is an average, so readers can judge it.
+      - Pass formatLabel and formatCount when the page is not in English.
+    dont:
+      - Hide the number with showValue={false} where the exact score matters.
+
+tokens:
+  - foreground
+  - foreground-muted
+  - accent
+  - body-sm
+  - body-md
+  - body-lg
+
+figma:
+  syncedWith: null

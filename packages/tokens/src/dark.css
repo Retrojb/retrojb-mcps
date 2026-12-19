@@ -70,7 +70,7 @@
     /* STATUS */
     --danger: #ff9d95;
     --success: #6bd39a;
-    --information: #32aee3;
+    --information: #4abbe9; /* 5.09:1 on --neutral-3, the worst surface */
     --caution: #e8b960; /* 7.73-10.47:1 across the six surfaces */
 
     /*

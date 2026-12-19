@@ -1,0 +1,60 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Content/PresenceIndicator/Accessibility" />
+
+# PresenceIndicator Accessibility
+
+Extracted from `packages/ui/src/components/content/presenceIndicator/styles.ts`
+and `PresenceIndicator.tsx`. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`, on the
+six surface levels, light / dark.
+
+## WCAG Standard and Expectations
+
+| Criterion                    | Level | How the component meets it                                                       |
+| ---------------------------- | ----- | -------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships | A     | The state is the label's text, next to the dot in the same element               |
+| 1.4.1 Use of Color           | A     | `label` is required, so the state is always in words; the dot only reinforces it |
+| 1.4.3 Contrast (Minimum)     | AA    | The label is `--foreground`, 13.30:1 or more                                     |
+| 1.4.11 Non-text Contrast     | AA    | Each dot clears 3:1 against every surface; the lowest is `--danger` at 6.26:1    |
+
+### Why the label is required
+
+The three dot colours are the same lightness. In light mode `--success`,
+`--danger` and `--information` measure **1.00:1** against each other, so they
+are told apart by hue alone, which is exactly what red-green colour blindness
+removes. The words "Online", "Offline" and "Viewing now" carry the state for
+everyone. The dot is `aria-hidden`, so a screen reader reads the label once.
+
+### Not a live region
+
+Presence changes often and for many people at once. Announcing each change would
+talk over the user, so the indicator is plain text, read when the user reaches
+it. Announce a single change yourself, such as "Ada joined".
+
+### Forced colors
+
+The dot takes `CanvasText` in forced colors mode, so it stays visible there; the
+label carries the state, as it does everywhere else.
+
+### The `--information` token
+
+The viewing dot uses `--information`, which was retuned for this component. It
+was #0d80b1, at 2.90:1 on `--background`; it is now #05496a light and #4abbe9
+dark, and `check:contrast` gates it as text on every surface.
+
+## Colors
+
+| Role                    | Pairing                                    |         Light |              Dark |
+| ----------------------- | ------------------------------------------ | ------------: | ----------------: |
+| Label                   | `--foreground` on the six surfaces         | 13.30–20.31:1 |     13.46–18.24:1 |
+| Online dot              | `--success` on the six surfaces            |   6.31–9.64:1 |      7.64–10.35:1 |
+| Offline dot             | `--danger` on the six surfaces             |   6.26–9.56:1 |       7.04–9.54:1 |
+| Viewing dot             | `--information` on the six surfaces        |   6.34–9.68:1 |       6.41–8.69:1 |
+| Dots against each other | `--success` / `--danger` / `--information` |   1.00–1.01:1 | not used as a cue |
+
+## Aria
+
+| Attribute     | On  | Set when | Value  |
+| ------------- | --- | -------- | ------ |
+| `aria-hidden` | dot | always   | `true` |

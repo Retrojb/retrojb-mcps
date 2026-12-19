@@ -1,5 +1,5 @@
 /*
- * Alerts: inline, toast and browser-level messages, and progress.
+ * Alerts: inline, toast, banner and browser-level messages, and progress.
  *
  * A category entry point: it re-exports what the package root exports from this
  * group, so the group can be imported (or given a subpath) on its own. Add a
@@ -49,3 +49,11 @@ export {
   type ISkeletonProps,
   type SkeletonVariants,
 } from "./skeleton";
+
+export {
+  Banner,
+  bannerStyles,
+  type BannerLiveness,
+  type BannerVariants,
+  type IBannerProps,
+} from "./banner";

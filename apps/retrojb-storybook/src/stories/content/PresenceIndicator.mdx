@@ -1,0 +1,65 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as PresenceIndicatorStories from "./PresenceIndicator.stories";
+import specSource from "../../../../../packages/ui/src/components/content/presenceIndicator/PresenceIndicatorSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={PresenceIndicatorStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Statuses
+
+<Description of={PresenceIndicatorStories.Statuses} />
+
+<Canvas of={PresenceIndicatorStories.Statuses} />
+
+### Sizes
+
+<Description of={PresenceIndicatorStories.Sizes} />
+
+<Canvas of={PresenceIndicatorStories.Sizes} />
+
+### In a list
+
+<Description of={PresenceIndicatorStories.InAList} />
+
+<Canvas of={PresenceIndicatorStories.InAList} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/content-presenceindicator-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

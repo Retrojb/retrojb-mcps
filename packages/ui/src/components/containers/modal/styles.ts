@@ -74,6 +74,14 @@ const modalStyles = tv({
       "backdrop:motion-reduce:transition-none",
       "data-[state=closed]:backdrop:opacity-0",
       "focus-visible:outline-none",
+      /*
+       * Hidden while closed. The UA rule `dialog:not([open]) { display: none }`
+       * loses to the `flex` above, because author styles beat the UA sheet, so
+       * without this a closed modal sits in the page at `opacity-0`, taking
+       * clicks and keeping its content in the tab order (2.4.3, 1.3.1). The
+       * same fix as `Drawer`.
+       */
+      "not-open:hidden",
     ],
     /*
      * The scrollable content region. The scroll lives here, not on the

@@ -53,20 +53,22 @@ interface IAvatarProps
   readonly shape?: AvatarVariants["shape"];
 
   /**
-   * 24px (`sm`), 40px (`md`) or 64px (`lg`).
+   * 40px (`sm`), 56px (`md`) or 72px (`lg`). Each size is 16px larger than
+   * the one below.
    *
    * @default md
    */
   readonly size?: AvatarVariants["size"];
 
   /**
-   * Lifts the avatar with the `raised-1` shadow. Dropped inside an element
-   * with `data-surface="overlay"`.
+   * Lifts the avatar with the `raised-1` shadow. On by default; pass `false`
+   * for a flat avatar. Dropped inside an element with
+   * `data-surface="overlay"`, such as a menu or a drawer.
    *
    * @remarks
    * Decoration only. Forced-colors mode removes the shadow; the border stays.
    *
-   * @default false
+   * @default true
    */
   readonly elevated?: AvatarVariants["elevated"];
 }

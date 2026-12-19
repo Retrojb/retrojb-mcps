@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: presenceIndicator
+name: PresenceIndicator
+category: content
+status: shipped
+complexity: atom
+description: >-
+  Shows whether someone is online, offline or viewing the same thing now, as a
+  coloured dot with a label beside it. The label is required and carries the
+  state; the dot only reinforces it.
+
+files:
+  component: packages/ui/src/components/content/presenceIndicator/PresenceIndicator.tsx
+  types: packages/ui/src/components/content/presenceIndicator/types.ts
+  styles: packages/ui/src/components/content/presenceIndicator/styles.ts
+  barrel: packages/ui/src/components/content/presenceIndicator/index.ts
+  story: apps/retrojb-storybook/src/stories/content/PresenceIndicator.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/content/accessibilityDocs/PresenceIndicatorAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/content/PresenceIndicator.mdx
+
+exports:
+  - name: PresenceIndicator
+    kind: component
+  - name: presenceIndicatorStyles
+    kind: styles
+  - name: IPresenceIndicatorProps
+    kind: type
+  - name: PresenceStatus
+    kind: type
+  - name: PresenceIndicatorVariants
+    kind: type
+
+api:
+  extends: "ComponentPropsWithRef<'span'> without children"
+  required: [status, label]
+  variants:
+    status:
+      values: [online, offline, viewing]
+      note: Green (--success), red (--danger) and blue (--information).
+    size:
+      values: [sm, md]
+      default: md
+      note: An 8px dot with body-sm, or 10px with body-md.
+  props:
+    label:
+      type: ReactNode
+      note: The state in words. Required; the colours differ by hue only.
+
+accessibility:
+  element: span
+  keyboard: []
+  wcag: ["1.3.1", "1.4.1", "1.4.3", "1.4.11"]
+  notes:
+    - The dot is aria-hidden; the label is read as text.
+    - The three colours are 1.00:1 against each other in light mode, so the
+      label is what tells the states apart (1.4.1). Each clears 3:1 against
+      every surface.
+    - In forced colors mode the dot takes the text colour.
+    - Not a live region. Presence changes are read when the user reaches it.
+    - No interaction.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: false
+  guidance:
+    do:
+      - Write the state in the label, such as Online or Viewing now.
+      - Put it beside the person's name or Avatar.
+    dont:
+      - Use the colour without words, such as a dot on its own.
+
+tokens:
+  - success
+  - danger
+  - information
+  - foreground
+  - body-sm
+  - body-md
+
+figma:
+  syncedWith: null

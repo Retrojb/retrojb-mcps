@@ -103,7 +103,8 @@ const Modal = ({
     (node: HTMLDialogElement | null): void => {
       dialogRef.current = node;
       if (typeof ref === "function") ref(node);
-      else if (ref != null) (ref as { current: HTMLDialogElement | null }).current = node;
+      else if (ref != null)
+        (ref as { current: HTMLDialogElement | null }).current = node;
     },
     [ref],
   );
@@ -153,7 +154,16 @@ const Modal = ({
      * content inside.
      */
     const onTransitionEnd = (event: TransitionEvent): void => {
-      if (event.target === dialog && event.propertyName === "transform") {
+      /*
+       * Tailwind 4's `scale-95` animates the separate `scale` property, not
+       * `transform`, so both are accepted, as in `Drawer`. Checking only
+       * `transform` left a modal closed from code (a Cancel button) open and
+       * invisible over the page.
+       */
+      if (
+        event.target === dialog &&
+        (event.propertyName === "scale" || event.propertyName === "transform")
+      ) {
         dialog.close();
       }
     };

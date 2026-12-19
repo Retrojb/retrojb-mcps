@@ -52,7 +52,19 @@ api:
   props:
     label:
       type: string
-      note: The trigger text, or its aria-label with iconOnly. Names the menu.
+      note: >-
+        The trigger text, or its aria-label with iconOnly or trigger. Names the
+        menu.
+    trigger:
+      type: ReactNode
+      note: >-
+        Custom trigger content, such as a decorative Avatar, drawn inside the
+        menu's own button. intent, size, icon and iconOnly are ignored.
+    triggerClassName:
+      type: string
+      note: >-
+        Class for the button around trigger. rounded-circle for a round avatar,
+        so the focus outline follows it.
     open:
       values: [true, false]
       note: Controlled, with onOpenChange.

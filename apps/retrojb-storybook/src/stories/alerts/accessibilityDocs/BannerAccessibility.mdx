@@ -1,0 +1,102 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Alerts/Banner/Accessibility" />
+
+# Banner Accessibility
+
+Extracted from `packages/ui/src/components/alerts/banner/styles.ts` and
+`Banner.tsx`. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`, light
+/ dark. The bar fills with `--surface-base`; the page behind it is
+`--background`.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                               |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and Relationships      | A     | A `<section>` named by its heading is a region landmark; the heading is a real `h2` (or `headingLevel`)                  |
+| 1.4.1 Use of Color                | A     | Each tone has its icon and a hidden word before the heading ("Caution:"), so the edge colour is never the only cue       |
+| 1.4.3 Contrast (Minimum)          | AA    | Heading and body are `--foreground` on `--surface-base`, 18.95:1 light and 17.21:1 dark                                  |
+| 1.4.10 Reflow                     | AA    | Below `md` the body collapses under the heading, so a 320px screen is not filled by the notice; nothing scrolls sideways |
+| 1.4.11 Non-text Contrast          | AA    | Every tone edge clears 3:1 against the fill and the page; the lowest is `danger` on `--background` at 6.26:1             |
+| 1.4.12 Text Spacing               | AA    | The toggle uses `min-h`, so increased spacing grows it                                                                   |
+| 2.1.1 Keyboard                    | A     | The toggle and the close button are native buttons: Tab, Enter and Space                                                 |
+| 2.3.3 Animation from Interactions | AAA   | The chevron's turn and the hover fill have `motion-reduce:transition-none`                                               |
+| 2.4.3 Focus Order                 | A     | After a dismiss, focus moves to the next element in Tab order after the banner instead of falling to the page start      |
+| 2.4.6 Headings and Labels         | AA    | `title` is required and is the heading, the region's name and the toggle's name                                          |
+| 2.4.7 Focus Visible               | AA    | The shared 2px outline, drawn inward on the full-width toggle                                                            |
+| 2.5.8 Target Size (Minimum)       | AA    | The toggle is 48px tall and the full text width; the close button is 32px                                                |
+| 4.1.2 Name, Role, Value           | A     | The toggle has `aria-expanded` and `aria-controls`; the close button is named by `dismissLabel`                          |
+| 4.1.3 Status Messages             | AA    | With `live`, the banner is a `status` or `alert` region and is announced when it appears, without moving focus           |
+
+### One heading at every width
+
+The heading is rendered twice: as a disclosure button shown below `md`, and as
+plain text shown from `md`. Each is hidden with `display: none` at the other
+widths, so a screen reader finds exactly one, and the region's name is read from
+whichever is displayed. Because this is CSS, the server render matches the first
+client render at every width, and nothing jumps when the page hydrates.
+
+### Announcing it
+
+A live region that arrives with its text already in it is often not announced.
+With `live` set, the banner renders an empty `status` (or `alert`) region and
+fills it one frame later, so the screen reader is watching when the text
+arrives. Closing and reopening announces it again. `off`, the default, is right
+for a notice that is part of the page as it loads.
+
+### Sticky above the header
+
+The banner is `sticky top-0 z-40`. While it is open it writes its height to
+`--retrojb-banner-height` on `<html>`, and a sticky `AppHeader` pins at that
+offset, so the two bars never cover each other. Removed when the banner closes.
+
+### Gaps
+
+- **A sticky banner and header take vertical space.** At 320 × 256 CSS px (400%
+  zoom on a 1280 × 1024 screen), the collapsed banner and the header together
+  take about 112px. Make long-lived banners dismissible.
+- **The dismissal is not remembered.** `onOpenChange(false)` reports it; storing
+  it across pages is the app's job.
+- **One sticky banner at a time.** Two would both write the same height.
+
+## Colors
+
+### Text (needs 4.5:1)
+
+| Role             | Pairing                                |   Light |    Dark |
+| ---------------- | -------------------------------------- | ------: | ------: |
+| Heading and body | `--foreground` on `--surface-base`     | 18.95:1 | 17.21:1 |
+| Toggle, hovered  | `--foreground` on `--surface-raised-1` | 20.31:1 | 16.04:1 |
+
+### Edges, icons and controls (needs 3:1)
+
+The fill is only 1.42:1 light and 1.09:1 dark against `--background`, so the
+tone edge carries the bar's lower boundary.
+
+| Role           | Pairing                                  |       Light |        Dark |
+| -------------- | ---------------------------------------- | ----------: | ----------: |
+| `info` edge    | `--accent` on `--surface-base`           |      8.82:1 |      9.72:1 |
+| `info` edge    | `--accent` on `--background`             |      6.19:1 |      8.87:1 |
+| `success` edge | `--success` on `--surface-base`          |      8.99:1 |      9.77:1 |
+| `success` edge | `--success` on `--background`            |      6.31:1 |      8.92:1 |
+| `caution` edge | `--caution` on `--surface-base`          |      9.97:1 |      9.88:1 |
+| `caution` edge | `--caution` on `--background`            |      7.00:1 |      9.02:1 |
+| `danger` edge  | `--danger` on `--surface-base`           |      8.91:1 |      9.00:1 |
+| `danger` edge  | `--danger` on `--background`             |      6.26:1 |      8.22:1 |
+| Tone icons     | the tone colour on `--surface-base`      | 8.82–9.97:1 | 9.00–9.88:1 |
+| Chevron        | `--foreground-muted` on `--surface-base` |      8.91:1 |      7.25:1 |
+| Close glyph    | `--accent-text` on `--surface-base`      |     15.33:1 |     14.50:1 |
+| Focus outline  | `--focus-ring` on `--surface-base`       |      8.82:1 |      9.72:1 |
+
+## Aria
+
+| Attribute         | On             | Set when          | Value                                                    |
+| ----------------- | -------------- | ----------------- | -------------------------------------------------------- |
+| `aria-labelledby` | section        | always            | the heading's id                                         |
+| `role`            | section        | `live` is not off | `status` (polite) or `alert` (assertive)                 |
+| `aria-expanded`   | toggle         | there is a body   | whether the body is shown below `md`                     |
+| `aria-controls`   | toggle         | there is a body   | the body's id                                            |
+| `aria-label`      | close button   | `dismissible`     | `dismissLabel`, "Dismiss"                                |
+| `aria-hidden`     | icons, chevron | always            | `true`                                                   |
+| tone word         | heading        | always            | a hidden "Note: ", "Success: ", "Caution: " or "Error: " |

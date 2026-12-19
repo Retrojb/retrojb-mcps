@@ -87,9 +87,9 @@ const skeletonStyles = tv({
   },
 
   compoundVariants: [
-    { shape: "circle", size: "sm", class: { shape: "size-6" } },
-    { shape: "circle", size: "md", class: { shape: "size-10" } },
-    { shape: "circle", size: "lg", class: { shape: "size-16" } },
+    { shape: "circle", size: "sm", class: { shape: "size-10" } },
+    { shape: "circle", size: "md", class: { shape: "size-14" } },
+    { shape: "circle", size: "lg", class: { shape: "size-18" } },
   ],
 
   defaultVariants: {

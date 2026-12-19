@@ -52,6 +52,20 @@ const menuStyles = tv({
       "max-h-[min(24rem,70vh)] overflow-y-auto overscroll-contain",
       "[&[hidden]]:hidden",
     ],
+    /*
+     * The button around a custom `trigger`, such as an `Avatar`. Every
+     * browser style is reset, so it is exactly the size of what it holds.
+     * The shared focus outline follows its radius: pass `triggerClassName`
+     * with `rounded-circle` for a round avatar. A slight darkening on hover
+     * says it can be pressed; the content keeps its own colours.
+     */
+    customTrigger: [
+      "m-0 inline-flex appearance-none border-0 bg-transparent p-0 [font-family:inherit]",
+      "cursor-pointer rounded-control",
+      "transition-[filter] motion-reduce:transition-none hover:brightness-95",
+      "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
+      "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100",
+    ],
     // The popup's position under the trigger; `align` sets the inline side.
     popup: "absolute top-full z-10 mt-(--space-1)",
     /*

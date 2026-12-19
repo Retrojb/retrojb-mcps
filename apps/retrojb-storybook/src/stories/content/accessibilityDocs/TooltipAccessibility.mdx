@@ -1,0 +1,126 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Content/Tooltip/Accessibility" />
+
+# Tooltip Accessibility
+
+Extracted from `packages/ui/src/components/content/tooltip/styles.ts` and
+`Tooltip.tsx`. Ratios are measured with `checkContrast` from
+`@retrojb/wcag-a11y-scanner` against the tokens in `packages/tokens/src`. The
+bubble's own fill is `--surface-overlay`; the page around it can be any of the
+six surface levels (`--background`, `--surface-sunken`, `--surface-base`,
+`--surface-raised-1`, `--surface-raised-2`, `--surface-overlay`), and each is
+measured in both themes.
+
+`Tooltip` follows the APG Tooltip pattern: a `role="tooltip"` element that
+describes its trigger, shown on hover and focus, and dismissed with Escape.
+
+## WCAG Standard and Expectations
+
+| Criterion                        | Level | How the component meets it                                                                                                               |
+| -------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships     | A     | The bubble's id is appended to the trigger's `aria-describedby`, or `aria-labelledby` with `relationship="label"`, keeping existing ids  |
+| 1.4.1 Use of Color               | A     | A toned bubble shows an icon and starts with a hidden tone word ("Caution:"), so the edge colour is never the only cue                   |
+| 1.4.3 Contrast (Minimum)         | AA    | Text is `--foreground` on `--surface-overlay`, 20.31:1 light and 13.46:1 dark                                                            |
+| 1.4.10 Reflow                    | AA    | At most `min(20rem, 100vw - 1rem)` wide, wraps, and is shifted to stay 8px inside the viewport, so a 320px page does not scroll sideways |
+| 1.4.11 Non-text Contrast         | AA    | Every edge clears 3:1 against the bubble's fill and the page; the lowest is `--border-strong` at 3.78:1 in dark                          |
+| 1.4.13 Content on Hover or Focus | AA    | Dismissible with Escape, hoverable through a 150ms grace period, and persistent until hover and focus have both left                     |
+| 2.1.1 Keyboard                   | A     | Keyboard focus opens it at once, with no hover needed; Escape closes it                                                                  |
+| 2.4.7 Focus Visible              | AA    | Tooltip draws no focus indicator of its own and does not cover the trigger, whose focus ring stays visible beside it                     |
+| 4.1.2 Name, Role, Value          | A     | `role="tooltip"`; the trigger's name is unchanged unless `relationship="label"` makes the hint its name                                  |
+
+### Why it opens on keyboard focus, and only keyboard focus
+
+Hover is not available to a keyboard user, so focus has to open it too (2.1.1).
+It opens on `:focus-visible` focus. A mouse click also focuses a button, but the
+pointer is already over it, so hover has done the work, and opening on the click
+as well would reopen a bubble the user just dismissed with Escape.
+
+### 1.4.13 in detail
+
+- **Dismissible.** Escape closes it from anywhere on the page, without moving
+  focus or the pointer. The keydown's default is prevented, so a modal dialog
+  around the trigger closes on the next Escape, not this one.
+- **Hoverable.** Leaving the trigger starts a 150ms grace period. Reaching the
+  bubble in that time keeps it open, so a user with magnification can move onto
+  it to read it.
+- **Persistent.** It stays open until the pointer has left both the trigger and
+  the bubble and focus has left the trigger, or until Escape. Nothing closes it
+  on a timer.
+
+### The top layer
+
+The bubble is shown with `popover="manual"`, so it is in the top layer: an
+ancestor with `overflow: hidden`, a scroller or a modal dialog cannot clip or
+cover it. It stays in the trigger's subtree in the DOM, so `aria-describedby`
+and React's events work as usual. The popover API is Baseline in every current
+browser; where it is missing the bubble is never shown, and the trigger's own
+name still stands.
+
+### Gaps
+
+- **Touch.** A tap on the trigger shows the hint and a tap elsewhere hides it,
+  but a tap on a button also activates it. Hints that a touch user needs before
+  pressing belong in the page.
+- **Interactive content is not supported.** Focus leaving the trigger closes the
+  bubble, so a link in it could never be reached. The type does not stop you
+  passing one.
+- **A disabled trigger never shows it.** A disabled button cannot take focus,
+  and some browsers send it no pointer events.
+- **The `aria-describedby` merge needs a trigger that passes the prop on.** A
+  custom component that drops unknown props leaves the hint unassociated, and
+  Tooltip cannot detect that.
+
+## Colors
+
+Measured against the default palette, light / dark.
+
+### Text (needs 4.5:1)
+
+| Role      | Pairing                               |   Light |    Dark |
+| --------- | ------------------------------------- | ------: | ------: |
+| Hint text | `--foreground` on `--surface-overlay` | 20.31:1 | 13.46:1 |
+
+### Edge and nubbin (needs 3:1)
+
+The fill is 1.00–1.52:1 light and 1.00–1.35:1 dark against the page surfaces, so
+the edge carries the shape. The nubbin has the same edge colour.
+
+| Tone      | Edge token        | On the bubble's fill | On the six page surfaces, light |         Dark |
+| --------- | ----------------- | -------------------: | ------------------------------: | -----------: |
+| `neutral` | `--border-strong` |        6.36 / 3.78:1 |                     4.16–6.36:1 |  3.78–5.12:1 |
+| `info`    | `--accent`        |        9.45 / 7.60:1 |                     6.19–9.45:1 | 7.60–10.30:1 |
+| `success` | `--success`       |        9.64 / 7.64:1 |                     6.31–9.64:1 | 7.64–10.35:1 |
+| `caution` | `--caution`       |       10.69 / 7.73:1 |                    7.00–10.69:1 | 7.73–10.47:1 |
+| `danger`  | `--danger`        |        9.56 / 7.04:1 |                     6.26–9.56:1 |  7.04–9.54:1 |
+
+### Tone icons (decorative, measured anyway)
+
+The icons are `aria-hidden`; the tone word carries the meaning. They still clear
+3:1 on the fill.
+
+| Tone      | Pairing                            |   Light |   Dark |
+| --------- | ---------------------------------- | ------: | -----: |
+| `info`    | `--accent` on `--surface-overlay`  |  9.45:1 | 7.60:1 |
+| `success` | `--success` on `--surface-overlay` |  9.64:1 | 7.64:1 |
+| `caution` | `--caution` on `--surface-overlay` | 10.69:1 | 7.73:1 |
+| `danger`  | `--danger` on `--surface-overlay`  |  9.56:1 | 7.04:1 |
+
+## Aria
+
+| Attribute          | On      | Set when                     | Value                                                             |
+| ------------------ | ------- | ---------------------------- | ----------------------------------------------------------------- |
+| `role`             | bubble  | always                       | `tooltip`                                                         |
+| `id`               | bubble  | always                       | the `id` prop, or a generated `…-tooltip`                         |
+| `aria-describedby` | trigger | `relationship="description"` | the trigger's own ids, then the bubble's id                       |
+| `aria-labelledby`  | trigger | `relationship="label"`       | the trigger's own ids, then the bubble's id                       |
+| `popover`          | bubble  | always                       | `manual`; the bubble is `display: none` until shown               |
+| `aria-hidden`      | nubbin  | always                       | `true`                                                            |
+| tone word          | bubble  | `tone` is not `neutral`      | a visually hidden "Note: ", "Success: ", "Caution: " or "Error: " |
+
+## Keyboard
+
+| Key    | Effect                                                    |
+| ------ | --------------------------------------------------------- |
+| Tab    | Focusing the trigger opens the hint; leaving it closes it |
+| Escape | Closes the hint, without moving focus                     |

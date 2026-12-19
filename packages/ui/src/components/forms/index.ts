@@ -79,6 +79,13 @@ export {
 export { SearchBox, type ISearchBoxProps } from "./SearchBox";
 
 export {
+  NumberInput,
+  numberInputStyles,
+  type INumberInputProps,
+  type NumberInputVariants,
+} from "./numberInput";
+
+export {
   FileUpload,
   FileUrlInput,
   fileUploadStyles,
@@ -95,3 +102,32 @@ export {
   type IFileUploadProps,
   type IFileUrlInputProps,
 } from "./fileUpload";
+
+export {
+  Rating,
+  ratingStyles,
+  type IRatingBaseProps,
+  type IRatingProps,
+  type IRatingStarsProps,
+  type IRatingThumbsProps,
+  type RatingVariants,
+  type ThumbsValue,
+} from "./rating";
+
+export {
+  AvatarEditor,
+  avatarEditorStyles,
+  type AvatarEditorVariants,
+  type IAvatarEditorMessages,
+  type IAvatarEditorProps,
+} from "./avatarEditor";
+
+export {
+  Slider,
+  sliderStyles,
+  type ISliderBaseProps,
+  type ISliderProps,
+  type ISliderRangeProps,
+  type ISliderSingleProps,
+  type SliderVariants,
+} from "./slider";

@@ -1,0 +1,129 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Forms/NumberInput/Accessibility" />
+
+# NumberInput Accessibility
+
+Extracted from `packages/ui/src/components/forms/numberInput/styles.ts` and
+`NumberInput.tsx`. The field is drawn by `inputStyle().control()` and the step
+buttons are secondary `Button`s, so their colours are those components' colours.
+Ratios are measured with `checkContrast` from `@retrojb/wcag-a11y-scanner`
+against the tokens in `packages/tokens/src`, on all six surface levels
+(`--background`, `--surface-sunken`, `--surface-base`, `--surface-raised-1`,
+`--surface-raised-2`, `--surface-overlay`) in both themes.
+
+`NumberInput` follows the APG Spinbutton pattern: a text field with
+`role="spinbutton"`, stepped from the keyboard, with two buttons for pointers.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                                                        |
+| --------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and Relationships      | A     | `Field` wires the label with `htmlFor` and the description and error with `aria-describedby`; the buttons point at the field with `aria-controls` |
+| 1.4.1 Use of Color                | A     | An error is a message and `aria-invalid` as well as a red border; a button at its bound is disabled, not only dimmed                              |
+| 1.4.3 Contrast (Minimum)          | AA    | The value, label, description and error all clear 4.5:1 on every surface in both themes                                                           |
+| 1.4.11 Non-text Contrast          | AA    | The field and each button have a `--border-strong` edge, 3.78:1 at the lowest; the plus and minus glyphs are `--foreground`, above 16:1           |
+| 2.1.1 Keyboard                    | A     | Arrow keys, Page Up, Page Down, Home and End step the value; typing and Enter commit it. Nothing needs a pointer                                  |
+| 2.3.3 Animation from Interactions | AAA   | Every colour transition has `motion-reduce:transition-none`                                                                                       |
+| 2.4.7 Focus Visible               | AA    | The field takes the shared 2px outline and its border turns `--accent`; the focused field is lifted above the buttons so neither is covered       |
+| 2.4.13 Focus Appearance           | AAA   | 2px thickness plus 2px offset, `--focus-ring` at 6.19:1 or more                                                                                   |
+| 2.5.5 Target Size (Enhanced)      | AAA   | Only `size="lg"`: 48px buttons. `md` is 40px and `sm` is 32px                                                                                     |
+| 2.5.8 Target Size (Minimum)       | AA    | Buttons are square at 32, 40 or 48px, and as wide as the field in the stacked layout; all clear 24px                                              |
+| 3.3.1 Error Identification        | A     | `error` renders the message, lists it first in `aria-describedby` and sets `aria-invalid`                                                         |
+| 3.3.2 Labels or Instructions      | A     | `label` is a required prop; `description` carries the range or unit                                                                               |
+| 4.1.2 Name, Role, Value           | A     | `role="spinbutton"` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`; the buttons are named by `incrementLabel` and `decrementLabel`     |
+
+### Why the step buttons are out of the tab order
+
+The APG Spinbutton pattern makes the field the only Tab stop, because the arrow
+keys already step it. Two more stops per number would slow keyboard users down
+for nothing. The buttons have `tabIndex={-1}`, but they are not hidden: they
+keep their names and `aria-controls`, so a screen reader user browsing the page
+can find and press them. A press from assistive technology arrives as a click
+with `detail` 0 and steps once.
+
+### Why a value is committed rather than reported on each key
+
+While someone types `-1.5`, the field holds `-` and then `-1.`. Neither is a
+number, so reporting them would announce or store a wrong value. The value is
+committed on a step, on Enter and on blur. Text that is not a number reverts to
+the last value, and a number outside `min` and `max` is clamped to the bound.
+`aria-valuenow` always holds the committed value.
+
+### Holding a button
+
+A single press steps once. Holding repeats the step after 400ms, then every
+60ms, until the button is released or the value reaches its bound. Holding is a
+convenience for pointer users. No value needs it, so there is no 2.5.1 or 2.5.7
+concern.
+
+### Gaps
+
+- **No announcement on step from the buttons.** A screen reader announces
+  `aria-valuenow` changes on the focused spinbutton, which covers the keyboard.
+  A press on a button from a screen reader's browse mode leaves focus where it
+  was, and whether the new value is read depends on the screen reader. Test with
+  the screen readers you support.
+- **Number formatting is not localised.** The field shows `String(value)` and
+  reads `Number()` back, so `1,5` is not read as one and a half. Format and
+  parse it yourself if the page is in a locale that uses a decimal comma.
+- **`aria-valuetext` is not set.** For a unit ("4 guests"), pass
+  `aria-valuetext` yourself; it passes through to the field.
+
+## Colors
+
+Measured against the default palette, light / dark. A range is the lowest to the
+highest across the six surface levels.
+
+### Text (needs 4.5:1)
+
+| Role        | Pairing                                  |         Light |          Dark |
+| ----------- | ---------------------------------------- | ------------: | ------------: |
+| Value       | `--foreground` on `--surface-raised-1`   |       20.31:1 |       16.04:1 |
+| Label       | `--foreground` on the six surfaces       | 13.30–20.31:1 | 13.46–18.24:1 |
+| Description | `--foreground-muted` on the six surfaces |   6.25–9.55:1 |   5.67–7.68:1 |
+| Error       | `--danger` on the six surfaces           |   6.26–9.56:1 |   7.04–9.54:1 |
+
+### Boundaries and glyphs (needs 3:1)
+
+| Role                        | Pairing                                   |       Light |         Dark |
+| --------------------------- | ----------------------------------------- | ----------: | -----------: |
+| Field and button edge       | `--border-strong` on the six surfaces     | 4.16–6.36:1 |  3.78–5.12:1 |
+| Field edge on its own fill  | `--border-strong` on `--surface-raised-1` |      6.36:1 |       4.50:1 |
+| Button edge on its own fill | `--border-strong` on `--surface-base`     |      5.93:1 |       4.83:1 |
+| Focused field edge          | `--accent` on the six surfaces            | 6.19–9.45:1 | 7.60–10.30:1 |
+| Invalid field edge          | `--danger` on the six surfaces            | 6.26–9.56:1 |  7.04–9.54:1 |
+| Focus outline               | `--focus-ring` on the six surfaces        | 6.19–9.45:1 | 7.60–10.30:1 |
+| Plus and minus glyphs       | `--foreground` on `--surface-base`        |     18.95:1 |      17.21:1 |
+| Glyphs on hover             | `--foreground` on `--surface-raised-1`    |     20.31:1 |      16.04:1 |
+
+A disabled button or field is dimmed to 60% opacity and drops below these
+figures, which 1.4.3 and 1.4.11 permit for inactive components. The `disabled`
+attribute is what tells assistive technology.
+
+## Aria
+
+| Attribute          | On      | Set when                            | Value                                            |
+| ------------------ | ------- | ----------------------------------- | ------------------------------------------------ |
+| `role`             | field   | always                              | `spinbutton`                                     |
+| `aria-valuenow`    | field   | the field holds a value             | the committed number; omitted when empty         |
+| `aria-valuemin`    | field   | `min` is set                        | `min`                                            |
+| `aria-valuemax`    | field   | `max` is set                        | `max`                                            |
+| `inputMode`        | field   | always, unless overridden           | `decimal`, for a keypad with a decimal point     |
+| `aria-describedby` | field   | `error`, `description` or caller    | error id, then description id, then the caller's |
+| `aria-invalid`     | field   | `error` is present                  | `true`, otherwise omitted                        |
+| `aria-label`       | buttons | always                              | `incrementLabel` / `decrementLabel`              |
+| `aria-controls`    | buttons | always                              | the field's `id`                                 |
+| `tabIndex`         | buttons | always                              | `-1`                                             |
+| `disabled`         | buttons | at `max` / `min`, or field inactive | the native attribute                             |
+
+## Keyboard
+
+| Key        | Effect                                                      |
+| ---------- | ----------------------------------------------------------- |
+| Tab        | Moves to the field. The buttons are skipped                 |
+| Up / Down  | Adds or takes away `step`                                   |
+| Page Up    | Adds `largeStep` (default ten steps)                        |
+| Page Down  | Takes away `largeStep`                                      |
+| Home / End | Jumps to `min` / `max`, when set; otherwise moves the caret |
+| Enter      | Commits typed text, then submits a surrounding form         |

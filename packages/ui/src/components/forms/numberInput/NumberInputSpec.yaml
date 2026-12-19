@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: numberInput
+name: NumberInput
+category: forms
+status: shipped
+complexity: molecule
+description: >-
+  A labelled field for a number, with buttons that step it up and down. By
+  default the increase button sits above the field and the decrease button below
+  it; layout="inline" puts them on either side.
+
+files:
+  component: packages/ui/src/components/forms/numberInput/NumberInput.tsx
+  types: packages/ui/src/components/forms/numberInput/types.ts
+  styles: packages/ui/src/components/forms/numberInput/styles.ts
+  barrel: packages/ui/src/components/forms/numberInput/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/NumberInput.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/NumberInputAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/NumberInput.mdx
+
+exports:
+  - name: NumberInput
+    kind: component
+  - name: numberInputStyles
+    kind: styles
+    note: >-
+      Slots group, control, increment and decrement. The control slot is merged
+      over inputStyle().control(), so the field matches Input.
+  - name: INumberInputProps
+    kind: type
+  - name: NumberInputVariants
+    kind: type
+
+api:
+  extends:
+    "ComponentPropsWithRef<'input'> without size, type, value, defaultValue,
+    min, max, step and role"
+  required: [label]
+  props:
+    value:
+      type: "number | null"
+      note: >-
+        The controlled value. null is an empty field; undefined leaves the
+        component uncontrolled.
+    defaultValue:
+      type: "number | null"
+      note:
+        The starting value of an uncontrolled field. Defaults to null, empty.
+    onValueChange:
+      type: "(value: number | null) => void"
+      note: >-
+        Called when a value is committed: on a step, on Enter and on blur. Not
+        on every keystroke.
+    min:
+      type: number
+      note: Typed values are clamped to it, and Home jumps to it.
+    max:
+      type: number
+      note: Typed values are clamped to it, and End jumps to it.
+    step:
+      type: number
+      default: 1
+      note: The amount the arrow keys and the buttons add or take away.
+    largeStep:
+      type: number
+      default: step × 10
+      note: The amount Page Up and Page Down add or take away.
+    incrementLabel:
+      type: string
+      default: Increase
+      note: The increase button's accessible name. Override to translate it.
+    decrementLabel:
+      type: string
+      default: Decrease
+      note: The decrease button's accessible name. Override to translate it.
+  variants:
+    layout:
+      values: [stacked, inline]
+      default: stacked
+      note: >-
+        stacked puts increase above the field and decrease below it. inline puts
+        decrease before it and increase after it.
+    size:
+      values: [sm, md, lg]
+      default: md
+      note: >-
+        32 / 40 / 48px tall, matching Input and Button. Only lg meets the 44px
+        AAA target (2.5.5).
+    labelHidden:
+      values: [true, false]
+      default: false
+      note: Hides the label visually (sr-only). It stays the accessible name.
+
+accessibility:
+  element: input
+  role: spinbutton
+  pattern: Spinbutton
+  keyboard: [Tab, ArrowUp, ArrowDown, PageUp, PageDown, Home, End, Enter]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.3.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.5",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+    ]
+  notes:
+    - Follows the APG Spinbutton pattern. The field is a text input with
+      role="spinbutton", aria-valuenow, aria-valuemin and aria-valuemax.
+    - The step buttons are out of the tab order (tabIndex -1), so Tab moves
+      straight to the field and the arrow keys do the stepping. They stay in the
+      accessibility tree with aria-label and aria-controls, so a screen reader
+      user can still press them.
+    - A step button is disabled at its bound, so it is not offered when it would
+      do nothing.
+    - Holding a step button repeats the step after 400ms. Pressing once steps
+      once, so no action needs a held pointer.
+    - A typed value is committed on Enter or blur. Text that is not a number
+      reverts to the last value; a number outside min and max is clamped.
+    - The field's border is border-strong, and the buttons are secondary
+      Buttons, so every part of the control has a 1.4.11 boundary.
+
+usage:
+  standalone: true
+  composes: [field, button]
+  nativeElement: true
+  alternatives:
+    - id: input
+      when: >-
+        The value is a code or an identifier that happens to be digits (a phone
+        number, a postcode). Stepping it means nothing.
+  guidance:
+    do:
+      - Set min and max whenever the value has a range, so the buttons disable
+        at the ends and Home and End work.
+      - Use a step that matches the precision you store. Values are rounded to
+        the step's decimal places.
+      - Pass incrementLabel and decrementLabel when the page is not in English.
+    dont:
+      - Use it for values a user would never step, such as a year of birth or an
+        account number. Use Input with inputMode="numeric".
+      - Rely on onChange for the value. It fires with the typed text; use
+        onValueChange.
+
+tokens:
+  - surface-raised-1
+  - surface-base
+  - border-strong
+  - accent
+  - danger
+  - focus
+  - foreground
+  - foreground-muted
+  - label-md
+  - body-sm
+  - body-md
+  - control-height-sm
+  - control-height-md
+  - control-height-lg
+
+figma:
+  syncedWith: null

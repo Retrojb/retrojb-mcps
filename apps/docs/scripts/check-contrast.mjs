@@ -132,6 +132,7 @@ const SEMANTIC_TEXT = [
   ["danger text", "danger"],
   ["success text", "success"],
   ["caution text", "caution"],
+  ["information text", "information"],
 ];
 
 const SEMANTIC_UI = [

@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: slider
+name: Slider
+category: forms
+status: shipped
+complexity: molecule
+description: >-
+  A slider for one value or a range of two. Drag a thumb, press the track, or
+  use the arrow keys; range adds a second thumb, and the two cannot cross.
+
+files:
+  component: packages/ui/src/components/forms/slider/Slider.tsx
+  types: packages/ui/src/components/forms/slider/types.ts
+  styles: packages/ui/src/components/forms/slider/styles.ts
+  barrel: packages/ui/src/components/forms/slider/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/Slider.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/SliderAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/Slider.mdx
+
+exports:
+  - name: Slider
+    kind: component
+  - name: sliderStyles
+    kind: styles
+  - name: ISliderProps
+    kind: type
+    note: A union of ISliderSingleProps and ISliderRangeProps, picked by range.
+  - name: ISliderSingleProps
+    kind: type
+  - name: ISliderRangeProps
+    kind: type
+  - name: ISliderBaseProps
+    kind: type
+  - name: SliderVariants
+    kind: type
+
+api:
+  extends:
+    "ComponentPropsWithRef<'div'> without children, defaultValue, onChange and
+    role"
+  required: [label]
+  props:
+    range:
+      values: [true, false]
+      default: false
+      note: Two thumbs and a [low, high] value instead of one number.
+    value:
+      type: "number | [number, number]"
+      note: Controlled. A pair with range.
+    defaultValue:
+      type: "number | [number, number]"
+      note: min, or [min, max] with range.
+    onValueChange:
+      type: "(value) => void"
+      note: Called as the value changes, including during a drag.
+    min:
+      type: number
+      default: 0
+    max:
+      type: number
+      default: 100
+    step:
+      type: number
+      default: 1
+      note: Values snap to whole steps from min.
+    largeStep:
+      type: number
+      default: step × 10
+      note: Page Up and Page Down.
+    formatValue:
+      type: "(value: number) => string"
+      note: >-
+        The readout and aria-valuetext. Add the unit here, such as degrees for a
+        0-360 rotation.
+    showValue:
+      values: [true, false]
+      default: true
+    thumbLabels:
+      type: "[string, string]"
+      default: "[Minimum, Maximum]"
+      note: range only. Each thumb's name, after the label.
+    name:
+      type: string
+      note: One hidden input per value.
+  variants:
+    labelHidden:
+      values: [true, false]
+      default: false
+      note: Hides the label visually. It stays the thumbs' name.
+    invalid:
+      values: [true, false]
+      default: false
+      note: Derived from error and not a prop.
+
+accessibility:
+  element: div
+  role: slider
+  pattern: Slider, Multi-Thumb Slider
+  keyboard:
+    [
+      Tab,
+      ArrowLeft,
+      ArrowRight,
+      ArrowUp,
+      ArrowDown,
+      PageUp,
+      PageDown,
+      Home,
+      End,
+    ]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.3",
+      "1.4.11",
+      "2.1.1",
+      "2.3.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.7",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+    ]
+  notes:
+    - Each thumb is role="slider" with aria-valuenow, aria-valuemin,
+      aria-valuemax and aria-valuetext from formatValue.
+    - In range mode each thumb is named "label, Minimum" or "label, Maximum",
+      and its min or max is the other thumb's value, so they cannot cross.
+    - A press on the track moves the nearest thumb there, so no drag is needed
+      (2.5.7).
+    - Left and Right follow the writing direction; Up and Down always raise and
+      lower the value.
+    - Thumbs are 24px with a 2px accent edge. The track's 24px hit area clears
+      2.5.8.
+    - The fill and the rest of the track are 1.48 / 2.00:1 against each other;
+      the thumb's position carries the value, and both clear 3:1 against the
+      page.
+
+usage:
+  standalone: true
+  composes: []
+  nativeElement: false
+  alternatives:
+    - id: numberInput
+      when: The exact value matters more than its position on a scale.
+  guidance:
+    do:
+      - Pass formatValue with the unit, so the readout and screen readers say
+        it.
+      - Pair it with a NumberInput when users need an exact value.
+    dont:
+      - Use it for a value with no natural range.
+
+tokens:
+  - border-strong
+  - accent
+  - surface-raised-1
+  - danger
+  - focus
+  - foreground
+  - foreground-muted
+  - label-md
+  - body-sm
+  - control-height-xs
+  - elevation-control
+
+figma:
+  syncedWith: null

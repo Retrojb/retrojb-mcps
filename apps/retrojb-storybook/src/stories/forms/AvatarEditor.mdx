@@ -1,0 +1,83 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as AvatarEditorStories from "./AvatarEditor.stories";
+import specSource from "../../../../../packages/ui/src/components/forms/avatarEditor/AvatarEditorSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={AvatarEditorStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### With a picture
+
+<Description of={AvatarEditorStories.WithPicture} />
+
+<Canvas of={AvatarEditorStories.WithPicture} />
+
+### Square
+
+<Description of={AvatarEditorStories.Square} />
+
+<Canvas of={AvatarEditorStories.Square} />
+
+### Remove not allowed
+
+<Description of={AvatarEditorStories.RemoveNotAllowed} />
+
+<Canvas of={AvatarEditorStories.RemoveNotAllowed} />
+
+### Controlled
+
+<Description of={AvatarEditorStories.Controlled} />
+
+<Canvas of={AvatarEditorStories.Controlled} />
+
+### Restricted files
+
+<Description of={AvatarEditorStories.Restricted} />
+
+<Canvas of={AvatarEditorStories.Restricted} />
+
+### Translated
+
+<Description of={AvatarEditorStories.Translated} />
+
+<Canvas of={AvatarEditorStories.Translated} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/forms-avatareditor-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

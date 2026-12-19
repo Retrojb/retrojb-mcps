@@ -18,8 +18,8 @@ interface ISkeletonProps
   readonly shape?: SkeletonVariants["shape"];
 
   /**
-   * The size of a `circle`, matching `Avatar`: 24px (`sm`), 40px (`md`) or
-   * 64px (`lg`). Ignored by the other shapes, which take their size from
+   * The size of a `circle`, matching `Avatar`: 40px (`sm`), 56px (`md`) or
+   * 72px (`lg`). Ignored by the other shapes, which take their size from
    * `className` or `style`.
    *
    * @default md

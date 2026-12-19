@@ -1,0 +1,71 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as ScoreStories from "./Score.stories";
+import specSource from "../../../../../packages/ui/src/components/content/score/ScoreSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={ScoreStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Values
+
+<Description of={ScoreStories.Values} />
+
+<Canvas of={ScoreStories.Values} />
+
+### Sizes
+
+<Description of={ScoreStories.Sizes} />
+
+<Canvas of={ScoreStories.Sizes} />
+
+### Stars only
+
+<Description of={ScoreStories.StarsOnly} />
+
+<Canvas of={ScoreStories.StarsOnly} />
+
+### Translated
+
+<Description of={ScoreStories.Translated} />
+
+<Canvas of={ScoreStories.Translated} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/content-score-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

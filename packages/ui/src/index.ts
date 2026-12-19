@@ -190,6 +190,69 @@ export {
 
 export { SearchBox, type ISearchBoxProps } from "./components/forms/SearchBox";
 
+/*
+ * NumberInput — a labelled number field with step buttons (APG Spinbutton).
+ *
+ * `label` is required. Increase sits above the field and decrease below it;
+ * `layout="inline"` puts them either side. `onValueChange` fires on a step,
+ * on Enter and on blur with a `number`, or `null` for an empty field.
+ */
+export {
+  NumberInput,
+  numberInputStyles,
+  type INumberInputProps,
+  type NumberInputVariants,
+} from "./components/forms/numberInput";
+
+/*
+ * Rating — the user rates something: stars (default) or thumbs up / down.
+ *
+ * `label` is required. Stars report a number, thumbs `"up"` or `"down"`, and
+ * both report `null` when the choice is pressed again to clear it. To show a
+ * rating rather than take one, use `Score`.
+ */
+export {
+  Rating,
+  ratingStyles,
+  type IRatingBaseProps,
+  type IRatingProps,
+  type IRatingStarsProps,
+  type IRatingThumbsProps,
+  type RatingVariants,
+  type ThumbsValue,
+} from "./components/forms/rating";
+
+/*
+ * AvatarEditor — an avatar that opens a menu to upload, replace or remove a
+ * photo, with a crop-and-zoom dialog before saving.
+ *
+ * `onImageChange` receives the cropped square as a `File`, or `null` on
+ * remove; uploading it is the app's job. Controlled with `src`, uncontrolled
+ * with `defaultSrc`.
+ */
+export {
+  AvatarEditor,
+  avatarEditorStyles,
+  type AvatarEditorVariants,
+  type IAvatarEditorMessages,
+  type IAvatarEditorProps,
+} from "./components/forms/avatarEditor";
+
+/*
+ * Slider — one value, or a `[low, high]` range with `range`. `label` is
+ * required. `formatValue` sets the readout and `aria-valuetext`, such as
+ * degrees for a 0-360 rotation.
+ */
+export {
+  Slider,
+  sliderStyles,
+  type ISliderBaseProps,
+  type ISliderProps,
+  type ISliderRangeProps,
+  type ISliderSingleProps,
+  type SliderVariants,
+} from "./components/forms/slider";
+
 export {
   useComboBox,
   DEFAULT_LABELS as COMBOBOX_DEFAULT_LABELS,
@@ -519,6 +582,20 @@ export {
 } from "./components/alerts/skeleton";
 
 /*
+ * Banner — a full-width site notice with a heading and body, sticky above a
+ * sticky `AppHeader`. Below `md` the body collapses under the heading. Tone
+ * defaults to `info`; `live` announces it when it appears; `open` /
+ * `onOpenChange` control the close button.
+ */
+export {
+  Banner,
+  bannerStyles,
+  type BannerLiveness,
+  type BannerVariants,
+  type IBannerProps,
+} from "./components/alerts/banner";
+
+/*
  * KeyInfo — a coloured marker and its label: a map or chart legend key, a
  * labelled metric, or a presence status. `label` is required; the marker is
  * decorative. Put legend keys in a KeyInfoList, which needs a label too.
@@ -533,6 +610,46 @@ export {
   type KeyInfoTone,
   type KeyInfoVariants,
 } from "./components/content/keyInfo";
+
+/*
+ * Tooltip — a short hint shown beside its trigger on hover or keyboard focus,
+ * with a nubbin pointing at it.
+ *
+ * `children` is one focusable element; Tooltip adds `aria-describedby` to it
+ * (`aria-labelledby` with `relationship="label"`). Neutral by default; `tone`
+ * adds a coloured edge, an icon and a spoken tone word. Shown in the top layer
+ * with the popover API, and flips when the preferred side has no room.
+ */
+export {
+  Tooltip,
+  tooltipStyles,
+  type ITooltipProps,
+  type TooltipPlacement,
+  type TooltipVariants,
+} from "./components/content/tooltip";
+
+/*
+ * Score — a read-only score out of five stars, with partial stars, the number
+ * and an optional count. For input, use `Rating`.
+ */
+export {
+  Score,
+  scoreStyles,
+  type IScoreProps,
+  type ScoreVariants,
+} from "./components/content/score";
+
+/*
+ * PresenceIndicator — a coloured dot and a required label: online (green),
+ * offline (red) or viewing (blue). The label carries the state.
+ */
+export {
+  PresenceIndicator,
+  presenceIndicatorStyles,
+  type IPresenceIndicatorProps,
+  type PresenceIndicatorVariants,
+  type PresenceStatus,
+} from "./components/content/presenceIndicator";
 
 /*
  * FileUpload — a labelled file picker, as a button or a drop zone, that checks

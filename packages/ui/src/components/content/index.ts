@@ -1,5 +1,5 @@
 /*
- * Content: avatar, chip, icon and tag.
+ * Content: avatar, chip, icon, presence indicator, score, tag and tooltip.
  *
  * A category entry point: it re-exports what the package root exports from this
  * group, so the group can be imported (or given a subpath) on its own. Add a
@@ -36,3 +36,26 @@ export {
   type KeyInfoTone,
   type KeyInfoVariants,
 } from "./keyInfo";
+
+export {
+  Tooltip,
+  tooltipStyles,
+  type ITooltipProps,
+  type TooltipPlacement,
+  type TooltipVariants,
+} from "./tooltip";
+
+export {
+  Score,
+  scoreStyles,
+  type IScoreProps,
+  type ScoreVariants,
+} from "./score";
+
+export {
+  PresenceIndicator,
+  presenceIndicatorStyles,
+  type IPresenceIndicatorProps,
+  type PresenceIndicatorVariants,
+  type PresenceStatus,
+} from "./presenceIndicator";

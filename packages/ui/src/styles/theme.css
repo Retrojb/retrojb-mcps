@@ -110,6 +110,7 @@
   --color-danger-foreground: var(--danger-foreground, #fefdff);
   --color-success: var(--success, #005028);
   --color-caution: var(--caution, #5c3500);
+  --color-information: var(--information, #05496a);
 
   /*
    * SENTIMENT TINTS

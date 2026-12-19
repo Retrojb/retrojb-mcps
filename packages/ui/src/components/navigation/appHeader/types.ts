@@ -105,7 +105,7 @@ interface IAppHeaderProps
 
   /**
    * Sticks the header to the top of its scroll container while the page
-   * scrolls under it.
+   * scrolls under it. Below a sticky `Banner`, it pins under the banner.
    *
    * @default false
    */

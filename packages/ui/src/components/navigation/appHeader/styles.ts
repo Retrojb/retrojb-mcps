@@ -154,9 +154,14 @@ const appHeaderStyles = tv({
       xl: { menu: "xl:hidden" },
     },
 
-    // `z-40` sits under `Drawer`'s `z-50`, which is in the top layer anyway.
+    /*
+     * `z-40` sits under `Drawer`'s `z-50`, which is in the top layer anyway.
+     * The offset is `--retrojb-banner-height`, which a sticky `Banner` sets
+     * while it is open, so the header pins under the banner instead of
+     * behind it. With no banner it is `0px`.
+     */
     sticky: {
-      true: { root: "sticky top-0 z-40" },
+      true: { root: "sticky top-[var(--retrojb-banner-height,0px)] z-40" },
     },
   },
 

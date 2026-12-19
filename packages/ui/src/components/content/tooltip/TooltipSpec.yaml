@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: tooltip
+name: Tooltip
+category: content
+status: shipped
+complexity: molecule
+description: >-
+  A short text hint that appears beside a control on hover or keyboard focus,
+  with a nubbin pointing at it. It is neutral by default; tone="info",
+  "success", "caution" or "danger" adds a coloured edge, an icon and a spoken
+  tone word for a hint with a meaning.
+
+files:
+  component: packages/ui/src/components/content/tooltip/Tooltip.tsx
+  types: packages/ui/src/components/content/tooltip/types.ts
+  styles: packages/ui/src/components/content/tooltip/styles.ts
+  barrel: packages/ui/src/components/content/tooltip/index.ts
+  story: apps/retrojb-storybook/src/stories/content/Tooltip.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/content/accessibilityDocs/TooltipAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/content/Tooltip.mdx
+
+exports:
+  - name: Tooltip
+    kind: component
+  - name: tooltipStyles
+    kind: styles
+    note: >-
+      Slots root, bubble, nubbin, icon and toneLabel, with tone and side
+      variants. Callable from a server component.
+  - name: ITooltipProps
+    kind: type
+  - name: TooltipPlacement
+    kind: type
+  - name: TooltipVariants
+    kind: type
+
+api:
+  extends:
+    "ComponentPropsWithRef<'span'> without children and content, applied to the
+    bubble"
+  required: [content, children]
+  props:
+    content:
+      type: ReactNode
+      note: >-
+        The hint. Plain text and inline formatting only; a link or a button in
+        it cannot be reached. Use a popover for interactive content.
+    children:
+      type: ReactElement
+      note: >-
+        One focusable element, the trigger. Tooltip adds aria-describedby (or
+        aria-labelledby) to it with cloneElement, so it must pass those props to
+        a DOM element.
+    placement:
+      values: [top, bottom, start, end]
+      default: top
+      note: >-
+        The preferred side. It flips to the opposite side when the preferred one
+        has no room in the viewport. start and end follow the writing direction.
+    relationship:
+      values: [description, label]
+      default: description
+      note: >-
+        label makes the tooltip the trigger's accessible name, for an icon-only
+        button with no aria-label of its own.
+    delay:
+      type: number
+      default: 300
+      note: Milliseconds the pointer rests on the trigger before it opens.
+    open:
+      values: [true, false]
+      note: Controls the tooltip. Leave undefined for hover and focus control.
+    defaultOpen:
+      values: [true, false]
+      default: false
+    onOpenChange:
+      type: "(open: boolean) => void"
+    toneLabel:
+      type: string
+      note: >-
+        The spoken word before a toned hint. Defaults to Note, Success, Caution
+        or Error, as in the alerts. Override to translate it.
+  variants:
+    tone:
+      values: [neutral, info, success, caution, danger]
+      default: neutral
+      note: >-
+        neutral is the overlay surface with a border-strong edge. The others
+        colour the edge and the nubbin and add an icon and a spoken tone word.
+
+accessibility:
+  element: span
+  role: tooltip
+  pattern: Tooltip
+  keyboard: [Tab, Escape]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "1.4.13",
+      "2.1.1",
+      "2.4.7",
+      "4.1.2",
+    ]
+  notes:
+    - The bubble has role="tooltip" and its id is added to the trigger's
+      aria-describedby, kept after any ids the trigger already has. With
+      relationship="label" it goes in aria-labelledby instead.
+    - Opens on keyboard focus at once, and on pointer hover after delay. Closes
+      on blur, when the pointer leaves both the trigger and the bubble, and on
+      Escape.
+    - The pointer can move onto the bubble without it closing, and it stays open
+      until the user moves away or presses Escape (1.4.13).
+    - Shown in the top layer with the popover API, so an ancestor's overflow or
+      z-index cannot clip or cover it.
+    - A toned hint has an icon and a visually hidden tone word, so the meaning
+      is not carried by the edge colour alone (1.4.1).
+    - On touch, a tap on the trigger shows it and a tap elsewhere hides it.
+    - Keeps within the viewport with an 8px margin and is at most 20rem wide, so
+      it reflows at 320px (1.4.10).
+
+usage:
+  standalone: false
+  composes: [icon]
+  nativeElement: false
+  alternatives:
+    - id: inlineAlert
+      when: >-
+        The message matters enough that the user must see it without hovering,
+        such as an error or a warning about the page.
+  guidance:
+    do:
+      - Keep it to one short sentence that adds to the trigger's name.
+      - Use relationship="label" on an icon-only button that has no aria-label,
+        so the tooltip text is the button's name.
+      - Use a tone only when the hint carries that meaning, such as a caution
+        about what an action will do.
+    dont:
+      - Put a link, a button or anything else interactive in it.
+      - Put essential information in it. Hover and focus are the only ways to
+        see it, and touch users rarely find it.
+      - Wrap a disabled control. It cannot take focus, so keyboard users never
+        see the hint.
+
+tokens:
+  - surface-overlay
+  - border-strong
+  - foreground
+  - accent
+  - success
+  - caution
+  - danger
+  - body-sm
+  - radius-control
+  - elevation-overlay
+
+figma:
+  syncedWith: null

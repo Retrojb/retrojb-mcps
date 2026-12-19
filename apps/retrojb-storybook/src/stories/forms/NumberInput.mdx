@@ -1,0 +1,89 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as NumberInputStories from "./NumberInput.stories";
+import specSource from "../../../../../packages/ui/src/components/forms/numberInput/NumberInputSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={NumberInputStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Inline layout
+
+<Description of={NumberInputStories.Inline} />
+
+<Canvas of={NumberInputStories.Inline} />
+
+### Sizes
+
+<Description of={NumberInputStories.Sizes} />
+
+<Canvas of={NumberInputStories.Sizes} />
+
+### Decimal step
+
+<Description of={NumberInputStories.DecimalStep} />
+
+<Canvas of={NumberInputStories.DecimalStep} />
+
+### Empty
+
+<Description of={NumberInputStories.Empty} />
+
+<Canvas of={NumberInputStories.Empty} />
+
+### With an error
+
+<Description of={NumberInputStories.WithError} />
+
+<Canvas of={NumberInputStories.WithError} />
+
+### Disabled and read only
+
+<Description of={NumberInputStories.DisabledAndReadOnly} />
+
+<Canvas of={NumberInputStories.DisabledAndReadOnly} />
+
+### Controlled value
+
+<Description of={NumberInputStories.ControlledValue} />
+
+<Canvas of={NumberInputStories.ControlledValue} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/forms-numberinput-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

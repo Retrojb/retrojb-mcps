@@ -74,6 +74,21 @@ interface IDropdownMenuProps extends Pick<MenuVariants, "align"> {
    */
   readonly iconOnly?: boolean;
 
+  /**
+   * Draws your own content as the trigger, such as an `Avatar`, in place of
+   * the text button. It is still a `<button>` owned by the menu, with the
+   * same keyboard behaviour and ARIA, named by `label` through `aria-label`.
+   * Make the content decorative (`Avatar`'s `decorative`), so the name is not
+   * read twice. `intent`, `size`, `icon` and `iconOnly` are ignored.
+   */
+  readonly trigger?: ReactNode;
+
+  /**
+   * Class for the button around a custom `trigger`. Pass `rounded-circle`
+   * for a round avatar, so the focus outline follows its shape.
+   */
+  readonly triggerClassName?: string;
+
   /** Disables the trigger. */
   readonly disabled?: boolean;
 

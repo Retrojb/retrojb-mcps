@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: rating
+name: Rating
+category: forms
+status: shipped
+complexity: molecule
+description: >-
+  Lets a user rate something, as a row of stars or as a thumbs up / thumbs down
+  pair. label names what is being rated; pressing the chosen star or thumb again
+  clears it.
+
+files:
+  component: packages/ui/src/components/forms/rating/Rating.tsx
+  types: packages/ui/src/components/forms/rating/types.ts
+  styles: packages/ui/src/components/forms/rating/styles.ts
+  barrel: packages/ui/src/components/forms/rating/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/Rating.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/RatingAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/Rating.mdx
+
+exports:
+  - name: Rating
+    kind: component
+  - name: ratingStyles
+    kind: styles
+  - name: IRatingProps
+    kind: type
+    note: >-
+      A union of IRatingStarsProps and IRatingThumbsProps, picked by variant.
+  - name: IRatingStarsProps
+    kind: type
+  - name: IRatingThumbsProps
+    kind: type
+  - name: IRatingBaseProps
+    kind: type
+  - name: ThumbsValue
+    kind: type
+  - name: RatingVariants
+    kind: type
+
+api:
+  extends:
+    "ComponentPropsWithRef<'fieldset'> without children, defaultValue, onChange
+    and role"
+  required: [label]
+  props:
+    variant:
+      values: [stars, thumbs]
+      default: stars
+      note: >-
+        stars is one radio per star and a number value. thumbs is two
+        aria-pressed buttons and an up / down value.
+    value:
+      type: "number | 'up' | 'down' | null"
+      note: Controlled. null is no rating; undefined is uncontrolled.
+    onValueChange:
+      type: "(value) => void"
+      note: Called with null when the rating is cleared.
+    max:
+      type: number
+      default: 5
+      note: stars only.
+    formatStarLabel:
+      type: "(stars: number, max: number) => string"
+      note: stars only. Each star's accessible name; "3 stars" by default.
+    upLabel:
+      type: string
+      default: Thumbs up
+      note: thumbs only.
+    downLabel:
+      type: string
+      default: Thumbs down
+      note: thumbs only.
+    required:
+      values: [true, false]
+      note: The chosen star can no longer be cleared, and the browser checks it.
+    name:
+      type: string
+      note: >-
+        Stars submit the number; thumbs submit up or down from a hidden input.
+  variants:
+    size:
+      values: [sm, md, lg]
+      default: md
+      note: 32 / 40 / 48px targets. Only lg meets the 44px AAA target (2.5.5).
+    labelHidden:
+      values: [true, false]
+      default: false
+      note: Hides the legend visually (sr-only). It stays the accessible name.
+
+accessibility:
+  element: fieldset
+  role: group
+  keyboard:
+    [Tab, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Space, Enter]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.3.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.5",
+      "2.5.8",
+      "3.3.1",
+      "3.3.2",
+      "4.1.2",
+    ]
+  notes:
+    - The legend from label names the fieldset, also wired with aria-labelledby.
+    - Stars are native, visually hidden radios named "n stars". One Tab stop;
+      the arrow keys are the browser's, Home and End are added. Space on the
+      chosen star clears it unless required.
+    - Thumbs are two buttons with aria-pressed. Pressing the pressed one
+      releases it. Each is a Tab stop.
+    - A chosen star or pressed thumb is filled as well as coloured, so the value
+      does not depend on colour (1.4.1).
+    - Hovering a star previews the value it would set; nothing is chosen until a
+      press.
+    - error sets aria-invalid on every star or thumb and turns the stars red.
+
+usage:
+  standalone: true
+  composes: [icon]
+  nativeElement: true
+  alternatives:
+    - id: score
+      when: The rating is shown, not given, such as an average of reviews.
+    - id: radioGroup
+      when: The choices need words, such as Poor, Fair and Good.
+  guidance:
+    do:
+      - Name what is rated in label, such as "Rate this recipe".
+      - Pass upLabel and downLabel that say what each thumb means when "thumbs
+        up" is not clear, such as Helpful and Not helpful.
+    dont:
+      - Use it to show an existing rating. Use Score.
+      - Use more than 10 stars. Past that, use NumberInput.
+
+tokens:
+  - foreground
+  - foreground-muted
+  - accent
+  - danger
+  - border-strong
+  - surface-base
+  - focus
+  - label-md
+  - body-sm
+  - control-height-sm
+  - control-height-md
+  - control-height-lg
+
+figma:
+  syncedWith: null

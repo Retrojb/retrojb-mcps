@@ -1,0 +1,77 @@
+import {
+  Meta,
+  Title,
+  Description,
+  Primary,
+  Controls,
+  Canvas,
+} from "@storybook/addon-docs/blocks";
+import * as BannerStories from "./Banner.stories";
+import specSource from "../../../../../packages/ui/src/components/alerts/banner/BannerSpec.yaml?raw";
+import {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  parseSpec,
+} from "../../components/docSpec";
+
+export const spec = parseSpec(specSource);
+
+<Meta of={BannerStories} />
+
+<Title />
+
+<Description />
+
+<DocSpecFacts spec={spec} />
+
+<Primary />
+
+<Controls />
+
+## Usage
+
+<DocSpecGuidance spec={spec} />
+
+## Examples
+
+### Tones
+
+<Description of={BannerStories.Tones} />
+
+<Canvas of={BannerStories.Tones} />
+
+### Above the AppHeader
+
+<Description of={BannerStories.AboveAppHeader} />
+
+<Canvas of={BannerStories.AboveAppHeader} />
+
+### Announced when it appears
+
+<Description of={BannerStories.Live} />
+
+<Canvas of={BannerStories.Live} />
+
+### Not dismissible
+
+<Description of={BannerStories.NotDismissible} />
+
+<Canvas of={BannerStories.NotDismissible} />
+
+### Heading only
+
+<Description of={BannerStories.HeadingOnly} />
+
+<Canvas of={BannerStories.HeadingOnly} />
+
+## Accessibility
+
+<DocSpecAccessibility spec={spec} />
+
+[Full accessibility notes](?path=/docs/alerts-banner-accessibility--documentation)
+
+## Exports
+
+<DocSpecExports spec={spec} />

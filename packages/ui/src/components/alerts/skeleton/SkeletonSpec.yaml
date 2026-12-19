@@ -52,7 +52,7 @@ api:
     size:
       values: [sm, md, lg]
       default: md
-      note: circle only. 24 / 40 / 64px, matching Avatar.
+      note: circle only. 40 / 56 / 72px, matching Avatar.
   props:
     lines:
       type: number

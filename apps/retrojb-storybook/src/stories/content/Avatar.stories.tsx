@@ -1,5 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Avatar, Paragraph } from "@retrojb/ui";
+import {
+  Avatar,
+  DropdownMenu,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  Paragraph,
+} from "@retrojb/ui";
+import { LogOut, Settings, UserRound } from "lucide-react";
+import { fn } from "storybook/test";
 
 /*
  * A sample picture as an inline SVG, so the stories need no network and no
@@ -37,8 +46,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * The default: `shape="round"`, `size="md"`, no picture, so it shows the
- * initials from `name`.
+ * The default: `shape="round"`, `size="md"` (56px), `elevated`, and no
+ * picture, so it shows the initials from `name`.
  */
 export const Primary: Story = {};
 
@@ -62,7 +71,10 @@ export const Shapes: Story = {
   ),
 };
 
-/** 24, 40 and 64px, in both shapes. Density does not change these sizes. */
+/**
+ * 40, 56 and 72px, in both shapes: 40px is the base and each size adds 16px.
+ * Density does not change these sizes.
+ */
 export const Sizes: Story = {
   render: (args) => (
     <div className="grid gap-(--space-4)">
@@ -102,15 +114,18 @@ export const Fallbacks: Story = {
 };
 
 /**
- * `elevated` adds the `raised-1` shadow. The border stays, and is all that is
- * left in forced-colors mode.
+ * Avatars are elevated by default, with the `raised-1` shadow. Pass
+ * `elevated={false}` for a flat one, such as in a dense list. The border stays
+ * either way, and is all that is left in forced-colors mode.
  */
-export const Elevated: Story = {
-  args: { elevated: true, size: "lg", src: SAMPLE_PICTURE },
+export const Flat: Story = {
+  args: { size: "lg", src: SAMPLE_PICTURE },
   render: (args) => (
     <div className={row}>
       <Avatar {...args} />
+      <Avatar {...args} elevated={false} />
       <Avatar {...args} shape="square" name="Retro Studio" />
+      <Avatar {...args} shape="square" name="Retro Studio" elevated={false} />
     </div>
   ),
 };
@@ -126,6 +141,40 @@ export const BesideAName: Story = {
     <div className="flex flex-wrap items-center gap-(--space-3)">
       <Avatar {...args} src={SAMPLE_PICTURE} />
       <Paragraph size="sm">{args.name}</Paragraph>
+    </div>
+  ),
+};
+
+/**
+ * An avatar that opens the user's settings menu. Pass it to `DropdownMenu`'s
+ * `trigger`, so the menu still renders the button around it, with its keyboard
+ * behaviour and `aria-expanded`. `label` names the button, and the avatar is
+ * `decorative` so the name is not read twice. `rounded-circle` on
+ * `triggerClassName` makes the focus outline follow the circle.
+ */
+export const SettingsMenu: Story = {
+  parameters: { layout: "padded" },
+  render: (args) => (
+    <div className="flex min-h-64 items-start justify-end">
+      <DropdownMenu
+        label="Account menu for Ada Lovelace"
+        align="end"
+        trigger={<Avatar {...args} decorative src={SAMPLE_PICTURE} size="sm" />}
+        triggerClassName="rounded-circle"
+      >
+        <MenuGroup label="Ada Lovelace">
+          <MenuItem icon={UserRound} href="#profile">
+            Profile
+          </MenuItem>
+          <MenuItem icon={Settings} href="#settings">
+            Settings
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem icon={LogOut} onSelect={fn()}>
+          Sign out
+        </MenuItem>
+      </DropdownMenu>
     </div>
   ),
 };

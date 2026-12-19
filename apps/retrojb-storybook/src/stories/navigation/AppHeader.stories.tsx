@@ -5,11 +5,16 @@ import {
   AppHeaderNavItem,
   Avatar,
   Button,
+  DropdownMenu,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
   SideNav,
   SideNavItem,
   SideNavSection,
 } from "@retrojb/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { LogOut, Settings, UserRound } from "lucide-react";
 import { fn } from "storybook/test";
 
 /*
@@ -66,7 +71,7 @@ const meta = {
   },
   args: {
     logo: <Logo />,
-    user: <Avatar name="Ada Lovelace" size="md" />,
+    user: <Avatar name="Ada Lovelace" size="sm" />,
     variant: "full",
     collapseBelow: "md",
     sticky: false,
@@ -137,6 +142,47 @@ export const SignedOut: Story = {
   args: {
     user: <Button intent="secondary" size="md" text="Sign in" />,
   },
+};
+
+/**
+ * The user section as a settings menu: a `DropdownMenu` whose `trigger` is
+ * the user's `Avatar`, at `size="sm"` (40px), the height of the header's
+ * other controls, so the bar keeps its height.
+ * `align="end"` keeps the menu inside the viewport at the end of the header.
+ * The button is named by `label`, and the avatar inside is `decorative`.
+ */
+export const WithUserMenu: Story = {
+  parameters: { layout: "fullscreen" },
+  args: {
+    user: (
+      <DropdownMenu
+        label="Account menu for Ada Lovelace"
+        align="end"
+        trigger={<Avatar decorative name="Ada Lovelace" size="sm" />}
+        triggerClassName="rounded-circle"
+      >
+        <MenuGroup label="Ada Lovelace">
+          <MenuItem icon={UserRound} href="#profile">
+            Profile
+          </MenuItem>
+          <MenuItem icon={Settings} href="#settings">
+            Settings
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem icon={LogOut} onSelect={fn()}>
+          Sign out
+        </MenuItem>
+      </DropdownMenu>
+    ),
+  },
+  decorators: [
+    (Story) => (
+      <div className="min-h-80">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /**

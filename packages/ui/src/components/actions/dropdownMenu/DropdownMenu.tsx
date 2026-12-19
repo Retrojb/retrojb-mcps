@@ -43,6 +43,14 @@ import type { IDropdownMenuProps } from "./types";
  * would not fit. It is not a modal: the page behind stays usable, and a click
  * outside closes the menu.
  *
+ * ### Why a custom trigger is still the menu's button
+ *
+ * `trigger` draws other content, such as a user's `Avatar`, in place of the
+ * text button. The menu still renders the `<button>` around it, so the
+ * keyboard behaviour, `aria-expanded` and focus return are the same, and
+ * `label` names it ("Account menu for Ada Lovelace"). Wrapping an avatar in a
+ * button of your own would lose all three.
+ *
  * ### When to use `ComboBox` or `SegmentedControl` instead
  *
  * When the user is choosing a value for a form. A menu runs commands and
@@ -58,7 +66,8 @@ import type { IDropdownMenuProps } from "./types";
  * </DropdownMenu>
  * ```
  *
- * @a11y The trigger is a native `<button>` named by `label`, with
+ * @a11y The trigger is a native `<button>` named by `label` (as its
+ * `aria-label` when `iconOnly` or `trigger` is set), with
  * `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`. Enter, Space
  * and Arrow Down open the menu on its first item; Arrow Up opens it on its
  * last. The menu is a `role="menu"` named by the trigger. Escape closes it
@@ -88,6 +97,8 @@ const DropdownMenu = ({
   icon,
   iconOnly = false,
   disabled,
+  trigger,
+  triggerClassName,
   className,
   menuClassName,
 }: IDropdownMenuProps): ReactElement => {
@@ -154,6 +165,11 @@ const DropdownMenu = ({
     [menuId, triggerId, isOpen, focusOnOpen, close],
   );
 
+  const handleTriggerClick = (): void => {
+    if (isOpen) setOpen(false);
+    else openWith("first");
+  };
+
   const triggerCommon = {
     ref: triggerRef,
     id: triggerId,
@@ -165,7 +181,7 @@ const DropdownMenu = ({
     "aria-controls": menuId,
     "data-menu-trigger": "",
     onKeyDown: handleTriggerKeyDown,
-    onClick: () => (isOpen ? setOpen(false) : openWith("first")),
+    onClick: handleTriggerClick,
   };
 
   return (
@@ -175,7 +191,24 @@ const DropdownMenu = ({
         data-menu-anchor=""
         className={slots.root({ class: className })}
       >
-        {iconOnly && icon !== undefined ? (
+        {trigger != null && trigger !== false ? (
+          <button
+            ref={triggerRef}
+            type="button"
+            id={triggerId}
+            disabled={disabled}
+            aria-label={label}
+            aria-haspopup="menu"
+            aria-expanded={isOpen}
+            aria-controls={menuId}
+            data-menu-trigger=""
+            onKeyDown={handleTriggerKeyDown}
+            onClick={handleTriggerClick}
+            className={slots.customTrigger({ class: triggerClassName })}
+          >
+            {trigger}
+          </button>
+        ) : iconOnly && icon !== undefined ? (
           <Button
             {...triggerCommon}
             iconOnly

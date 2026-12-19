@@ -67,7 +67,9 @@ api:
     sticky:
       values: [true, false]
       default: false
-      note: Sticks the header to the top of its scroll container.
+      note: >-
+        Sticks the header to the top of its scroll container, under a sticky
+        Banner when one is open (--retrojb-banner-height).
   props:
     logo:
       type: ReactNode

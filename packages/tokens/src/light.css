@@ -230,7 +230,14 @@
     --danger: #900204;
     --danger-foreground: var(--primary-0);
     --success: #005028;
-    --information: #0d80b1;
+    /*
+     * Information: a blue for status that is neither brand nor outcome, such
+     * as `PresenceIndicator`'s "viewing". 6.07-9.68:1 on the six surface
+     * levels and 4.57:1 on `--neutral-3`, the worst case, so it clears 4.5:1
+     * as text and 3:1 as a graphic. It was #0d80b1, which measured 2.90:1 on
+     * `--background` and missed both.
+     */
+    --information: #05496a;
     /*
      * Caution: an amber-brown, darker than a "warning yellow" on purpose so it
      * clears 4.5:1 as text on every surface: 7.00-10.69:1 light across the six

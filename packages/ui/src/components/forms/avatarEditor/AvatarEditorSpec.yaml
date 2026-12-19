@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: avatarEditor
+name: AvatarEditor
+category: forms
+status: shipped
+complexity: organism
+description: >-
+  Lets a user change their picture: an avatar that opens a menu to upload,
+  replace or remove a photo, with a dialog to crop and zoom a new one before it
+  is saved. The app receives the cropped square as a File and uploads it.
+
+files:
+  component: packages/ui/src/components/forms/avatarEditor/AvatarEditor.tsx
+  types: packages/ui/src/components/forms/avatarEditor/types.ts
+  styles: packages/ui/src/components/forms/avatarEditor/styles.ts
+  barrel: packages/ui/src/components/forms/avatarEditor/index.ts
+  story: apps/retrojb-storybook/src/stories/forms/AvatarEditor.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/forms/accessibilityDocs/AvatarEditorAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/forms/AvatarEditor.mdx
+
+exports:
+  - name: AvatarEditor
+    kind: component
+  - name: avatarEditorStyles
+    kind: styles
+    note: Slots for the trigger badge, the messages and the crop dialog.
+  - name: IAvatarEditorProps
+    kind: type
+  - name: IAvatarEditorMessages
+    kind: type
+    note: Every visible and announced string, each optional.
+  - name: AvatarEditorVariants
+    kind: type
+
+api:
+  extends: none (not a native element)
+  required: [name]
+  props:
+    src:
+      type: "string | null"
+      note: >-
+        Controlled picture URL. Upload the file from onImageChange and set src
+        to the stored URL. null is no picture; undefined is uncontrolled.
+    defaultSrc:
+      type: "string | null"
+      note: Uncontrolled. After a save it shows the crop from an object URL.
+    onImageChange:
+      type: "(file: File | null) => void"
+      note: >-
+        The cropped square after Save, or null after Remove. Called in both
+        modes.
+    accept:
+      type: string
+      default: image/png,image/jpeg,image/webp,image/gif
+      note: Offered in the picker and checked with validateFiles.
+    maxSize:
+      type: number
+      default: 10485760
+      note: Bytes, checked before cropping.
+    outputSize:
+      type: number
+      default: 512
+      note: Width and height of the saved picture, in pixels.
+    outputType:
+      values: [image/png, image/jpeg, image/webp]
+      default: image/png
+    allowRemove:
+      values: [true, false]
+      default: true
+    size:
+      values: [sm, md, lg]
+      default: lg
+      note: The avatar's size, 40 / 56 / 72px.
+    shape:
+      values: [round, square]
+      default: round
+      note: The avatar's shape and the crop window's.
+    messages:
+      type: IAvatarEditorMessages
+      note: Text overrides for translation.
+
+accessibility:
+  element: div
+  role: button (menu trigger), menu, dialog
+  pattern: Menu Button, Dialog (Modal)
+  keyboard:
+    [
+      Tab,
+      Enter,
+      Space,
+      ArrowUp,
+      ArrowDown,
+      ArrowLeft,
+      ArrowRight,
+      "+",
+      "-",
+      Escape,
+    ]
+  wcag:
+    [
+      "1.1.1",
+      "1.3.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.1.2",
+      "2.4.3",
+      "2.4.7",
+      "2.5.7",
+      "2.5.8",
+      "3.3.1",
+      "4.1.2",
+      "4.1.3",
+    ]
+  notes:
+    - The trigger is DropdownMenu's own button with a decorative Avatar inside,
+      named "Change picture for name". The camera badge is decorative.
+    - Upload opens the native file picker. The file is checked against accept
+      and maxSize with validateFiles before it is decoded.
+    - The crop dialog is a Modal named by its heading. Focus moves into it and
+      returns to the trigger when it closes.
+    - The crop area is a focusable group. Arrow keys move the photo, Shift for
+      five times the step; + and - zoom. A click centres the window on that
+      point, so no drag is needed (2.5.7).
+    - Zoom is also a labelled native range with aria-valuetext as a percentage,
+      and two buttons.
+    - A rejected file shows a visible error in an always-mounted polite live
+      region. Save and Remove are announced in a status region.
+    - The crop stage is at most 240px and the dialog's width below that, so it
+      reflows at 320px.
+
+usage:
+  standalone: true
+  composes: [avatar, dropdownMenu, modal, button, icon]
+  nativeElement: false
+  alternatives:
+    - id: fileUpload
+      when: The file is not a profile picture, or several files are uploaded.
+    - id: avatar
+      when: The picture is only shown, not changed.
+  guidance:
+    do:
+      - Control it with src when the picture is stored on a server, so a failed
+        upload never shows as saved.
+      - Check the uploaded file again on the server; accept is a hint.
+      - Pass messages when the page is not in English.
+    dont:
+      - Use it inside a list of people. Use Avatar there.
+
+tokens:
+  - surface-base
+  - surface-sunken
+  - surface-overlay
+  - border-strong
+  - foreground
+  - foreground-muted
+  - accent
+  - danger
+  - scrim-md
+  - focus
+  - body-sm
+
+figma:
+  syncedWith: null

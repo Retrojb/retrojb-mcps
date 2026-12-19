@@ -46,7 +46,7 @@ import type { IAppHeaderProps } from "./types";
  * ```tsx
  * <AppHeader
  *   logo={<Link href="/" intent="standalone">Retro</Link>}
- *   user={<Avatar name="Ada Lovelace" size="md" />}
+ *   user={<Avatar name="Ada Lovelace" size="sm" />}
  *   onMenuClick={() => setOpen(!open)}
  *   menuExpanded={open}
  *   menuControls="side-nav"

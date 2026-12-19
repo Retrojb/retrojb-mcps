@@ -63,19 +63,20 @@ const avatarStyles = tv({
     },
 
     /*
-     * 24 / 40 / 64px. The initials use the label and heading type roles, which
-     * carry the weight.
+     * 40 / 56 / 72px: 40px is the base, and each size up adds 16px. The
+     * initials use the label and heading type roles, which carry the weight.
      */
     size: {
-      sm: { root: "size-6", initials: "text-label-sm" },
-      md: { root: "size-10", initials: "text-label-md" },
-      lg: { root: "size-16", initials: "text-heading-sm" },
+      sm: { root: "size-10", initials: "text-label-md" },
+      md: { root: "size-14", initials: "text-heading-xs" },
+      lg: { root: "size-18", initials: "text-heading-sm" },
     },
 
     /*
-     * The `raised-1` shadow, dropped inside an overlay (`data-surface="overlay"`)
-     * like an elevated `Card`. Decoration only: forced-colors mode removes it
-     * and the border stays.
+     * The `raised-1` shadow, on by default so an avatar lifts off the page.
+     * Dropped inside an overlay (`data-surface="overlay"`), like an elevated
+     * `Card`, where the menu or drawer already has its own shadow. Decoration
+     * only: forced-colors mode removes it and the border stays.
      */
     elevated: {
       true: { root: "shadow-raised-1 in-data-[surface=overlay]:shadow-none" },
@@ -83,14 +84,15 @@ const avatarStyles = tv({
   },
 
   compoundVariants: [
-    { shape: "square", size: "sm", class: { root: "rounded-xs" } },
-    { shape: "square", size: ["md", "lg"], class: { root: "rounded-sm" } },
+    // About a fifth of the edge: 8px on 40 and 56px, 16px on 72px.
+    { shape: "square", size: ["sm", "md"], class: { root: "rounded-sm" } },
+    { shape: "square", size: "lg", class: { root: "rounded-md" } },
   ],
 
   defaultVariants: {
     shape: "round",
     size: "md",
-    elevated: false,
+    elevated: true,
   },
 });
 

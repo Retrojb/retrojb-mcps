@@ -46,12 +46,15 @@ api:
     size:
       values: [sm, md, lg]
       default: md
-      note: 24 / 40 / 64px. Fixed sizes; density does not change them.
+      note: >-
+        40 / 56 / 72px, each 16px larger than the last. Fixed sizes; density
+        does not change them.
     elevated:
       values: [true, false]
-      default: false
-      note:
-        raised-1 shadow, dropped inside an ancestor with data-surface="overlay".
+      default: true
+      note: >-
+        raised-1 shadow, on by default. Dropped inside an ancestor with
+        data-surface="overlay". Pass false for a flat avatar.
   props:
     src:
       type: string
@@ -102,11 +105,11 @@ tokens:
   - foreground
   - border
   - border-radius-circle
-  - border-radius-xs
   - border-radius-sm
+  - border-radius-md
   - elevation-raised-1
-  - label-sm
   - label-md
+  - heading-xs
   - heading-sm
 
 figma:

@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../../../../componentSpec.schema.json
+specVersion: 1
+id: banner
+name: Banner
+category: alerts
+status: shipped
+complexity: molecule
+description: >-
+  A full-width notice across the top of the site, with a heading and body text.
+  Below the md breakpoint the body is collapsed under the heading, which opens
+  it like an accordion. It sticks to the top above the AppHeader, can be
+  dismissed, and can announce itself when it appears.
+
+files:
+  component: packages/ui/src/components/alerts/banner/Banner.tsx
+  types: packages/ui/src/components/alerts/banner/types.ts
+  styles: packages/ui/src/components/alerts/banner/styles.ts
+  barrel: packages/ui/src/components/alerts/banner/index.ts
+  story: apps/retrojb-storybook/src/stories/alerts/Banner.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/alerts/accessibilityDocs/BannerAccessibility.mdx
+  unitTests: null
+  visualTests: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/alerts/Banner.mdx
+
+exports:
+  - name: Banner
+    kind: component
+  - name: bannerStyles
+    kind: styles
+  - name: IBannerProps
+    kind: type
+  - name: BannerLiveness
+    kind: type
+  - name: BannerVariants
+    kind: type
+
+api:
+  extends: "ComponentPropsWithRef<'section'> without title and children"
+  required: [title]
+  variants:
+    tone:
+      values: [info, success, caution, danger]
+      default: info
+      note: Colours the bottom edge, picks the icon and the hidden tone word.
+    sticky:
+      values: [true, false]
+      default: true
+      note: >-
+        Pins it to the top, z-40. While open it sets --retrojb-banner-height on
+        the document, and a sticky AppHeader pins under it.
+  props:
+    title:
+      type: ReactNode
+      note: The heading. Below md it is the button that opens the body.
+    children:
+      type: ReactNode
+      note: The body text. Collapsed below md until opened.
+    live:
+      values: ["off", polite, assertive]
+      default: "off"
+      note: >-
+        Announces the banner when it appears, as a status or alert region.
+    dismissible:
+      values: [true, false]
+      default: true
+    open:
+      values: [true, false]
+      note:
+        Controlled, with onOpenChange. undefined lets the close button hide it.
+    defaultOpen:
+      values: [true, false]
+      default: true
+    onOpenChange:
+      type: "(open: boolean) => void"
+      note: Called with false on dismiss. Store it to keep it dismissed.
+    defaultExpanded:
+      values: [true, false]
+      default: false
+      note: Whether the body starts open below md.
+    dismissLabel:
+      type: string
+      default: Dismiss
+    toneLabel:
+      type: string
+      note: The hidden word before the heading. Note, Success, Caution or Error.
+    headingLevel:
+      values: [2, 3, 4]
+      default: 2
+
+accessibility:
+  element: section
+  role: region (status or alert with live)
+  pattern: Disclosure (below md)
+  keyboard: [Tab, Enter, Space]
+  wcag:
+    [
+      "1.3.1",
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "1.4.12",
+      "2.1.1",
+      "2.3.3",
+      "2.4.3",
+      "2.4.6",
+      "2.4.7",
+      "2.5.8",
+      "4.1.2",
+      "4.1.3",
+    ]
+  notes:
+    - A section named by its heading, so it is a region landmark a screen reader
+      user can jump to.
+    - The tone has an icon and a hidden word before the heading ("Caution:"), so
+      it is not carried by the edge colour.
+    - Below md the heading holds a button with aria-expanded and aria-controls;
+      from md it is plain text. Only one is displayed, so one is read.
+    - The collapse is CSS, so the server render matches every width.
+    - With live, the region renders empty and fills a frame later, so the screen
+      reader announces it.
+    - After a dismiss, focus moves to the next element in Tab order after the
+      banner.
+
+usage:
+  standalone: true
+  composes: [button, icon]
+  nativeElement: true
+  alternatives:
+    - id: inlineAlert
+      when: The message is about one part of the page.
+    - id: toastAlert
+      when: It confirms something the user just did.
+  guidance:
+    do:
+      - Render it before a sticky AppHeader, as a sibling, so the header pins
+        under it.
+      - Keep the heading readable on its own; on a phone it is all that shows.
+      - Store the dismissal with onOpenChange when it should stay dismissed.
+    dont:
+      - Show more than one sticky banner at a time.
+      - Use live="assertive" unless the user must act now.
+
+tokens:
+  - surface-base
+  - surface-raised-1
+  - foreground
+  - foreground-muted
+  - accent
+  - success
+  - caution
+  - danger
+  - focus
+  - label-lg
+  - body-md
+  - control-height-lg
+
+figma:
+  syncedWith: null
