@@ -1,0 +1,111 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Actions/FAB/Accessibility" />
+
+# FAB Accessibility
+
+Extracted from `packages/ui/src/components/actions/FAB/styles.ts` and `FAB.tsx`.
+Ratios are measured with `checkContrast` from `@retrojb/wcag-a11y-scanner`
+against the tokens in `packages/tokens/src/light.css` and `dark.css`, across all
+six surface levels, in the light theme and the dark theme.
+
+The FAB follows the WAI-ARIA APG
+[Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) pattern, as a plain
+or toggle button, and the
+[Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) pattern in
+menu mode, where it is the trigger of `DropdownMenu`.
+
+## WCAG Standard and Expectations
+
+| Criterion                         | Level | How the component meets it                                                                                                   |
+| --------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.1 Use of Color                | A     | A pressed toggle fills its icon, or swaps to `pressedIcon`, and sets `aria-pressed`; the state is a shape change, not colour |
+| 1.4.3 Contrast (Minimum)          | AA    | Extended label: 9.32 / 10.19:1 on `primary`, 20.31 / 13.46:1 on `secondary`; hover states are higher                         |
+| 1.4.10 Reflow                     | AA    | 48px wide, or a short pill when extended; it fits at 320px. The menu is capped at `100vw - 2rem` and flips to fit            |
+| 1.4.11 Non-text Contrast          | AA    | `primary` fill 6.19 to 9.45 / 7.60 to 10.30:1; `secondary` edge 4.16 to 6.36 / 3.78 to 5.12:1; icons match the label ratios  |
+| 2.1.1 Keyboard                    | A     | A native button: Enter and Space. In menu mode Arrow Down and Arrow Up open the menu                                         |
+| 2.3.3 Animation from Interactions | AAA   | Colour and shadow transitions are removed under `prefers-reduced-motion`                                                     |
+| 2.4.3 Focus Order                 | A     | Tab reaches it where it is written in the DOM; Escape and choosing a menu item return focus to it                            |
+| 2.4.7 Focus Visible               | AA    | The shared 2px `--focus-ring` outline, 6.19 to 9.45 / 7.60 to 10.30:1 against the surfaces                                   |
+| 2.4.13 Focus Appearance           | AAA   | 2px thick at a 2px offset, so the ring sits outside the fill and is measured against what is behind it                       |
+| 2.5.3 Label in Name               | A     | The name is always `label`; an extended FAB shows the same words                                                             |
+| 2.5.5 Target Size (Enhanced)      | AAA   | `lg` is 48px. `md` (40px) does not meet it                                                                                   |
+| 2.5.8 Target Size (Minimum)       | AA    | 40px or 48px, both above 24px                                                                                                |
+| 4.1.2 Name, Role, Value           | A     | `aria-label` from `label`; `aria-pressed` on a toggle; `aria-haspopup`, `aria-expanded` and `aria-controls` on a menu FAB    |
+
+### The toggle's name stays the same
+
+A Favorite FAB is named "Favorite" whether it is on or off, and `aria-pressed`
+is `true` or `false`. Screen readers announce "Favorite, toggle button,
+pressed". Changing the name to "Unfavorite" while also setting `aria-pressed`
+would be read as "Unfavorite, pressed", which says the opposite of what is
+meant. Pick one way to show state; this component uses `aria-pressed`, as `Chip`
+and `Rating` do.
+
+### Where a fixed FAB sits in the tab order
+
+`position="fixed"` moves the FAB on screen but not in the DOM. Tab reaches it
+where it is written, so write it after the content it acts on (after the list it
+adds to, after the photo grid it acts on). Written first in the page, it would
+be the first stop on every page load, ahead of the content.
+
+### A FAB covers content
+
+A FAB floats over whatever is under its corner. Leave room for it, such as
+bottom padding on the scroller at least the FAB's height plus 16px, so the last
+item in a list is never permanently hidden under it. This is a layout decision
+the component cannot make for you.
+
+### Over a photo
+
+On a `GraphicCard`'s image, the FAB lands on the caller's photo, which cannot be
+measured ahead of time. `secondary` is the right choice there: its own
+`--surface-overlay` fill carries the icon at 20.31 / 13.46:1, and its
+`--border-strong` edge is 6.36 / 3.78:1 against that fill, so the button has an
+edge whatever the photo is. Check the result by eye on a pale and a dark image.
+
+### Hidden from a breakpoint
+
+`hideFrom` hides the FAB with `display: none` at and above the breakpoint. It is
+then out of the tab order and the accessibility tree, so the actions must be
+reachable another way at that width, such as buttons in the page.
+
+### Not tested
+
+The Playwright checks in the component's verification cover the tab order,
+`aria-pressed`, the menu's open and close paths and the `hideFrom` breakpoint.
+Screen reader announcements (VoiceOver, NVDA) and forced-colors mode have not
+been tested by hand.
+
+## Colors
+
+Measured against the default palette.
+
+### Label and icon (needs 4.5:1 for text, 3:1 for the icon)
+
+| Role                    |                                   Pairing |   Light |    Dark |
+| ----------------------- | ----------------------------------------: | ------: | ------: |
+| `primary` label, icon   |       `--accent-foreground` on `--accent` |  9.32:1 | 10.19:1 |
+| `primary` hover         | `--accent-foreground` on `--accent-hover` | 16.21:1 | 15.21:1 |
+| `secondary` label, icon |     `--foreground` on `--surface-overlay` | 20.31:1 | 13.46:1 |
+| `secondary` hover       |        `--foreground` on `--surface-base` | 18.95:1 | 17.21:1 |
+
+### Boundaries (needs 3:1)
+
+| Role                     |                                  Pairing |        Light |          Dark |
+| ------------------------ | ---------------------------------------: | -----------: | ------------: |
+| `primary` fill           |               `--accent` on all surfaces | 6.19 to 9.45 | 7.60 to 10.30 |
+| `secondary` edge         |        `--border-strong` on all surfaces | 4.16 to 6.36 |  3.78 to 5.12 |
+| `secondary` edge on fill | `--border-strong` on `--surface-overlay` |         6.36 |          3.78 |
+| Focus ring               |           `--focus-ring` on all surfaces | 6.19 to 9.45 | 7.60 to 10.30 |
+
+## Aria
+
+| Attribute       | On     | Set when                            | Value                        |
+| --------------- | ------ | ----------------------------------- | ---------------------------- |
+| `aria-label`    | button | always                              | the `label` prop             |
+| `aria-pressed`  | button | `pressed` or `defaultPressed` given | `true` or `false`            |
+| `aria-haspopup` | button | menu mode (`children` given)        | `menu`                       |
+| `aria-expanded` | button | menu mode                           | whether the menu is open     |
+| `aria-controls` | button | menu mode                           | the id of the `role="menu"`  |
+| `disabled`      | button | `disabled`                          | native, out of the tab order |

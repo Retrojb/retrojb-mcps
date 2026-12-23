@@ -38,6 +38,23 @@ export {
 } from "./components/actions/dropdownMenu";
 
 /*
+ * FAB — a floating action button pinned to a corner of the viewport or of a
+ * positioned parent. Three modes from the props: an action; a toggle with
+ * aria-pressed when `pressed` or `defaultPressed` is set (Favorite); a menu
+ * button when given menu items as children, built on DropdownMenu. `label` and
+ * `icon` are required; `label` is the name in every mode.
+ */
+export {
+  FAB,
+  fabStyles,
+  type FABVariants,
+  type IFABBaseProps,
+  type IFABButtonProps,
+  type IFABMenuProps,
+  type IFABProps,
+} from "./components/actions/FAB";
+
+/*
  * RetroUIProvider: app-wide settings. Register the router's link component
  * here and `Link` and link-mode `InteractiveCard` navigate on the client.
  */

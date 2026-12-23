@@ -1,5 +1,81 @@
 # @retrojb/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 4a3fda1: BREAKING: `Avatar` sizes are now 40px (`sm`), 56px (`md`) and 72px
+  (`lg`), each 16px larger than the last, and `elevated` now defaults to `true`
+  (the `raised-1` shadow); pass `elevated={false}` for a flat avatar.
+  `Skeleton`'s circle sizes follow. `AppHeader`'s examples use `size="sm"`
+  (40px), so the bar keeps its height.
+
+  `DropdownMenu` takes `trigger` and `triggerClassName`: custom trigger content,
+  such as a decorative `Avatar`, drawn inside the menu's own button and named by
+  `label`. The Avatar and AppHeader docs show it opening a user settings menu.
+  `Menu` is unchanged; its shared `menuStyles` gains a `customTrigger` slot.
+
+  Add `AvatarEditor`: an avatar that opens a menu to upload, replace or remove a
+  photo, with a dialog to crop and zoom it. `onImageChange` receives the cropped
+  square as a `File`, or `null` on remove. Controlled with `src`, uncontrolled
+  with `defaultSrc`. Files are checked against `accept` and `maxSize` first.
+
+  Fix `Modal`: a closed modal is now `display: none`, instead of sitting
+  invisible over the page taking clicks and focus, and a modal closed from code
+  (a Cancel button, `open={false}`) now finishes closing. It waited for a
+  `transform` transition, but Tailwind 4's `scale-95` transitions `scale`.
+
+- 4a3fda1: Add `Banner`, `Slider` and `PresenceIndicator`.
+
+  `Banner` is a full-width site notice with a heading and body text. Below the
+  `md` breakpoint the body collapses under the heading, which opens it like an
+  accordion. It is sticky by default, sits above a sticky `AppHeader` (which now
+  pins at `--retrojb-banner-height`), has a close button (`open` /
+  `onOpenChange`), defaults to `tone="info"`, and with `live` announces itself
+  when it appears.
+
+  `Slider` picks one value, or a `[low, high]` range with `range`. Drag a thumb,
+  press the track, or use the keyboard; `formatValue` sets the readout and
+  `aria-valuetext`, such as degrees for a 0-360 rotation.
+
+  `PresenceIndicator` shows `online` (green), `offline` (red) or `viewing`
+  (blue) as a dot with a required label.
+
+  Tokens: `--information` is now #05496a light and #4abbe9 dark, so it clears
+  4.5:1 on every surface, and `@retrojb/ui` exposes it as the `information`
+  colour (`bg-information`, `text-information`).
+
+- 4a3fda1: Add `NumberInput`: a labelled number field with step buttons,
+  following the APG Spinbutton pattern. Increase sits above the field and
+  decrease below it by default; `layout="inline"` puts them on either side.
+  Takes `min`, `max`, `step` and `largeStep`, and reports committed values
+  through `value` / `onValueChange` / `defaultValue` as a `number`, or `null`
+  for an empty field.
+- 4a3fda1: Add `Rating` and `Score`.
+
+  `Rating` lets a user rate something: a row of stars (default, `max` 5), or
+  `variant="thumbs"` for a thumbs up / thumbs down pair. Stars are native radios
+  in a fieldset and report a number; thumbs are `aria-pressed` buttons and
+  report `"up"` or `"down"`. Pressing the chosen star or thumb again clears it
+  to `null`, unless `required`.
+
+  `Score` shows a read-only score out of five stars, with partial stars for
+  fractions, the number and an optional `count`, as one image named "Rated 4.3
+  out of 5".
+
+- 4a3fda1: Add `Tooltip`: a short hint shown beside its trigger on hover or
+  keyboard focus, with a nubbin pointing at it, following the APG Tooltip
+  pattern. It is neutral by default; `tone` (`info`, `success`, `caution`,
+  `danger`) adds a coloured edge, an icon and a spoken tone word. `placement` is
+  `top`, `bottom`, `start` or `end`, and the bubble flips and shifts to stay in
+  the viewport. It is shown in the top layer with the popover API, stays open
+  while hovered, and closes on Escape.
+
+### Patch Changes
+
+- Updated dependencies [4a3fda1]
+  - @retrojb/tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes

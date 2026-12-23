@@ -37,3 +37,13 @@ export {
   type IMenuSeparatorProps,
   type MenuVariants,
 } from "./dropdownMenu";
+
+export {
+  FAB,
+  fabStyles,
+  type FABVariants,
+  type IFABBaseProps,
+  type IFABButtonProps,
+  type IFABMenuProps,
+  type IFABProps,
+} from "./FAB";

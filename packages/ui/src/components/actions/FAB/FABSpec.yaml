@@ -3,20 +3,210 @@ specVersion: 1
 id: fab
 name: FAB
 category: actions
-status: planned
-complexity: atom
+status: shipped
+complexity: molecule
 description: >-
-  Meant to be a floating action button: one prominent button for the main action
-  of a screen. Not yet implemented; the folder holds no files other than this
-  spec.
+  A floating action button: one prominent round button pinned to a corner of the
+  viewport or of a positioned parent, such as a card's image. It runs an action,
+  toggles on and off with pressed (a Favorite button), or opens a menu of
+  actions when given menu items as children, and extended shows its label beside
+  the icon.
 
 files:
-  component: null
-  story: null
-  accessibilityDoc: null
+  component: packages/ui/src/components/actions/FAB/FAB.tsx
+  types: packages/ui/src/components/actions/FAB/types.ts
+  styles: packages/ui/src/components/actions/FAB/styles.ts
+  barrel: packages/ui/src/components/actions/FAB/index.ts
+  story: apps/retrojb-storybook/src/stories/actions/FAB.stories.tsx
+  accessibilityDoc: apps/retrojb-storybook/src/stories/actions/accessibilityDocs/FABAccessibility.mdx
   unitTests: null
   visualTests: null
-  storybookDocComponent: null
+  storybookDocComponent: apps/retrojb-storybook/src/stories/actions/FAB.mdx
+
+exports:
+  - name: FAB
+    kind: component
+    note: >-
+      A native button in action and toggle mode. With children it is the trigger
+      of a DropdownMenu, and the children are the menu's items.
+  - name: fabStyles
+    kind: styles
+    note: >-
+      Slots root (position, placement, hideFrom) and button (the look). Callable
+      from a server component.
+  - name: IFABProps
+    kind: type
+  - name: IFABBaseProps
+    kind: type
+  - name: IFABButtonProps
+    kind: type
+  - name: IFABMenuProps
+    kind: type
+  - name: FABVariants
+    kind: type
+
+api:
+  extends: >-
+    ComponentPropsWithRef<'button'> without children, type, aria-pressed and
+    aria-label in action and toggle mode; no native props in menu mode
+  required: [label, icon]
+  variants:
+    intent:
+      values: [primary, secondary]
+      default: primary
+      note: >-
+        secondary is the overlay surface with a border-strong edge, the better
+        choice over a photo.
+    size:
+      values: [md, lg]
+      default: lg
+      note: 40 / 48px. Only lg meets the 44px target in 2.5.5.
+    extended:
+      values: [true, false]
+      default: false
+      note: Shows label as text beside the icon, as a pill.
+    position:
+      values: [fixed, absolute]
+      default: fixed
+      note: >-
+        fixed pins it to the viewport. absolute pins it to the nearest
+        positioned ancestor, such as a GraphicCard's media wrapper.
+    placement:
+      values: [bottom-end, bottom-start, top-end, top-start]
+      default: bottom-end
+      note: >-
+        The corner, in logical directions, so end is the right in a
+        left-to-right page. A menu lines up with the same edge.
+    hideFrom:
+      values: [sm, md, lg, xl]
+      note: >-
+        Hides the FAB at and above the breakpoint, for a FAB that only exists on
+        small screens. Unset, it always shows.
+  props:
+    label:
+      type: string
+      note: >-
+        The accessible name, always. Visible text only with extended. Names the
+        menu in menu mode.
+    icon:
+      type: LucideIcon
+      note: Decorative; the name comes from label.
+    pressed:
+      values: [true, false]
+      note: >-
+        Controlled toggle state, with onPressedChange. Setting pressed or
+        defaultPressed makes it a toggle with aria-pressed.
+    defaultPressed:
+      values: [true, false]
+      note: Initial state of an uncontrolled toggle.
+    pressedIcon:
+      type: LucideIcon
+      note: >-
+        Icon drawn while pressed. Without it the icon is filled while pressed,
+        so the state is a shape change, not only a colour.
+    children:
+      type: ReactNode
+      note: >-
+        Menu items (MenuItem, MenuSeparator and the rest). Their presence turns
+        the FAB into a menu button.
+    open:
+      values: [true, false]
+      note: Controlled menu state, with onOpenChange.
+    defaultOpen:
+      values: [true, false]
+      default: false
+  defaults:
+    type: button
+
+accessibility:
+  element: "button; in menu mode button[aria-haspopup=menu] + div[role=menu]"
+  role: button
+  pattern: Button, Toggle Button or Menu Button (WAI-ARIA APG)
+  keyboard: [Enter, Space, ArrowDown, ArrowUp, Escape, Tab]
+  wcag:
+    [
+      "1.4.1",
+      "1.4.3",
+      "1.4.10",
+      "1.4.11",
+      "2.1.1",
+      "2.3.3",
+      "2.4.3",
+      "2.4.7",
+      "2.4.13",
+      "2.5.3",
+      "2.5.5",
+      "2.5.8",
+      "4.1.2",
+    ]
+  notes:
+    - The name is always label, as aria-label. An extended FAB shows the same
+      words, so the visible label is the name (2.5.3).
+    - A toggle has aria-pressed set to true or false, and its name does not
+      change with the state. The icon fills or swaps while pressed, so the state
+      is not shown by colour alone.
+    - In menu mode the trigger is DropdownMenu's own button, with
+      aria-haspopup="menu", aria-expanded and aria-controls, and the full menu
+      keyboard behaviour. Escape and choosing an item return focus to it.
+    - A fixed FAB is placed at the end of the DOM order it is written in, not
+      where it is drawn. Write it after the content it acts on, so Tab reaches
+      it in a sensible place (2.4.3).
+    - hideFrom uses display none, so a hidden FAB is out of the tab order and
+      the accessibility tree.
+    - Over a photo the image behind is the caller's, so contrast between the FAB
+      and it cannot be measured. secondary has a border-strong edge against its
+      own fill; check the image by eye.
+    - A FAB covers content. Leave room for it (padding at the bottom of a
+      scroller) so nothing is permanently hidden under it.
+
+usage:
+  standalone: true
+  composes: [dropdownMenu, icon]
+  nativeElement: true
+  alternatives:
+    - id: button
+      when: The action belongs in the page flow, beside other buttons.
+    - id: chip
+      when: The toggle is one filter in a set of filters.
+    - id: appHeader
+      when: The menu holds the site's main sections.
+  guidance:
+    do:
+      - Use one FAB per screen, for the action the screen exists for.
+      - Use pressed for a state that belongs to one item, such as Favorite on a
+        photo, with position="absolute" and placement="top-end" in the image.
+      - Wrap a GraphicCard's media in one element holding the image and the FAB,
+        so the media region stretches the wrapper and the FAB sits on top.
+      - Use hideFrom with menu mode for a menu that only small screens need,
+        where a wider layout shows the same actions inline.
+      - Prefer intent="secondary" over a photo.
+    dont:
+      - Put a FAB inside an InteractiveCard. A button inside a link or button is
+        invalid and cannot be reached reliably.
+      - Use menu mode inside a clipped region such as a card's media; the menu
+        is cut off. Use it with position="fixed".
+      - Change label with the toggle state. aria-pressed carries the state.
+      - Stack several FABs in one corner.
+
+tokens:
+  - accent
+  - accent-hover
+  - accent-foreground
+  - surface-overlay
+  - surface-base
+  - foreground
+  - border-strong
+  - focus
+  - radius-circle
+  - elevation-overlay
+  - label-md
+  - label-lg
+  - control-height-md
+  - control-height-lg
+  - space-2
+  - space-3
+  - space-4
+  - space-5
 
 figma:
   syncedWith: null
