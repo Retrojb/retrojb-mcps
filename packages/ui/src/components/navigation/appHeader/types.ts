@@ -13,7 +13,7 @@ import type { AppHeaderVariants } from "./styles";
  * @public
  */
 interface IAppHeaderProps
-  extends ComponentPropsWithRef<"header">, AppHeaderVariants {
+  extends ComponentPropsWithRef<"header">, Omit<AppHeaderVariants, "size"> {
   /**
    * The start section in the full layout and the centre in the compact one.
    * Usually a `Link` to the home page holding the product's mark and name.
@@ -132,6 +132,15 @@ interface IAppHeaderNavItemProps extends ComponentPropsWithRef<"a"> {
    * @default false
    */
   readonly current?: boolean;
+
+  /**
+   * The link's size. `lg` is 48px tall with the larger label, for a header
+   * whose links are the site's main navigation. Use one size for every link
+   * in a header.
+   *
+   * @default "md"
+   */
+  readonly size?: AppHeaderVariants["size"];
 }
 
 export type { IAppHeaderNavItemProps, IAppHeaderProps };

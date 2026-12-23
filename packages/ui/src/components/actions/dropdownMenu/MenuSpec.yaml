@@ -82,6 +82,12 @@ api:
       note:
         Required on its own; ignored inside a DropdownMenu, whose trigger names
         it.
+    density:
+      values: [default, comfortable]
+      default: default
+      note: >-
+        comfortable makes items 48px tall with more padding and the medium body
+        text, for short menus such as an account menu.
   parts:
     MenuItem:
       required: [children]

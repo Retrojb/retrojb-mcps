@@ -13,7 +13,7 @@ import {
 import { useControllableState } from "../../../hooks/useControllableState";
 import { Icon } from "../../content/icon";
 import { RoutedAnchor } from "../../foundations/retroUiProvider/RoutedAnchor";
-import { MenuRadioContext, useMenuContext } from "./context";
+import { MenuRadioContext, useMenuContext, useMenuDensity } from "./context";
 import { menuStyles } from "./styles";
 import type {
   IMenuCheckboxItemProps,
@@ -38,7 +38,7 @@ const ItemContent = ({
   shortcut,
   children,
 }: IContentProps): ReactElement => {
-  const slots = menuStyles();
+  const slots = menuStyles({ density: useMenuDensity() });
   return (
     <>
       <span aria-hidden="true" className={slots.indicator()}>
@@ -82,7 +82,7 @@ const MenuItem = ({
   ...props
 }: IMenuItemProps): ReactElement => {
   const menu = useMenuContext("MenuItem");
-  const slots = menuStyles({ intent });
+  const slots = menuStyles({ intent, density: menu.density });
   const content = (
     <ItemContent icon={icon} shortcut={shortcut}>
       {children}
@@ -162,7 +162,7 @@ const MenuCheckboxItem = ({
   ...props
 }: IMenuCheckboxItemProps): ReactElement => {
   const menu = useMenuContext("MenuCheckboxItem");
-  const slots = menuStyles({ intent });
+  const slots = menuStyles({ intent, density: menu.density });
   const [on, setOn] = useControllableState<boolean>({
     value: checked,
     defaultValue: defaultChecked,
@@ -210,7 +210,7 @@ const MenuRadioGroup = ({
   className,
   ...props
 }: IMenuRadioGroupProps): ReactElement => {
-  const slots = menuStyles();
+  const slots = menuStyles({ density: useMenuDensity() });
   const labelId = useId();
   const [chosen, setChosen] = useControllableState<string | undefined>({
     value,
@@ -270,7 +270,7 @@ const MenuRadioItem = ({
       "<MenuRadioItem> must be rendered inside <MenuRadioGroup>.",
     );
   }
-  const slots = menuStyles({ intent });
+  const slots = menuStyles({ intent, density: menu.density });
   const on = group.value === value;
 
   return (
@@ -316,7 +316,7 @@ const MenuGroup = ({
   className,
   ...props
 }: IMenuGroupProps): ReactElement => {
-  const slots = menuStyles();
+  const slots = menuStyles({ density: useMenuDensity() });
   const labelId = useId();
   return (
     <div
@@ -342,7 +342,7 @@ const MenuSeparator = ({
   className,
   ...props
 }: IMenuSeparatorProps): ReactElement => {
-  const slots = menuStyles();
+  const slots = menuStyles({ density: useMenuDensity() });
   return (
     <div
       {...props}

@@ -124,6 +124,22 @@ const appHeaderStyles = tv({
 
   variants: {
     /*
+     * The centre links' size, set per `AppHeaderNavItem`. `md` is the 40px link
+     * described on `item`. `lg` is 48px (`--control-height-lg`) with the
+     * larger label and more padding, for a header whose links are the main way
+     * round the site. The indicator bar follows the padding.
+     */
+    size: {
+      md: {},
+      lg: {
+        item: [
+          "min-h-(--control-height-lg) px-(--space-4) text-label-lg",
+          "after:inset-x-(--space-4)",
+        ],
+      },
+    },
+
+    /*
      * `full` is 64px tall (48px of content plus 8px above and below), and
      * `compact` is 48px, the height of the menu button it holds.
      */
@@ -213,12 +229,13 @@ const appHeaderStyles = tv({
     variant: "full",
     collapseBelow: "md",
     sticky: false,
+    size: "md",
   },
 });
 
 /**
  * The variant props of {@link appHeaderStyles}: `variant`, `collapseBelow`,
- * `hideMenuFrom` and `sticky`.
+ * `hideMenuFrom`, `sticky` and `size` (the nav items').
  *
  * @remarks
  * `IAppHeaderProps` extends this and redeclares each variant with a

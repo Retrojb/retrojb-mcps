@@ -49,6 +49,12 @@ api:
       values: [start, end]
       default: start
       note: Which edge of the trigger the menu lines up with. Flips to fit.
+    density:
+      values: [default, comfortable]
+      default: default
+      note: >-
+        comfortable makes items 48px tall with more padding and the medium body
+        text, for short menus such as an account menu.
   props:
     label:
       type: string

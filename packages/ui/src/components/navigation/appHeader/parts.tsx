@@ -15,11 +15,12 @@ import type { IAppHeaderNavItemProps } from "./types";
  */
 const AppHeaderNavItem = ({
   current = false,
+  size = "md",
   className,
   children,
   ...props
 }: IAppHeaderNavItemProps): ReactElement => {
-  const slots = appHeaderStyles();
+  const slots = appHeaderStyles({ size });
 
   return (
     <li className={slots.listItem()}>

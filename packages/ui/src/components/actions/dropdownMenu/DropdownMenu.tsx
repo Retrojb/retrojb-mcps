@@ -92,6 +92,7 @@ const DropdownMenu = ({
   defaultOpen = false,
   onOpenChange,
   align,
+  density,
   intent = "secondary",
   size,
   icon,
@@ -225,6 +226,7 @@ const DropdownMenu = ({
         )}
         <Menu
           hidden={!isOpen}
+          {...(density === undefined ? {} : { density })}
           data-menu-popup=""
           className={slots.popup({ class: menuClassName })}
         >

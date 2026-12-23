@@ -116,11 +116,28 @@ const menuStyles = tv({
       default: {},
       danger: { item: "text-danger" },
     },
+    /*
+     * The room around the items. `comfortable` pads the popup and the group
+     * labels more, makes each item 48px tall (`--control-height-lg`) with the
+     * medium body text, and puts more space between an item's icon and label,
+     * for short menus such as an account menu where scanning matters more
+     * than fitting many rows.
+     */
+    density: {
+      default: {},
+      comfortable: {
+        menu: "min-w-56 p-(--space-2)",
+        item: "min-h-(--control-height-lg) gap-(--space-3) px-(--space-4) text-body-md",
+        groupLabel: "px-(--space-4) pt-(--space-3) pb-(--space-2)",
+        separator: "my-(--space-2)",
+      },
+    },
   },
 
   defaultVariants: {
     align: "start",
     intent: "default",
+    density: "default",
   },
 });
 

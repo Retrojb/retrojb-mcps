@@ -108,6 +108,12 @@ api:
           values: [true, false]
           default: false
           note: Sets aria-current="page" and draws the indicator bar.
+        size:
+          values: [md, lg]
+          default: md
+          note: >-
+            lg is 48px tall with the larger label and more padding. Use one size
+            for every link in a header.
 
 accessibility:
   element: "header > nav > ul > li > a; button (menu)"

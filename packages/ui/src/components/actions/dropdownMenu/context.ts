@@ -12,9 +12,15 @@
  */
 import { createContext, useContext } from "react";
 
+import type { MenuVariants } from "./styles";
+
+type MenuDensity = NonNullable<MenuVariants["density"]>;
+
 interface IMenuContextValue {
   /** Called after an item is chosen, unless it keeps the menu open. */
   readonly onItemChosen: () => void;
+  /** The menu's `density`, which every part's styles take. */
+  readonly density: MenuDensity;
 }
 
 /** @internal */
@@ -34,6 +40,15 @@ const useMenuContext = (part: string): IMenuContextValue => {
   }
   return value;
 };
+
+/**
+ * The surrounding menu's density, or `default` outside one. For the parts that
+ * do not need the menu otherwise (groups, separators).
+ *
+ * @internal
+ */
+const useMenuDensity = (): MenuDensity =>
+  useContext(MenuContext)?.density ?? "default";
 
 interface IMenuRadioContextValue {
   readonly value: string | undefined;
@@ -58,10 +73,17 @@ interface IDropdownContextValue {
 /** @internal */
 const DropdownContext = createContext<IDropdownContextValue | null>(null);
 
-export { DropdownContext, MenuContext, MenuRadioContext, useMenuContext };
+export {
+  DropdownContext,
+  MenuContext,
+  MenuRadioContext,
+  useMenuContext,
+  useMenuDensity,
+};
 export type {
   FocusOnOpen,
   IDropdownContextValue,
   IMenuContextValue,
   IMenuRadioContextValue,
+  MenuDensity,
 };

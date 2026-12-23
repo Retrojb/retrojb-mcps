@@ -18,6 +18,15 @@ interface IMenuProps extends Omit<ComponentPropsWithRef<"div">, "role"> {
 
   /** The items: `MenuItem`, `MenuCheckboxItem`, `MenuRadioGroup`, `MenuGroup`, `MenuSeparator`. */
   readonly children?: ReactNode;
+
+  /**
+   * The room around the items. `comfortable` makes items 48px tall with more
+   * padding and the medium body text, for short menus such as an account
+   * menu.
+   *
+   * @default "default"
+   */
+  readonly density?: MenuVariants["density"];
 }
 
 /**
@@ -97,6 +106,15 @@ interface IDropdownMenuProps extends Pick<MenuVariants, "align"> {
 
   /** Class for the menu popup. */
   readonly menuClassName?: string;
+
+  /**
+   * The room around the items. `comfortable` makes items 48px tall with more
+   * padding and the medium body text, for short menus such as an account
+   * menu.
+   *
+   * @default "default"
+   */
+  readonly density?: MenuVariants["density"];
 }
 
 /**

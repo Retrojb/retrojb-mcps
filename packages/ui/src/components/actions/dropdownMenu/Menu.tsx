@@ -90,6 +90,7 @@ const textOf = (item: HTMLElement): string =>
  */
 const Menu = ({
   label,
+  density = "default",
   className,
   children,
   onKeyDown,
@@ -97,15 +98,16 @@ const Menu = ({
   ...props
 }: IMenuProps): ReactElement => {
   const dropdown = useContext(DropdownContext);
-  const slots = menuStyles();
+  const slots = menuStyles({ density });
   const ref = useRef<HTMLDivElement>(null);
   const search = useRef({ text: "", at: 0 });
 
   const context = useMemo(
     () => ({
       onItemChosen: (): void => dropdown?.close(true),
+      density,
     }),
-    [dropdown],
+    [dropdown, density],
   );
 
   /*
