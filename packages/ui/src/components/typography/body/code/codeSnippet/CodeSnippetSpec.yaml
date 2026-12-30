@@ -44,24 +44,32 @@ exports:
     note: positive, negative, special, emphasis, neutral.
 
 api:
-  extends: "Omit<ComponentPropsWithRef<'figure'>, 'children' | 'title' | 'onCopy'>"
+  extends:
+    "Omit<ComponentPropsWithRef<'figure'>, 'children' | 'title' | 'onCopy'>"
   required: [code, label]
   props:
     code:
       type: string
-      note: The raw source. Copied verbatim by the copy button; rendered when no lines.
+      note:
+        The raw source. Copied verbatim by the copy button; rendered when no
+        lines.
     lines:
       type: "readonly (readonly ICodeToken[])[]"
-      note: Pre-tokenised lines from a highlighter. Painted when present; copy still uses code.
+      note:
+        Pre-tokenised lines from a highlighter. Painted when present; copy still
+        uses code.
     label:
       type: string
       note: Accessible name of the focusable scroll region.
     title:
       type: ReactNode
-      note: Optional header label, typically a file name. Renders the header bar.
+      note:
+        Optional header label, typically a file name. Renders the header bar.
     language:
       type: string
-      note: Optional language badge in the header. Display only; does not drive highlighting.
+      note:
+        Optional language badge in the header. Display only; does not drive
+        highlighting.
     copyLabel:
       type: string
       default: Copy
@@ -74,7 +82,9 @@ api:
     sentiment:
       values: [none, positive, negative, special, emphasis, neutral]
       default: none
-      note: On the token slot. Maps a run to a text-code-* colour; none inherits foreground.
+      note:
+        On the token slot. Maps a run to a text-code-* colour; none inherits
+        foreground.
   defaults:
     type: button
 
@@ -133,3 +143,24 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's typography guidance sets 17 pt as the default and 11 pt as the
+      minimum on iPhone, asks for text styles that scale with Dynamic Type, and
+      says to keep the hierarchy intact as people change text size. The native
+      component keeps the web type roles and relies on React Native scaling text
+      with the system text size.
+    android: >-
+      Material 3 sets type in sp, which follows the user's font size setting,
+      and its text-resizing guidance checks layouts at 1x, 1.3x and 2x. The
+      native component wraps instead of truncating, so large text reflows.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/typography
+      - https://m3.material.io/styles/typography/overview
+  status: planned
+  reason: >-
+    The copy button needs a clipboard module, which is a native dependency to
+    decide on. The recipe also uses hover: and cursor-pointer, which belong in a
+    web layer first.

@@ -208,6 +208,7 @@ import "./globals.css"; // your Tailwind build, below
 
 @source "./**/*.tsx";
 @source "../node_modules/@retrojb/ui/dist"; /* the library's classes: see below */
+@source "../node_modules/@retrojb/ui-core/dist"; /* the shared recipes */
 
 :root {
   /* Your brand faces. Put the next/font classes on <html>. */
@@ -226,7 +227,8 @@ Why each line is there:
   uses `border` and a component uses `border-s-4`, your `.border` lands last and
   the component's 4px edge becomes 1px. Scanning the library regenerates its
   classes in your stylesheet, where Tailwind sorts them correctly. Point it at
-  wherever `@retrojb/ui` is installed.
+  wherever `@retrojb/ui` is installed, and at `@retrojb/ui-core` too: the
+  typography recipes keep their shared classes there.
 - **`@retrojb/ui/theme.css`.** Registers the colours, type roles, shadow roles
   and breakpoints as utilities, so your markup uses the same `bg-accent` and
   `shadow-overlay` the components do. It also points Tailwind's `rounded-xs` to

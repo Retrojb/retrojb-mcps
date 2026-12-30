@@ -138,3 +138,88 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's alerts interrupt, so use them sparingly and not merely to inform.
+      A title says what happened, there are up to three buttons, and a
+      confirmation uses a verb, not OK. Cancel is always called Cancel, and a
+      destructive action people did not choose gets the destructive style. The
+      native alert is the system alert, so it follows all of that.
+    android: >-
+      Android draws an AlertDialog through React Native's Alert, with the same
+      title, message and buttons. The back gesture dismisses it, and the
+      dismissal reaches onOpenChange.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/alerts
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    component: packages/ui-native/src/components/alerts/browserAlert/BrowserAlert.tsx
+    types: packages/ui-native/src/components/alerts/browserAlert/types.ts
+  api:
+    extends: none
+    differences:
+      - prop: children
+        kind: different
+        web: "any node"
+        native: "a string"
+        note: >-
+          The system alert takes no other content.
+      - prop: tone
+        kind: different
+        web: "colours the box and the label"
+        native:
+          "danger makes the confirm button destructive. Other tones look the
+          same."
+        note: >-
+          The system draws the alert.
+      - prop: label
+        kind: omitted
+        web: "the word naming the tone"
+        native: "not accepted"
+        note: >-
+          The system alert has no such line.
+      - prop: onClose
+        kind: omitted
+        web: "called when the dialog closes"
+        native: "not accepted"
+        note: >-
+          Use onOpenChange, which every route out calls.
+      - prop: className
+        kind: omitted
+        web: "classes for the dialog"
+        native: "not accepted"
+        note: >-
+          The system draws it.
+      - prop: boxClassName
+        kind: omitted
+        web: "classes for the box"
+        native: "not accepted"
+        note: >-
+          The system draws it.
+      - prop: confirmLabel
+        kind: different
+        web: "defaults to OK"
+        native: "defaults to OK"
+        note: >-
+          Apple advises a specific verb for a confirmation. Pass one.
+  accessibility:
+    screenReaders: >-
+      The system alert, which VoiceOver and TalkBack announce with its title and
+      message.
+    criteria:
+      - "4.1.2 Name, Role, Value: the system supplies the dialog role, the
+        title, the message and the buttons. Not tested with VoiceOver or
+        TalkBack."
+      - "1.4.3 Contrast: system drawn, so the platform's own colours apply. Not
+        measured."
+  independence:
+    styling: independent
+    hooks: none
+    notes:
+      - "It renders nothing and calls Alert.alert when open becomes true. There
+        is no shared recipe, because the system draws the alert."
+      - "Every route out of the alert, including the Android back gesture, calls
+        onOpenChange(false)."

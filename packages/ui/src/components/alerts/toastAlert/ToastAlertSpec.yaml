@@ -139,3 +139,69 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple has no toast. Its banners are system notifications. The native toast
+      is a floating message in a region, announced with announceForAccessibility
+      when it mounts.
+    android: >-
+      Material's snackbar is the counterpart: a short message that floats near
+      the bottom of the screen. The region is a live region, so TalkBack reads a
+      toast when it is added.
+    sources:
+      - https://m3.material.io/components/snackbar/overview
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/alerts/toastAlert/styles.ts
+    component: packages/ui-native/src/components/alerts/toastAlert/ToastAlert.tsx
+    styles: packages/ui-native/src/components/alerts/toastAlert/styles.ts
+    types: packages/ui-native/src/components/alerts/toastAlert/types.ts
+  recipe: toastAlertStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: label
+        kind: different
+        web: "any node"
+        native: "a string"
+        note: >-
+          As on InlineAlert.
+      - prop: duration
+        kind: different
+        web: "pauses while the pointer or focus is on the toast"
+        native: "runs on, with no pause"
+        note: >-
+          There is no hover, and a pause on touch is not designed. Leave
+          duration off when the message needs time to be read (2.2.1).
+      - prop: placement
+        kind: different
+        web: "fixed to the viewport"
+        native: "absolute inside the parent"
+        note: >-
+          ToastRegion places itself with position absolute, so it belongs
+          directly under the screen.
+  accessibility:
+    role: alert
+    screenReaders: >-
+      The region is a live region and each string toast is announced as it
+      mounts.
+    criteria:
+      - "1.4.1 Use of Color: the tone is also written as a word, so the edge
+        colour is not the only cue."
+      - "1.4.3 Contrast and 1.4.11 Non-text Contrast: the same tokens as the
+        web, which the contrast gate measures. Not re-measured on a device."
+      - "4.1.3 Status Messages: live announces a changed message. Not tested
+        with VoiceOver or TalkBack."
+      - "2.5.8 Target Size (Minimum): the dismiss button is 24 pt with a 10 pt
+        hitSlop, so its touch area is 44 pt."
+      - "2.2.1 Timing Adjustable: duration cannot be paused, so it is a gap
+        against the web component."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds fixed z-50 to the region and the browser-only part
+        of the dismiss button. The native layer adds absolute z-50."

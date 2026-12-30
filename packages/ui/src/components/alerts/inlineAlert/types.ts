@@ -1,3 +1,4 @@
+import type { AlertLiveness } from "@retrojb/ui-core";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import type { InlineAlertVariants } from "./styles";
@@ -22,7 +23,7 @@ import type { InlineAlertVariants } from "./styles";
  * `assertive`: a message that conveys a change in state has to reach assistive
  * technology without the user having to go looking for it.
  */
-type InlineAlertLiveness = "off" | "polite" | "assertive";
+type InlineAlertLiveness = AlertLiveness;
 
 interface IInlineAlertProps
   extends Omit<ComponentPropsWithRef<"div">, "children">, InlineAlertVariants {

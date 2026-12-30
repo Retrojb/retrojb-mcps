@@ -21,13 +21,12 @@
 /*
  * Class names Tailwind should generate styles for.
  *
- * The recipes are listed one by one rather than scanning `packages/ui/dist`.
- * The whole directory also holds web-only recipes (modal, drawer, toast) with
- * classes such as `w-[calc(100%-2rem)]`, and Uniwind rejects a `calc()` that
- * mixes a percentage with another unit. Add a line here when a native component
- * starts using another recipe.
+ * `packages/ui-core/dist` is scanned as a directory. `packages/ui/dist` is not:
+ * it also holds web-only recipes (modal, drawer, toast) with classes such as
+ * `w-[calc(100%-2rem)]`, and Uniwind rejects a `calc()` that mixes a percentage
+ * with another unit. The core has no browser-only class, which
+ * `check:native-contract` enforces for every recipe that has a native section.
  */
-@source "../../../packages/ui/dist/components/actions/Button/styles.js";
-@source "../../../packages/ui/dist/components/typography/body/paragraph/styles.js";
+@source "../../../packages/ui-core/dist/components";
 @source "../../../packages/ui-native/src";
 @source "./";

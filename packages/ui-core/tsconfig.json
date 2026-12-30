@@ -1,0 +1,26 @@
+{
+  "extends": "@retrojb/typescript-config/base.json",
+  "compilerOptions": {
+    // Extensionless source specifiers, rewritten to `.js` in `dist` by
+    // `tsc-alias`, the same arrangement as `packages/ui`.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // No DOM and no React: reaching for `document` or a JSX element in this
+    // package is a compile error, which is what keeps it renderer-neutral.
+    "lib": ["ES2023"],
+    "types": [],
+    "outDir": "dist",
+    "rootDir": "src",
+    "sourceMap": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"],
+  "tsc-alias": {
+    "resolveFullPaths": true
+  }
+}

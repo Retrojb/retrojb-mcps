@@ -1,3 +1,4 @@
+import { fabStyles as fabCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
 
 /**
@@ -36,83 +37,28 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const fabStyles = tv({
+  extend: fabCoreStyles,
   slots: {
+    // Named again, with no class, so TypeScript knows the slot when `position`,
+    // `placement` and `hideFrom` give it classes below. The child's `slots`
+    // type replaces the parent's rather than merging with it.
     root: "",
     button: [
-      "box-border inline-flex shrink-0 items-center justify-center gap-(--space-2)",
-      "m-0 appearance-none border border-solid [font-family:inherit]",
-      // The pill radius: a circle when square, a stadium when extended.
-      "rounded-circle whitespace-nowrap",
+      "box-border",
+      "m-0 appearance-none border-solid [font-family:inherit]",
+      "whitespace-nowrap",
       "cursor-pointer select-none",
-      /*
-       * The shadow lifts the FAB off whatever it floats over. It is decoration:
-       * forced-colors mode removes it, and the fill and border identify the
-       * control.
-       */
-      "shadow-overlay",
       "transition-[color,background-color,border-color,outline-color,box-shadow] motion-reduce:transition-none",
-      // The shared focus indicator (2.4.7, 2.4.13). An outline survives
-      // forced-colors mode; a ring would not.
       "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
-      /*
-       * Contrast drops below 4.5:1 here, which 1.4.3 permits for disabled
-       * controls. The native attribute takes it out of the tab order.
-       */
-      "disabled:cursor-not-allowed disabled:opacity-60",
-      /*
-       * A toggle with no `pressedIcon` fills its icon while pressed, so the
-       * state is a change of shape (outline to solid), not of colour alone
-       * (1.4.1). Keyed off the attribute, like `Chip`.
-       */
+      "disabled:cursor-not-allowed",
       "aria-pressed:[&_svg]:fill-current",
     ],
   },
 
   variants: {
     intent: {
-      /*
-       * `--accent-foreground` on `--accent`: 9.32 / 10.19:1 light / dark, and
-       * 16.21 / 15.21:1 on `--accent-hover`. The fill against the page's
-       * surfaces is 6.19–9.45 / 7.60–10.30:1, which clears 1.4.11. The
-       * transparent border becomes a visible edge in forced-colors mode.
-       */
-      primary: {
-        button:
-          "border-transparent bg-accent text-accent-foreground hover:bg-accent-hover",
-      },
-      /*
-       * `--foreground` on `--surface-overlay`: 20.31 / 13.46:1, and 18.95 /
-       * 17.21:1 on the `--surface-base` hover. The `--border-strong` edge is
-       * 4.16–6.36 / 3.78–5.12:1 against the surfaces (1.4.11) and 6.36 /
-       * 3.78:1 against its own fill, which keeps an edge over a photo.
-       */
-      secondary: {
-        button:
-          "border-border-strong bg-surface-overlay text-foreground hover:bg-surface-base",
-      },
-    },
-
-    /*
-     * 40 / 48px, from `--control-height-*`, which density does not change.
-     * Both clear 2.5.8; only `lg` clears the 44px target in 2.5.5. `min-*` so
-     * text-spacing overrides grow an extended FAB instead of clipping it.
-     */
-    size: {
-      md: {
-        button:
-          "min-h-(--control-height-md) min-w-(--control-height-md) text-label-md",
-      },
-      lg: {
-        button:
-          "min-h-(--control-height-lg) min-w-(--control-height-lg) text-label-lg",
-      },
-    },
-
-    // The label beside the icon. Inline padding only; the height stays the
-    // size's. Padding per size is in the compound variants.
-    extended: {
-      true: {},
-      false: { button: "p-0" },
+      primary: { button: "hover:bg-accent-hover" },
+      secondary: { button: "hover:bg-surface-base" },
     },
 
     position: {
@@ -120,8 +66,6 @@ const fabStyles = tv({
       absolute: { root: "absolute z-10 [--fab-inset:var(--space-3)]" },
     },
 
-    // Logical sides, so `end` is the right in a left-to-right page and the
-    // left in a right-to-left one.
     placement: {
       "bottom-end": { root: "end-(--fab-inset) bottom-(--fab-inset)" },
       "bottom-start": { root: "start-(--fab-inset) bottom-(--fab-inset)" },
@@ -129,38 +73,12 @@ const fabStyles = tv({
       "top-start": { root: "start-(--fab-inset) top-(--fab-inset)" },
     },
 
-    /*
-     * Hides the FAB at and above a breakpoint. `display: none`, so a hidden
-     * FAB also leaves the tab order and the accessibility tree. Written out
-     * per breakpoint because Tailwind cannot see a built class name.
-     */
     hideFrom: {
       sm: { root: "sm:hidden" },
       md: { root: "md:hidden" },
       lg: { root: "lg:hidden" },
       xl: { root: "xl:hidden" },
     },
-  },
-
-  compoundVariants: [
-    {
-      extended: true,
-      size: "md",
-      class: { button: "py-0 ps-(--space-3) pe-(--space-4)" },
-    },
-    {
-      extended: true,
-      size: "lg",
-      class: { button: "py-0 ps-(--space-4) pe-(--space-5)" },
-    },
-  ],
-
-  defaultVariants: {
-    intent: "primary",
-    size: "lg",
-    extended: false,
-    position: "fixed",
-    placement: "bottom-end",
   },
 });
 

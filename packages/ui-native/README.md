@@ -1,15 +1,15 @@
 # @retrojb/ui-native
 
 React Native counterpart of `@retrojb/ui`, styled with Uniwind. Private and a
-prototype: it reuses the web library's recipes and hooks through the
-`@retrojb/ui/recipes` and `@retrojb/ui/hooks` subpaths (research option B), and
-adds no native dependency to `@retrojb/ui`.
+prototype: it builds on the recipes in `@retrojb/ui-core`, in a source tree that
+mirrors `packages/ui/src`, and adds no native dependency to `@retrojb/ui`.
 
 Research and decisions: `project-docs/research/react-native-ui-library.md`.
 
 ## What is here
 
-- `Button` and `Paragraph`, built on `buttonStyle` and `paragraphStyles`.
+- The typography group and `Button`, each on its recipe in `@retrojb/ui-core`. A
+  spec's `native` section says what differs from the web component.
 - `splitTextClasses`, which moves `text-*` classes from the pressable onto the
   `Text`, because React Native does not inherit text styles.
 - `global.css`, the Uniwind entry used by `generate-artifacts`. The real entry

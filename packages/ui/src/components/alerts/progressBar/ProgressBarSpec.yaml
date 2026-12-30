@@ -44,6 +44,7 @@ exports:
     note: The tone union, shared with the alerts. Defined in alerts/tone.ts.
 
 api:
+  computedVariants: [indeterminate]
   extends: "Omit<ComponentPropsWithRef<'div'>, 'children' | 'role'>"
   required: [label]
   variants:
@@ -132,3 +133,79 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's progress guidance splits determinate bars, for a task with a known
+      length, from indeterminate ones, and fills a bar from the leading side to
+      the trailing side. The native bar does both, and keeps its label and value
+      in one accessibility element.
+    android: >-
+      Material has linear progress indicators in both forms. The native bar
+      reads as one element named by its label, with min, max and now, which
+      TalkBack reports as a value.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/progress-indicators
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/alerts/progressBar/styles.ts
+    component: packages/ui-native/src/components/alerts/progressBar/ProgressBar.tsx
+    styles: packages/ui-native/src/components/alerts/progressBar/styles.ts
+    types: packages/ui-native/src/components/alerts/progressBar/types.ts
+  recipe: progressBarStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: label
+        kind: different
+        web: "any node"
+        native: "a string"
+        note: >-
+          It is the accessible name, so it has to be text.
+      - prop: description
+        kind: different
+        web: "any node, linked with aria-describedby"
+        native: "a string, drawn and given as accessibilityHint"
+        note: >-
+          React Native has no describedby.
+      - prop: labelHidden
+        kind: different
+        web: "hides the label with sr-only and keeps it as the name"
+        native: "does not draw the label and keeps it as accessibilityLabel"
+        note: >-
+          There is no sr-only. The bar stays one element, so nothing is lost.
+      - prop: showValue
+        kind: different
+        web: "draws the readout"
+        native: "draws the readout"
+        note: >-
+          Same behaviour. It has no class in the core, so it is listed here.
+  accessibility:
+    role: progressbar
+    screenReaders: >-
+      One element: the label, then the value or the value text. An indeterminate
+      bar has no now.
+    criteria:
+      - "4.1.2 Name, Role, Value: role progressbar, the label as the name, min,
+        max and now in accessibilityValue, and text from valueText. Not tested
+        with VoiceOver or TalkBack."
+      - "1.4.1 Use of Color: tone recolours the fill and nothing else, so say
+        the status in the label, value text or description."
+      - "1.4.11 Non-text Contrast: the track keeps its border-strong edge, as on
+        the web."
+      - "2.3.3 Animation from Interactions: the indeterminate segment stops
+        under Reduce Motion and fills the track at half opacity."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The core colours the fill with text-*, because the web fills with
+        bg-current. The native layer adds the matching bg-* for each tone."
+      - "The web layer adds sr-only, forced-colors, the width transition and the
+        indeterminate animation with its reduced-motion stripes. The native
+        layer animates the segment with Animated and stops it under Reduce
+        Motion."
+      - "resolveProgress and formatPercent are in @retrojb/ui-core, so both
+        components compute the same value."

@@ -1,4 +1,4 @@
-import { tv } from "../../../../lib/tv";
+import { emphasisStyles as emphasisCoreStyles } from "@retrojb/ui-core";
 
 /**
  * The class recipe behind `Emphasis`, callable on its own to style an element
@@ -26,16 +26,6 @@ import { tv } from "../../../../lib/tv";
  *
  * @public
  */
-const emphasisStyles = tv({
-  base: [
-    /*
-     * Only the slant. Colour, size, line height and family are inherited from
-     * the surrounding text, so there is no colour pairing to measure here: the
-     * parent's component already measured it (1.4.3). A UA stylesheet makes
-     * `<em>` italic already; the class states it so it survives a CSS reset.
-     */
-    "italic",
-  ],
-});
+const emphasisStyles = emphasisCoreStyles;
 
 export { emphasisStyles };

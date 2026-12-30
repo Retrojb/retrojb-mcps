@@ -28,3 +28,21 @@
   --shadow-overlay: var(--elevation-overlay);
   --shadow-modal: var(--elevation-modal);
 }
+
+/*
+ * CODE TYPE
+ *
+ * `--text-code` is `0.9em` on the web, so inline code follows the text it sits
+ * in. Uniwind has no parent size to resolve an `em` against: `text-code` throws
+ * "Maximum call stack size exceeded" when `Text` renders. 0.9rem is the same
+ * size when the surrounding text is 1rem, which is the body default.
+ *
+ * `--font-mono` on the web is a stack that starts with `ui-monospace`, a name
+ * React Native does not know, so the text fell back to the proportional system
+ * font. Menlo ships with iOS. Android has no Menlo and its generic family is
+ * `monospace`; a platform-specific value is not set yet.
+ */
+@theme static {
+  --text-code: 0.9rem;
+  --font-mono: Menlo;
+}

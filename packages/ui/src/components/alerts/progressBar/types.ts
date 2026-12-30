@@ -1,18 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { IProgressBarValue } from "@retrojb/ui-core";
 import type { ProgressBarVariants } from "./styles";
-
-/**
- * A determinate bar's value, after clamping, as handed to `formatValue`.
- *
- * `value`, `min` and `max` are on the caller's scale; `percent` is the same
- * position as 0–100, unrounded.
- */
-interface IProgressBarValue {
-  readonly value: number;
-  readonly min: number;
-  readonly max: number;
-  readonly percent: number;
-}
 
 interface IProgressBarProps
   extends

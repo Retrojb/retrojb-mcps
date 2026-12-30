@@ -1,8 +1,8 @@
-// Fails when `dist/recipes.js` or `dist/hooks/index.js`, or anything they import,
-// reaches a component or an import outside the allow-list. That is the contract
-// of `@retrojb/ui/recipes` and `/hooks`: a renderer without a DOM can import
-// them. (`"use client"` is not checked: outside React Server Components it is
-// a no-op string.) See `src/recipes.ts`.
+// Fails when `dist/hooks/index.js`, or anything it imports, reaches a component
+// or an import outside the allow-list. That is the contract of
+// `@retrojb/ui/hooks`: a renderer without a DOM can import it. (`"use client"` is
+// not checked: outside React Server Components it is a no-op string.) The
+// recipes have their own package, `@retrojb/ui-core`, checked by `check:pure`.
 //
 // It reads the built files rather than the source, because that is what a
 // consumer resolves. Run it after `npm run build`.
@@ -12,7 +12,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const dist = resolve(dirname(fileURLToPath(import.meta.url)), "../dist");
-const entries = ["recipes.js", "hooks/index.js"];
+const entries = ["hooks/index.js"];
 
 // Bare specifiers a DOM-free entry may import.
 const ALLOWED = new Set(["react", "tailwind-variants", "tailwind-merge"]);
@@ -53,9 +53,9 @@ const visit = (file, via) => {
 for (const entry of entries) visit(resolve(dist, entry), resolve(dist, entry));
 
 if (problems.length > 0) {
-  console.error(`check:recipes-entry failed:\n  ${problems.join("\n  ")}`);
+  console.error(`check:hooks-entry failed:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
 console.log(
-  `check:recipes-entry ok: ${seen.size} modules reachable, none need the DOM.`,
+  `check:hooks-entry ok: ${seen.size} modules reachable, none need the DOM.`,
 );

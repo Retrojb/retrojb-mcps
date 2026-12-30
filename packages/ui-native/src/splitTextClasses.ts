@@ -11,8 +11,10 @@
  * second recipe.
  *
  * A class counts as text when its utility, after any variants such as `dark:` or
- * `disabled:`, starts with `text-`. That includes the type roles
- * (`text-label-md`) and the colours (`text-foreground`).
+ * `disabled:`, styles text: it starts with `text-` (the type roles such as
+ * `text-label-md`, and colours such as `text-foreground`), `font-`, `leading-`
+ * or `tracking-`, or is one of the bare text decorations (`italic`,
+ * `underline`, `uppercase` and the like).
  *
  * @example
  * ```ts
@@ -22,6 +24,9 @@
  *
  * @public
  */
+const TEXT_UTILITY =
+  /^(?:(?:text|font|leading|tracking)-|(?:italic|not-italic|underline|no-underline|line-through|uppercase|lowercase|capitalize|normal-case|truncate)$)/;
+
 export const splitTextClasses = (
   classes: string,
 ): { readonly box: string; readonly text: string } => {
@@ -30,7 +35,7 @@ export const splitTextClasses = (
   for (const token of classes.split(/\s+/).filter(Boolean)) {
     // Split on the last `:` outside brackets so `[&:hover]:x` is not cut early.
     const utility = token.slice(token.lastIndexOf(":") + 1);
-    (utility.startsWith("text-") ? text : box).push(token);
+    (TEXT_UTILITY.test(utility) ? text : box).push(token);
   }
   return { box: box.join(" "), text: text.join(" ") };
 };

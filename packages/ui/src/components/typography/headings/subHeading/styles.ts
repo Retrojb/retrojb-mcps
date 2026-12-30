@@ -7,12 +7,13 @@
  * and callable from a server component. Pass `size` to draw at another heading
  * role.
  */
+import { subHeadingStyles as subHeadingCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../../lib/tv";
-import { headingStyles } from "../styles";
+import { HEADING_WEB_CLASSES } from "../styles";
 
 const subHeadingStyles = tv({
-  extend: headingStyles,
-  defaultVariants: { size: "heading-sm" },
+  extend: subHeadingCoreStyles,
+  base: HEADING_WEB_CLASSES,
 });
 
 export { subHeadingStyles };

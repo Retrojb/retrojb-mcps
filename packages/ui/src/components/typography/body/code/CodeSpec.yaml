@@ -61,3 +61,57 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's typography guidance sets 17 pt as the default and 11 pt as the
+      minimum on iPhone, asks for text styles that scale with Dynamic Type, and
+      says to keep the hierarchy intact as people change text size. The native
+      component keeps the web type roles and relies on React Native scaling text
+      with the system text size.
+    android: >-
+      Material 3 sets type in sp, which follows the user's font size setting,
+      and its text-resizing guidance checks layouts at 1x, 1.3x and 2x. The
+      native component wraps instead of truncating, so large text reflows.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/typography
+      - https://m3.material.io/styles/typography/overview
+      - https://m3.material.io/foundations/writing/text-resizing
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/typography/body/code/styles.ts
+    component: packages/ui-native/src/components/typography/body/code/Code.tsx
+    types: packages/ui-native/src/components/typography/body/code/types.ts
+  recipe: codeStyles
+  api:
+    extends: TextProps
+    differences:
+      - prop: className
+        kind: different
+        web: "the whole chip: border, radius, padding, fill"
+        native: "font, colour and fill only when nested in a Text"
+        note: >-
+          React Native draws a nested Text with its font and colour but not its
+          border, radius or padding. On its own the chip is complete.
+  accessibility:
+    screenReaders: >-
+      Read as text by VoiceOver and TalkBack.
+    criteria:
+      - "1.4.4 Resize Text: text follows the system text size, because
+        allowFontScaling is true by default. Checked on iOS only for the default
+        size. Not yet checked at the largest accessibility sizes."
+      - "1.4.3 Contrast: the same tokens as the web, which the contrast gate
+        measures. Not re-measured on a device."
+      - "1.4.12 Text Spacing: React Native has no user stylesheet, so the
+        criterion does not apply as written."
+    notes:
+      - "Verified on the iOS simulator that the fill draws and the border and
+        padding do not, inside a Paragraph."
+  independence:
+    styling: shared
+    hooks: none
+    notes:
+      - "Menlo is set as --font-mono in theme-native.css. Android has no Menlo,
+        so the font there is not set yet."

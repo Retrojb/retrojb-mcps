@@ -170,3 +170,127 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      iOS draws menus with the system menu UI. It ignores item colour,
+      background, radius and font, so the native menu follows the system look
+      and this library styles only the trigger. iOS has no API to open the menu
+      from code or to observe it opening.
+    android: >-
+      Compose DropdownMenu takes a container colour, corner radius, shadow
+      elevation and per-item colours, so the popup can match the tokens.
+      MenuView does not expose them yet, so for now the Android popup is the
+      system default as well.
+    sources:
+      - https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/dropdownmenu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/swift-ui/menu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/menu/
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    component: packages/ui-native/src/components/actions/dropdownMenu/DropdownMenu.tsx
+    types: packages/ui-native/src/components/actions/dropdownMenu/types.ts
+  api:
+    extends: none
+    differences:
+      - prop: children
+        kind: different
+        web: "Menu parts inside the dropdown"
+        native: "not accepted; entries are the actions array"
+        note: >-
+          See Menu.
+      - prop: actions
+        kind: added
+        web: "not applicable"
+        native: "the entries, as on Menu"
+        note: >-
+          Passed to the Menu.
+      - prop: onAction
+        kind: added
+        web: "each item has onSelect"
+        native: "one callback that receives the entry id"
+        note: >-
+          As on Menu.
+      - prop: align
+        kind: no-effect
+        web: "which edge of the trigger the menu lines up with"
+        native: "not accepted"
+        note: >-
+          The system places the popup.
+      - prop: density
+        kind: no-effect
+        web: "comfortable makes items taller"
+        native: "not accepted"
+        note: >-
+          The system sets item height.
+      - prop: open
+        kind: omitted
+        web: "controlled open state"
+        native: "not accepted"
+        note: >-
+          iOS has no API to open the menu from code. Android has one through
+          MenuView ref.show(), not wired up.
+      - prop: defaultOpen
+        kind: omitted
+        web: "starts open"
+        native: "not accepted"
+        note: >-
+          Same reason as open.
+      - prop: onOpenChange
+        kind: omitted
+        web: "called when the menu opens or closes"
+        native: "not accepted"
+        note: >-
+          iOS reports neither. Android reports both through MenuView, not wired
+          up.
+      - prop: icon
+        kind: omitted
+        web: "an icon on the trigger"
+        native: "not accepted"
+        note: >-
+          Waits on the icon decision for Button.
+      - prop: iconOnly
+        kind: omitted
+        web: "a square trigger holding only the icon"
+        native: "not accepted"
+        note: >-
+          Waits on the icon decision for Button.
+      - prop: trigger
+        kind: different
+        web: "content drawn inside the menu button"
+        native: "replaces the Button entirely"
+        note: >-
+          The trigger is the whole pressable, not content inside a Button.
+      - prop: triggerClassName
+        kind: omitted
+        web: "classes for the button around trigger"
+        native: "not accepted"
+        note: >-
+          Style the trigger you pass in.
+      - prop: menuClassName
+        kind: omitted
+        web: "classes for the popup"
+        native: "not accepted"
+        note: >-
+          The popup is system drawn.
+  accessibility:
+    screenReaders: >-
+      The Button reads as a button with the label. The system menu then reads
+      its entries.
+    criteria:
+      - "4.1.2 Name, Role, Value: the system menu supplies the roles, and each
+        entry's label, checked and disabled state. Not yet tested with VoiceOver
+        or TalkBack."
+      - "1.4.3 Contrast: system drawn, so the platform's own colours apply. Not
+        measured."
+      - "2.5.8 Target Size (Minimum): the system sets the entry height."
+  independence:
+    styling: independent
+    hooks: none
+    notes:
+      - "The trigger is the shared Button, so its recipe comes from
+        @retrojb/ui-core through Button. The popup has no recipe."
+      - "The Button has no onPress of its own: the menu takes the press. Whether
+        its haptic and pressed fill still play is not yet checked on a device."

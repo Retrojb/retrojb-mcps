@@ -1,4 +1,4 @@
-import { tv } from "../../../../lib/tv";
+import { strongStyles as strongCoreStyles } from "@retrojb/ui-core";
 
 /**
  * The class recipe behind `Strong`, callable on its own to style an element
@@ -28,21 +28,6 @@ import { tv } from "../../../../lib/tv";
  *
  * @public
  */
-const strongStyles = tv({
-  base: [
-    /*
-     * Only the weight. Colour, size, line height and family are inherited from
-     * the surrounding text, so there is no colour pairing to measure here: the
-     * parent's component already measured it (1.4.3).
-     *
-     * `font-bold` reads `--font-weight-bold`, which `theme.css` maps to
-     * `--font-weight-700` (700). It is an absolute weight, not `bolder`, so the
-     * result does not depend on the parent's weight; inside a 600 heading it is
-     * a step heavier, and inside a 700 heading (`display`, `heading-xl`) it is
-     * no different.
-     */
-    "font-bold",
-  ],
-});
+const strongStyles = strongCoreStyles;
 
 export { strongStyles };

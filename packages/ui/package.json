@@ -34,12 +34,14 @@
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "check:specs": "node scripts/check-component-specs.mjs",
-    "check:recipes-entry": "node scripts/check-recipes-entry.mjs",
+    "check:hooks-entry": "node scripts/check-hooks-entry.mjs",
+    "check:native-contract": "node scripts/check-native-contract.mjs",
     "check:spec-changesets": "node scripts/check-component-changesets.mjs",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@retrojb/tokens": "*",
+    "@retrojb/ui-core": "*",
     "esbuild": "0.28.2",
     "lucide-react": "1.61.0",
     "node-html-parser": "9.0.22",
@@ -113,10 +115,6 @@
     "./hooks": {
       "types": "./dist/hooks/index.d.ts",
       "default": "./dist/hooks/index.js"
-    },
-    "./recipes": {
-      "types": "./dist/recipes.d.ts",
-      "default": "./dist/recipes.js"
     },
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./src/styles/theme.css",

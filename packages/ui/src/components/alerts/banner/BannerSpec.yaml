@@ -157,3 +157,78 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple has no banner component for an in-app notice; its banners are system
+      notifications. The native banner is the web's collapsed form: a heading
+      that opens the body.
+    android: >-
+      Material's banner is a prominent message with actions near the top of the
+      screen. The native banner announces itself through a live region when it
+      appears.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/alerts
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/alerts/banner/styles.ts
+    component: packages/ui-native/src/components/alerts/banner/Banner.tsx
+    styles: packages/ui-native/src/components/alerts/banner/styles.ts
+    types: packages/ui-native/src/components/alerts/banner/types.ts
+  recipe: bannerStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: title
+        kind: different
+        web: "any node"
+        native: "a string"
+        note: >-
+          The tone word is joined to it for the accessible name.
+      - prop: sticky
+        kind: no-effect
+        web: "pins the bar to the top of the viewport"
+        native: "accepted and ignored"
+        note: >-
+          The screen decides where the banner sits.
+      - prop: headingLevel
+        kind: omitted
+        web: "h2, h3 or h4"
+        native: "not accepted"
+        note: >-
+          The platforms have no heading levels. The heading is a header role
+          when there is no body.
+      - prop: icon
+        kind: omitted
+        web: "a tone icon"
+        native: "none"
+        note: >-
+          The web icons are Lucide SVG. The tone word and the edge carry the
+          tone.
+      - prop: breakpoint
+        kind: different
+        web: "collapsed below md, open above"
+        native: "always collapsed, the phone form"
+        note: >-
+          A phone is always below md.
+  accessibility:
+    role: button
+    screenReaders: >-
+      The heading is a button with expanded state when there is a body, named
+      with the tone word. A banner with no body is a header.
+    criteria:
+      - "1.4.1 Use of Color: the tone word is part of the name, so the edge
+        colour is not the only cue."
+      - "4.1.2 Name, Role, Value: the disclosure is a button with
+        accessibilityState.expanded."
+      - "2.5.5 Target Size (Enhanced): the disclosure row is 48 pt tall."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds the md breakpoint collapse, the focus ring, the
+        chevron rotation and sticky positioning. The native layer adds the
+        pressed fill, and the row layout is a View inside the Pressable, because
+        flex-row on the Pressable was not applied."

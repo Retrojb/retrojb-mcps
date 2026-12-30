@@ -17,46 +17,34 @@
  * semantics from a `ul` whose `list-style` is `none` — the reason
  * `DynamicContainer` has to restore `role="list"` and this does not.
  */
+import {
+  listItemStyles as listItemCoreStyles,
+  listStyles as listCoreStyles,
+} from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../../lib/tv";
 
 const listStyles = tv({
+  extend: listCoreStyles,
   base: [
-    // No preflight, so the UA `1em` block margin is removed here. The inline
-    // padding is the marker's gutter. A fixed `ps-6` rather than a space
-    // token: a compact 18px gutter would clip a two-digit marker like "10.".
-    "m-0 min-w-0 ps-6",
-    // 13.30 / 15.72:1 on --background, 18.95 / 17.22:1 on --surface-base.
-    "text-foreground",
     /*
      * Markers in the muted foreground: 6.25 / 6.63:1 on --background and
-     * 8.91 / 7.26:1 on --surface-base, so a number in an ordered list — which is
-     * content, not decoration — still clears 1.4.3.
+     * 8.91 / 7.26:1 on --surface-base, so a number in an ordered list, which is
+     * content and not decoration, still clears 1.4.3.
      */
     "marker:text-foreground-muted",
-    // Space between items, and above a list nested in an item.
     "space-y-(--space-1) [&_ul]:mt-(--space-1) [&_ol]:mt-(--space-1)",
   ],
   variants: {
-    // The body roles; see `body/paragraph/styles.ts`. Items inherit the size.
-    size: {
-      lg: "text-body-lg",
-      md: "text-body-md",
-      sm: "text-body-sm",
-    },
     ordered: {
       true: "list-decimal",
       false: "list-disc",
     },
   },
-  defaultVariants: {
-    size: "md",
-    ordered: false,
-  },
 });
 
 const listItemStyles = tv({
-  // `ps` nudges the text off the marker; `text-pretty` as on `Paragraph`.
-  base: "min-w-0 ps-(--space-1) text-pretty wrap-break-word",
+  extend: listItemCoreStyles,
+  base: "text-pretty wrap-break-word",
 });
 
 export { listItemStyles, listStyles };

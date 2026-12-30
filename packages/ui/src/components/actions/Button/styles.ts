@@ -1,3 +1,4 @@
+import { buttonStyle as buttonCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
 
 /**
@@ -28,10 +29,8 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const buttonStyle = tv({
+  extend: buttonCoreStyles,
   base: [
-    // `relative` anchors the spinner a loading button draws over its label.
-    "relative inline-flex items-center justify-center gap-(--space-2)",
-    "rounded-control border border-transparent",
     // Weight comes from the `label-*` type role in `size`.
     "whitespace-nowrap",
     "cursor-pointer select-none",
@@ -48,109 +47,35 @@ const buttonStyle = tv({
      */
     "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
 
-    /*
-     * Contrast drops below 4.5:1 here, which 1.4.3 permits for disabled
-     * controls. `cursor-not-allowed` and the dimming are both needed: colour is
-     * never the only signal, and the `disabled` attribute already takes the
-     * button out of the tab order.
-     */
-    "disabled:cursor-not-allowed disabled:opacity-60",
+    // `cursor-not-allowed` beside the dimming in the core recipe: colour is
+    // never the only signal.
+    "disabled:cursor-not-allowed",
   ],
 
   variants: {
-    /*
-     * Every intent repeats its `hover:` fill as `active:`. `hover` has no
-     * meaning on a touch screen, and React Native has no hover at all, so
-     * without `active:` a pressed button on a phone shows no change. The two
-     * use the same fill, which keeps every pairing the contrast gate has
-     * already measured. On the web `active:` also gives touch and keyboard
-     * (Space or Enter held down) users the feedback a mouse user gets from
-     * hover. Uniwind maps `active:` to a `Pressable`'s pressed state.
-     */
+    // Every intent's `active:` fill, from the core recipe, is also its `hover:`
+    // fill here. Both use the same colour, which keeps every pairing the
+    // contrast gate has already measured.
     intent: {
-      // 5.98:1 white on --accent in light, 8.81:1 dark text on the dark-mode
-      // accent. Every pairing here is gated by `check:contrast` in apps/docs.
-      primary:
-        "bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-hover",
-
-      // `border-border-strong` rather than `border-border`: at 4.26:1 it is the
-      // only one of the two that clears 1.4.11 as a control boundary, and the
-      // boundary is what makes this readable as a button at all.
-      secondary:
-        "border-border-strong bg-surface-base text-foreground hover:bg-surface-raised-1 active:bg-surface-raised-1",
-
-      ghost:
-        "bg-transparent text-accent-text hover:bg-surface-base active:bg-surface-base",
-
-      danger:
-        "bg-danger text-danger-foreground hover:opacity-90 active:opacity-90",
+      primary: "hover:bg-accent-hover",
+      secondary: "hover:bg-surface-raised-1",
+      ghost: "hover:bg-surface-base",
+      danger: "hover:opacity-90",
     },
 
-    size: {
-      // Heights are 32/40/48px (`--control-height-*`), and density does not
-      // change them, only the inline padding. All three clear the 24px minimum
-      // in 2.5.8 (AA).
-      // Only `lg` clears the 44px enhanced target in 2.5.5 (AAA) — `md` is 40px
-      // and falls 4px short, so reach for `lg` where AAA is the bar.
-      sm: "h-(--control-height-sm) px-(--space-3) text-label-md",
-      md: "h-(--control-height-md) px-(--space-4) text-label-md",
-      lg: "h-(--control-height-lg) px-(--space-6) text-label-lg",
-    },
-
-    fullWidth: {
-      true: "w-full",
-    },
-
-    /*
-     * A resting shadow that lifts on hover and drops on press, so the press
-     * reads as the button going down. Off by default: a flat button with its
-     * border is the house style, and a shadow is extra depth on top of an edge
-     * that already identifies the control (1.4.11). Forced-colors mode removes
-     * the shadow and leaves that edge.
-     *
-     * `primary` and `danger` have `border-transparent`, which forced-colors
-     * mode repaints as a visible edge, so they keep a boundary there too.
-     *
-     * `ghost` has no surface to lift and `disabled` cannot be pressed, so the
-     * compound variants below take the shadow off both.
-     */
+    // The lift on hover; the core recipe has the resting shadow and the press.
+    // Forced-colors mode removes the shadow and leaves the border, and `primary`
+    // and `danger` have `border-transparent`, which forced-colors mode repaints
+    // as a visible edge, so they keep a boundary there too.
     elevated: {
-      true: "shadow-control hover:shadow-control-hover active:shadow-none",
-    },
-
-    /*
-     * A square button for a lone icon. The width comes from the compound
-     * variants below so it equals the height at every size, which keeps the
-     * 24px minimum target in 2.5.8 at `sm` and the 44px target in 2.5.5 at
-     * `lg`. `px-0` replaces the size's inline padding, and has to come after
-     * `size` for tailwind-merge to keep it.
-     */
-    iconOnly: {
-      true: "shrink-0 px-0",
+      true: "hover:shadow-control-hover",
     },
   },
 
   compoundVariants: [
-    { iconOnly: true, size: "sm", class: "w-(--control-height-sm)" },
-    { iconOnly: true, size: "md", class: "w-(--control-height-md)" },
-    { iconOnly: true, size: "lg", class: "w-(--control-height-lg)" },
-    {
-      elevated: true,
-      intent: "ghost",
-      class: "shadow-none hover:shadow-none",
-    },
-    {
-      elevated: true,
-      class: "disabled:shadow-none disabled:hover:shadow-none",
-    },
+    { elevated: true, intent: "ghost", class: "hover:shadow-none" },
+    { elevated: true, class: "disabled:hover:shadow-none" },
   ],
-
-  defaultVariants: {
-    intent: "primary",
-    size: "md",
-    elevated: false,
-    iconOnly: false,
-  },
 });
 
 /**

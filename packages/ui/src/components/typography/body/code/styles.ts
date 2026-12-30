@@ -18,22 +18,15 @@
  * monospace font-size quirk (13px, whatever the context). Any other stack —
  * ours ends in `monospace` but is not only that — avoids it.
  */
+import {
+  codeBlockStyles as codeBlockCoreStyles,
+  codeStyles as codeCoreStyles,
+} from "@retrojb/ui-core";
 import { tv } from "../../../../lib/tv";
 
 const codeStyles = tv({
+  extend: codeCoreStyles,
   base: [
-    "font-mono text-code",
-    // 20.31 / 16.04:1 on --surface-raised-1 in light / dark.
-    "bg-surface-raised-1 text-foreground",
-    /*
-     * `border-border`, the decorative one, deliberately. The chip is not a
-     * control and not a region — it is text, identified by its monospace face,
-     * and nothing is lost if the edge cannot be seen — so 1.4.11 does not apply.
-     * `border-border-strong` at 4.17:1 and up would draw a heavy box around every
-     * identifier in a paragraph.
-     */
-    "rounded-xs border border-border",
-    "px-(--space-1)",
     /*
      * A long identifier wraps rather than overflowing at 320 CSS px (1.4.10),
      * and `box-decoration-clone` gives each wrapped fragment its own padding and
@@ -44,32 +37,21 @@ const codeStyles = tv({
 });
 
 const codeBlockStyles = tv({
+  extend: codeBlockCoreStyles,
   slots: {
     /*
-     * The scroll container.
-     *
      * `overflow-x-auto` and `whitespace-pre`: code keeps its line breaks and
      * indentation and scrolls sideways instead of wrapping, because a wrapped
      * line of code reads as two statements. 1.4.10 exempts content that needs
      * two-dimensional layout to be understood, and code is the usual example.
      *
-     * `border-border-strong` here, unlike inline `Code`. The block is a focusable
-     * region (see `CodeBlock.tsx`), and its edge is what shows where the
-     * scrollable area ends: 4.17 / 4.42:1 on --background, 6.36 / 4.51:1 against
-     * its own --surface-raised-1 fill.
+     * The block is a focusable region (see `CodeBlock.tsx`), so it carries the
+     * shared focus ring.
      */
     root: [
-      "m-0 min-w-0 overflow-x-auto whitespace-pre",
-      "font-mono text-code",
-      // 20.31 / 16.04:1 on --surface-raised-1 in light / dark.
-      "bg-surface-raised-1 text-foreground",
-      "rounded-control border border-border-strong",
-      "p-(--space-4)",
-      // The shared focus indicator. --focus on --background is 6.19 / 8.88:1.
+      "overflow-x-auto whitespace-pre",
       "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
     ],
-    // Inherits size and line height from the `<pre>`; see the note above.
-    code: "font-mono",
   },
 });
 

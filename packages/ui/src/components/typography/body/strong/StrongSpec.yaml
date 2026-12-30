@@ -81,3 +81,46 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's typography guidance sets 17 pt as the default and 11 pt as the
+      minimum on iPhone, asks for text styles that scale with Dynamic Type, and
+      says to keep the hierarchy intact as people change text size. The native
+      component keeps the web type roles and relies on React Native scaling text
+      with the system text size.
+    android: >-
+      Material 3 sets type in sp, which follows the user's font size setting,
+      and its text-resizing guidance checks layouts at 1x, 1.3x and 2x. The
+      native component wraps instead of truncating, so large text reflows.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/typography
+      - https://m3.material.io/styles/typography/overview
+      - https://m3.material.io/foundations/writing/text-resizing
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/typography/body/strong/styles.ts
+    component: packages/ui-native/src/components/typography/body/strong/Strong.tsx
+    types: packages/ui-native/src/components/typography/body/strong/types.ts
+  recipe: strongStyles
+  api:
+    extends: TextProps
+  accessibility:
+    screenReaders: >-
+      A nested Text. Neither VoiceOver nor TalkBack announces slant or weight.
+    criteria:
+      - "1.4.4 Resize Text: text follows the system text size, because
+        allowFontScaling is true by default. Checked on iOS only for the default
+        size. Not yet checked at the largest accessibility sizes."
+      - "1.4.3 Contrast: the same tokens as the web, which the contrast gate
+        measures. Not re-measured on a device."
+      - "1.4.12 Text Spacing: React Native has no user stylesheet, so the
+        criterion does not apply as written."
+    notes:
+      - "Put it inside a Paragraph or another Text so it inherits colour, size
+        and family."
+  independence:
+    styling: shared
+    hooks: none

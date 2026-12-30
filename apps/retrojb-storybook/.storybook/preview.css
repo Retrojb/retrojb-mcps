@@ -24,6 +24,7 @@
 
 @source "../src/**/*.{ts,tsx,mdx}";
 @source "../../../packages/ui/src";
+@source "../../../packages/ui-core/src";
 
 /*
  * Paints the preview with the package's own surface tokens, so a story sits on

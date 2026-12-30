@@ -7,12 +7,13 @@
  * and callable from a server component. Pass `size` to draw at another heading
  * role.
  */
+import { pageHeadingStyles as pageHeadingCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../../lib/tv";
-import { headingStyles } from "../styles";
+import { HEADING_WEB_CLASSES } from "../styles";
 
 const pageHeadingStyles = tv({
-  extend: headingStyles,
-  defaultVariants: { size: "heading-xl" },
+  extend: pageHeadingCoreStyles,
+  base: HEADING_WEB_CLASSES,
 });
 
 export { pageHeadingStyles };

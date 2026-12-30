@@ -165,3 +165,108 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's button guidance asks for a hit region of at least 44x44 pt and a
+      press state on every custom button. The native Button keeps the 32, 40 and
+      48 pt heights of the web sizes, so sm and md reach 44 pt through a
+      vertical hitSlop, and the pressed fill comes from the active: classes.
+    android: >-
+      Android's accessibility principles ask for touch targets of at least 48
+      dp. The hitSlop on sm and md brings their height to 48; width is the
+      label's, so a very short label can still be narrower than 48.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/buttons
+      - https://developer.android.com/guide/topics/ui/accessibility/principles
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/actions/Button/styles.ts
+    component: packages/ui-native/src/components/actions/Button/Button.tsx
+    types: packages/ui-native/src/components/actions/Button/types.ts
+  recipe: buttonStyle
+  api:
+    extends: PressableProps
+    differences:
+      - prop: iconOnly
+        kind: omitted
+        web: "a square button holding one icon"
+        native: "not accepted"
+        note: >-
+          The icon story is not decided: lucide-react draws SVG for the DOM, and
+          the native choice (an icon font, SF Symbols or an SVG library) is a
+          dependency decision.
+      - prop: text
+        kind: omitted
+        web: "the label as a string"
+        native: "not accepted"
+        note: >-
+          Pass the label as children.
+      - prop: startIcon
+        kind: omitted
+        web: "an icon before the label"
+        native: "not accepted"
+        note: >-
+          Waits on the same icon decision as iconOnly.
+      - prop: endIcon
+        kind: omitted
+        web: "an icon after the label"
+        native: "not accepted"
+        note: >-
+          Waits on the same icon decision as iconOnly.
+      - prop: loading
+        kind: omitted
+        web: "sets aria-busy, disables the button and draws a spinner"
+        native: "not accepted"
+        note: >-
+          Not built yet. Use disabled while work runs.
+      - prop: loadingLabel
+        kind: omitted
+        web: "the announced busy state"
+        native: "not accepted"
+        note: >-
+          Goes with loading.
+      - prop: type
+        kind: omitted
+        web: "button, submit or reset"
+        native: "not accepted"
+        note: >-
+          A phone has no form to submit.
+      - prop: onClick
+        kind: different
+        web: "onClick"
+        native: "onPress"
+        note: >-
+          React Native presses are not clicks.
+      - prop: haptic
+        kind: added
+        web: "not applicable"
+        native: "light by default, false turns it off"
+        note: >-
+          Plays when a press completes, before onPress runs.
+  accessibility:
+    role: button
+    screenReaders: >-
+      A Pressable with accessibilityRole button. The name is the label text, and
+      disabled is mirrored into accessibilityState.
+    criteria:
+      - "2.5.5 Target Size (Enhanced) and 2.5.8 Target Size (Minimum): a
+        vertical hitSlop brings sm and md to 48 pt. Written from the sizes and
+        the hitSlop values, not measured on a device."
+      - "1.4.3 Contrast: the same tokens as the web, measured by the contrast
+        gate. Not re-measured on a device."
+      - "4.1.2 Name, Role, Value: role button, name from the label, disabled in
+        accessibilityState. Not yet tested with VoiceOver or TalkBack."
+      - "2.4.7 Focus Visible: does not apply to touch. A keyboard or switch user
+        on a phone gets the platform focus indicator, which this component does
+        not draw."
+  independence:
+    styling: shared
+    hooks: none
+    notes:
+      - "The web layer adds hover:, the cursor, transitions, the focus ring and
+        whitespace-nowrap. Native uses the core recipe as it is."
+      - "The recipe's text classes are moved onto the inner Text by
+        splitTextClasses, because a Pressable does not pass text style down."

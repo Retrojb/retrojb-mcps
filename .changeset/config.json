@@ -3,7 +3,13 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [
-    ["@retrojb/ui", "@retrojb/tokens", "@retrojb/wcag-a11y-scanner", "@retrojb/kiro-figma-bridge"]
+    [
+      "@retrojb/ui",
+      "@retrojb/ui-core",
+      "@retrojb/tokens",
+      "@retrojb/wcag-a11y-scanner",
+      "@retrojb/kiro-figma-bridge"
+    ]
   ],
   "linked": [],
   "access": "public",

@@ -124,3 +124,68 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's alert guidance covers modal alerts that interrupt, and says not to
+      use one merely to inform. An inline notice in the flow is the alternative,
+      so it takes no system form. iOS has no live regions, so a changed message
+      is spoken with announceForAccessibility.
+    android: >-
+      Android watches a view marked as a live region and speaks when its text
+      changes, so the notice sets accessibilityLiveRegion. Material has no
+      inline- notice component; its banner and snackbar are the nearest.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/alerts
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/alerts/inlineAlert/styles.ts
+    component: packages/ui-native/src/components/alerts/inlineAlert/InlineAlert.tsx
+    types: packages/ui-native/src/components/alerts/inlineAlert/types.ts
+  recipe: inlineAlertStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: label
+        kind: different
+        web: "any node"
+        native: "a string"
+        note: >-
+          The label is read by the screen reader and drawn as one Text.
+      - prop: live
+        kind: different
+        web: "sets role status or alert on the wrapper"
+        native:
+          "sets accessibilityLiveRegion, and role alert for assertive. A string
+          message is also announced on iOS."
+        note: >-
+          React Native has no status role, and iOS has no live regions.
+      - prop: dismiss
+        kind: different
+        web: "a button with an X"
+        native: "a Pressable with the same multiplication sign"
+        note: >-
+          Same glyph, so there is no icon to choose per platform.
+  accessibility:
+    role: alert
+    screenReaders: >-
+      The wrapper is a live region on Android, and an alert role when assertive.
+      The tone word, the message and the named dismiss button read in order.
+    criteria:
+      - "1.4.1 Use of Color: the tone is also written as a word, so the edge
+        colour is not the only cue."
+      - "1.4.3 Contrast and 1.4.11 Non-text Contrast: the same tokens as the
+        web, which the contrast gate measures. Not re-measured on a device."
+      - "4.1.3 Status Messages: live announces a changed message. Not tested
+        with VoiceOver or TalkBack."
+      - "2.5.8 Target Size (Minimum): the dismiss button is 24 pt with a 10 pt
+        hitSlop, so its touch area is 44 pt."
+  independence:
+    styling: shared
+    hooks: none
+    notes:
+      - "The web layer adds the cursor, hover colour, transition and focus ring
+        of the dismiss button. Native uses the core recipe and adds
+        active:text-foreground to the dismiss button."

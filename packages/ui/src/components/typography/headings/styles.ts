@@ -17,45 +17,26 @@
  * levels just because a design wants an `<h2>` drawn small, or an `<h3>` drawn
  * large.
  */
+import { headingStyles as headingCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
 
+/**
+ * What a browser adds to the shared heading recipe in `@retrojb/ui-core`.
+ *
+ * `text-balance` evens out the line lengths of a wrapped heading so a two-line
+ * title does not end on one orphaned word. `wrap-break-word` lets a long
+ * unbroken word (a product name, a URL) wrap rather than overflow at 320 CSS
+ * px, which `display` at 48px would otherwise do (1.4.10).
+ *
+ * Each named heading extends its own core recipe with this, so a default `size`
+ * is written once, in the core.
+ */
+const HEADING_WEB_CLASSES = "text-balance wrap-break-word";
+
 const headingStyles = tv({
-  base: [
-    // No preflight in this package, so a bare `<h2>` keeps its UA margins and
-    // UA font size. The role sets the size; the margin is the layout's job.
-    "m-0 min-w-0",
-    // 13.30 / 15.72:1 on --background, 18.95 / 17.22:1 on --surface-base, in light /
-    // dark. Clears 1.4.6 (AAA, 7:1) everywhere it can sit.
-    "text-foreground",
-    /*
-     * `text-balance` evens out the line lengths of a wrapped heading so a
-     * two-line title does not end on one orphaned word. `wrap-break-word` lets
-     * a long unbroken word (a product name, a URL) wrap rather than overflow at
-     * 320 CSS px, which `display` at 48px would otherwise do (1.4.10).
-     */
-    "text-balance wrap-break-word",
-    // The display face (`--font-family-display`), which defaults to the sans
-    // stack, so a heading matches body text until an app sets a display font.
-    "font-display",
-  ],
-  variants: {
-    /*
-     * The heading type roles, named as the roles themselves so the class a
-     * caller reads in devtools (`text-heading-md`) matches the prop they passed.
-     * Restricted to the heading roles: body, label and caption roles are not a
-     * heading's to take.
-     */
-    size: {
-      display: "text-display",
-      "heading-xl": "text-heading-xl",
-      "heading-lg": "text-heading-lg",
-      "heading-md": "text-heading-md",
-      "heading-sm": "text-heading-sm",
-      "heading-xs": "text-heading-xs",
-    },
-  },
-  defaultVariants: { size: "heading-md" },
+  extend: headingCoreStyles,
+  base: HEADING_WEB_CLASSES,
 });
 
-export { headingStyles };
+export { HEADING_WEB_CLASSES, headingStyles };
 export type HeadingVariants = VariantProps<typeof headingStyles>;

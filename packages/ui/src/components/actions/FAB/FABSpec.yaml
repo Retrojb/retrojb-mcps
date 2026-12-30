@@ -210,3 +210,148 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's guidance has no floating action button; the FAB is a Material
+      pattern. The native FAB borrows its look and takes iOS menu behaviour: a
+      tap runs the main action and a long press opens the menu, through a
+      SwiftUI Menu with onPrimaryAction (research decision 9). Apple asks for a
+      44 pt hit region, and the lg size is 48.
+    android: >-
+      Material 3 defines the floating action button, with standard, small, large
+      and extended forms. Expo UI has a controlled DropdownMenu, which opens on
+      a long press when the trigger is a React Native Pressable inside
+      RNHostView (research decision 11). Material's minimum touch target is 48
+      dp, and the lg size is 48.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/buttons
+      - https://docs.expo.dev/versions/latest/sdk/ui/swift-ui/menu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/dropdownmenu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/floatingactionbutton/
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/actions/FAB/styles.ts
+    component: packages/ui-native/src/components/actions/FAB/FAB.tsx
+    styles: packages/ui-native/src/components/actions/FAB/styles.ts
+    types: packages/ui-native/src/components/actions/FAB/types.ts
+  recipe: fabStyles
+  api:
+    extends: PressableProps
+    differences:
+      - prop: icon
+        kind: different
+        web: "a LucideIcon"
+        native: "an IconName: an SF Symbol name, or an Android XML drawable"
+        note: >-
+          Icons come from @expo/ui, which draws them natively. Use Icon.select
+          for both platforms. An SF Symbol name alone draws nothing on Android.
+      - prop: pressedIcon
+        kind: different
+        web: "a LucideIcon"
+        native: "an IconName"
+        note: >-
+          Same as icon. Without it the same icon is drawn while pressed, where
+          the web fills it.
+      - prop: children
+        kind: different
+        web: "MenuItem parts. Their presence makes it a menu button."
+        native: "not accepted; actions makes it a menu button"
+        note: >-
+          The menu is data on a phone. See Menu.
+      - prop: actions
+        kind: added
+        web: "not applicable"
+        native: "the menu entries"
+        note: >-
+          Same shape as Menu.
+      - prop: onAction
+        kind: added
+        web: "each item has onSelect"
+        native: "one callback receiving the entry id"
+        note: >-
+          As on Menu.
+      - prop: onPress
+        kind: different
+        web: "onClick, and a menu button has none"
+        native: "runs on a tap. In menu mode a long press opens the menu."
+        note: >-
+          Without onPress, a tap opens the menu in menu mode.
+      - prop: open
+        kind: omitted
+        web: "controlled menu state"
+        native: "not accepted"
+        note: >-
+          iOS has no API to open the menu from code.
+      - prop: defaultOpen
+        kind: omitted
+        web: "starts open"
+        native: "not accepted"
+        note: >-
+          Same as open.
+      - prop: onOpenChange
+        kind: omitted
+        web: "called when the menu opens or closes"
+        native: "not accepted"
+        note: >-
+          iOS reports neither.
+      - prop: menuClassName
+        kind: omitted
+        web: "classes for the popup"
+        native: "not accepted"
+        note: >-
+          The popup is system drawn.
+      - prop: position
+        kind: different
+        web:
+          "fixed pins to the viewport, absolute to the nearest positioned
+          ancestor"
+        native: "both are absolute inside the parent"
+        note: >-
+          React Native has no fixed. Place the FAB as a direct child of the
+          screen.
+      - prop: placement
+        kind: different
+        web: "logical insets of 16px, or 12px for absolute"
+        native: "logical insets of --space-4 for both"
+        note: >-
+          Uses start and end styles, which follow the layout direction.
+      - prop: hideFrom
+        kind: no-effect
+        web: "hides the FAB at and above a breakpoint"
+        native: "accepted and ignored"
+        note: >-
+          A breakpoint has no meaning on a phone.
+  accessibility:
+    role: button
+    screenReaders: >-
+      A Pressable with accessibilityRole button, or togglebutton with the
+      pressed state in accessibilityState.checked. The label is the name. On
+      Android the long press that opens the menu is also exposed as a longpress
+      accessibility action. On iOS the system menu handles it.
+    criteria:
+      - "2.5.5 Target Size (Enhanced) and 2.5.8 Target Size (Minimum): lg is 48
+        and md is 40. md has no hitSlop yet, so it is under the 44 pt iOS region
+        and the 48 dp Android one."
+      - "4.1.2 Name, Role, Value: label is the name and the role is button or
+        togglebutton. Not tested with VoiceOver or TalkBack."
+      - "1.4.1 Use of Color: a toggle's pressed state changes the icon only when
+        pressedIcon is given. Without it the state is not shown, so give
+        pressedIcon for a toggle."
+      - "1.4.3 Contrast: the same tokens as the web. The icon colour is read
+        from the same token as the text class. Not re-measured on a device."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The core recipe holds the fill, border, size and the active: press
+        fill. The web layer adds hover, the cursor, transitions, the focus ring
+        and CSS placement. The native layer adds absolute placement."
+      - "Menu mode has one file per platform: FABMenu.ios.tsx (SwiftUI Menu with
+        onPrimaryAction), FABMenu.android.tsx (Compose DropdownMenu with a
+        Pressable trigger) and FABMenu.tsx, the MenuView fallback where a tap
+        opens the menu."
+      - "Rendered on the iOS simulator, including the SwiftUI Menu with a hosted
+        React Native face. Taps, long presses and the menus were not driven, and
+        nothing was run on Android beyond a successful bundle."

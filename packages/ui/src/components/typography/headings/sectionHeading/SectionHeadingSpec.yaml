@@ -92,3 +92,51 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's guidance builds hierarchy from size and weight and says to keep
+      that hierarchy when people change text size. The native headings keep the
+      web roles and are marked as headings for VoiceOver's heading rotor.
+    android: >-
+      Material 3 names display, headline, title, label and body roles; this
+      library's heading roles map onto the first three by size, not by name.
+      TalkBack navigates by heading when the element has the heading role.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/typography
+      - https://m3.material.io/styles/typography/overview
+      - https://m3.material.io/foundations/writing/text-resizing
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/typography/headings/styles.ts
+    component: packages/ui-native/src/components/typography/headings/sectionHeading/SectionHeading.tsx
+    types: packages/ui-native/src/components/typography/headings/sectionHeading/types.ts
+  recipe: sectionHeadingStyles
+  api:
+    extends: TextProps
+    differences:
+      - prop: level
+        kind: different
+        web: "renders h1 to h6"
+        native: "accepted and ignored"
+        note: >-
+          The heading role on iOS and Android has no level, and React Native has
+          no aria-level.
+  accessibility:
+    role: heading
+    screenReaders: >-
+      A Text with role heading. VoiceOver and TalkBack list it among the
+      screen's headings and announce no level.
+    criteria:
+      - "1.3.1 Info and Relationships: role heading, so VoiceOver and TalkBack
+        list it as a heading. Neither platform has heading levels."
+      - "2.4.6 Headings and Labels: the heading text is the label."
+      - "1.4.4 Resize Text: follows the system text size. Not yet checked at the
+        largest sizes."
+  independence:
+    styling: shared
+    hooks: none
+    notes:
+      - "The web layer adds text-balance and wrap-break-word."

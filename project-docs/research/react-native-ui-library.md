@@ -14,7 +14,9 @@ cheapest option showed.
 - [Shadows, press feedback, haptics and density](#shadows-press-feedback-haptics-and-density)
 - [Bottom sheet for Drawer](#bottom-sheet-for-drawer)
 - [Menus for FAB and small select](#menus-for-fab-and-small-select)
-- [Open questions](#open-questions)
+- [ui-core and the native spec section](#ui-core-and-the-native-spec-section)
+- [Decisions](#decisions)
+- [Still open](#still-open)
 
 ## Context
 
@@ -313,8 +315,12 @@ BottomSheet][expo-ui-swiftui-bottomsheet] adds detent selection,
 
 Checked on the simulator: the universal sheet presents at the half detent, and
 its React Native children render with our classes, including a `Button` and the
-type roles. The sheet surface is the system material, not `surface-overlay`, so
-a token-matched surface needs `containerColor` read from the theme.
+type roles. The sheet surface is the system material, not `surface-overlay`.
+
+Decision: `containerColor` uses the `surface-overlay` token, so the sheet
+matches every other overlay surface in both themes. The value has to be read in
+JavaScript, which Uniwind offers through `useCSSVariable`. That is not built or
+checked yet (see [Still open](#still-open)).
 
 | Web `Drawer`                          | Native mapping                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------ |
@@ -338,17 +344,38 @@ and a small select are tap interactions, so `Menu` is the match. `Menu` has
 `onPrimaryAction`: a tap runs the primary action and a long press opens the
 menu, which suits a FAB with secondary actions.
 
-### What can be customised
+### Customisation tracker
 
-| Part         | Can change                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Items        | Label, SF Symbol, `role="destructive"`, `disabled(true)`, `Section`, `Divider`, `Toggle` with a checkmark, `Picker` as a submenu, nested menus, a `ControlGroup` row (Menu only)     |
-| Trigger      | Any React Native view through `RNHostView`, so our own `Button` can be the FAB. `buttonStyle` includes `borderedProminent`, `glass` and `glassProminent`; `labelStyle('iconOnly')`.  |
-| Preview      | `ContextMenu.Preview` takes React Native content                                                                                                                                     |
-| Not possible | Per-item colours on iOS (the menu is drawn by the system, which ignores them), the popup's background, radius and font, opening it from code on iOS, open and close callbacks on iOS |
+What each part of the native menus can and cannot do, so a later iteration can
+pick up the open rows. "Possible" and "Not possible" come from the Expo UI docs
+([ContextMenu][expo-ui-contextmenu], [Menu][expo-ui-menu], [drop-in
+Menu][expo-ui-menu-dropin]). "Not tried" means nobody has run it, in the
+simulator or otherwise.
 
-The last row comes from the [drop-in `MenuView` docs][expo-ui-menu-dropin],
-which state the iOS limits.
+| Area    | Customisation                                             | Status                                           | Notes                                                                                                                                                                                   |
+| ------- | --------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Items   | Label text                                                | Possible                                         |                                                                                                                                                                                         |
+| Items   | Icon                                                      | Possible                                         | SF Symbol name on iOS. Android needs an image source, not a name.                                                                                                                       |
+| Items   | Destructive style, disabled, hidden                       | Possible                                         | `hidden` is a `MenuView` attribute.                                                                                                                                                     |
+| Items   | Sections and dividers                                     | Possible                                         | Android draws only the divider, with no section header.                                                                                                                                 |
+| Items   | Checkmark for a selected item                             | Possible                                         | `Toggle` in SwiftUI, `state: 'on'` in `MenuView`.                                                                                                                                       |
+| Items   | Submenus and nested menus                                 | Possible                                         |                                                                                                                                                                                         |
+| Items   | Picker inside a menu                                      | Possible                                         | SwiftUI only.                                                                                                                                                                           |
+| Items   | Row of icon buttons (`ControlGroup`)                      | Possible                                         | SwiftUI `Menu` only. No `MenuView` equivalent.                                                                                                                                          |
+| Items   | Per-item colour                                           | iOS: not possible. Android: possible             | iOS draws items with the system menu UI, which ignores colour. Compose `DropdownMenuItem` takes `elementColors` (text, icons), and selectable items take `colors`.                      |
+| Items   | A custom React Native view as an item                     | Not possible                                     | The docs list only Expo UI items: `Button`, `Toggle`, `Picker`, `Section`, `Divider`, menus.                                                                                            |
+| Trigger | Any React Native view                                     | Possible                                         | `RNHostView` in SwiftUI, direct children in `MenuView`. Our `Button` can be the trigger.                                                                                                |
+| Trigger | System button style (`glass`, `borderedProminent`)        | Possible                                         | iOS, through the `buttonStyle` modifier on `Menu`.                                                                                                                                      |
+| Trigger | Icon-only label                                           | Possible                                         | `labelStyle('iconOnly')`, iOS.                                                                                                                                                          |
+| Trigger | Tap runs an action, long press opens the menu             | Possible                                         | SwiftUI `Menu` `onPrimaryAction`. `MenuView` has no such prop.                                                                                                                          |
+| Trigger | Our own pressed state and haptic on a `Pressable` trigger | Not tried                                        | The Compose `DropdownMenu` takes a React Native trigger through `RNHostView`, with a `Pressable` handling the press. Only the drop-in `MenuView` wrapper claims the gesture on Android. |
+| Preview | Custom content above the menu                             | Possible                                         | `ContextMenu.Preview`, iOS only, long press only.                                                                                                                                       |
+| Popup   | Background, corner radius, shadow, font                   | iOS: not possible. Android: possible except font | iOS is system drawn, with no props in the docs. Compose `DropdownMenu` takes `color`, `cornerRadius` and `shadowElevation`. Font is not documented either way.                          |
+| Popup   | Open it from code                                         | iOS: not possible. Android: possible             | iOS has no API. Compose `DropdownMenu` is controlled by `expanded`, and the drop-in `MenuView` has `ref.show()`.                                                                        |
+| Popup   | Open and close callbacks                                  | iOS: not possible. Android: possible             | Not on iOS. Android has `onDismissRequest` on `DropdownMenu`, and `onOpenMenu` and `onCloseMenu` on `MenuView`.                                                                         |
+| Popup   | Dark mode follows the app theme                           | Not tried                                        | `MenuView` has `colorScheme` on Android only. For iOS, check `Host` `colorScheme`.                                                                                                      |
+| Popup   | Accessibility with VoiceOver and TalkBack                 | Not tried                                        | Also Dynamic Type and right-to-left.                                                                                                                                                    |
+| Popup   | Haptic on selecting an action                             | Not tried                                        | The system menu may already play one.                                                                                                                                                   |
 
 ### Cross-platform
 
@@ -367,28 +394,213 @@ appearance, but draws the platform's own control, so a token-styled trigger over
 Checked on the simulator: `MenuView` with our styled `View` as the trigger
 renders. Not checked: the popup opening, because the simulator cannot be tapped.
 
-Suggested shape for `ui-native`: a `Menu` that takes an `actions` array like
-`MenuView`, with our `Button` or `Input`-like trigger as children, so the spec's
-item list (not the SwiftUI tree) is the contract, and iOS-only extras (preview,
-control group, glass) stay behind a platform file.
+### Decided direction
 
-## Open questions
+`ui-native` gets a `Menu` that takes an `actions` array shaped like `MenuView`'s
+(`id`, `title`, `image`, `attributes`, `state`, `subactions`, `displayInline`),
+with our own control as the trigger. The item list, not the SwiftUI tree, is the
+contract, and it is what the native spec describes. iOS-only extras (preview,
+control group, glass trigger) live in a platform file and do not appear in the
+shared type.
 
-1. Should web-only classes stay in shared recipes and rely on Uniwind ignoring
-   them, or move into a web-only layer? A needs this answered first. 2. We
-   should move these into a web only layer.
-2. Free Uniwind or Pro? 3. Free
-3. Which components go first after `Button` and `Paragraph`? Atoms like `Link`,
-   `Input` and typography share cleanly. `Drawer`, `Table` and `ComboBox` are
-   mostly rewrites. 4. Migrate atoms, the `Drawer` we will create a native
-   bottom sheet (which will probably be shared with `Combobox`)
-4. How should `useComboBox` split into shared state and web-only DOM wiring? 5.
-   No keep the existing DOM hook in `retrojb/ui` and create a native one in
-   `@retrojb/ui-native`
-5. What should the `native` section of the spec contain, and should native
-   accessibility criteria use WCAG numbers or platform guidance? 6. It should
-   contain it's API signature differences, its accessibility criteria, if it
-   uses independent hooks or styling. Should use platform guidance first.
+### FAB
+
+The native `FAB` uses SwiftUI `Menu` on iOS. A tap runs the main action and a
+long press opens the menu, through `onPrimaryAction`. This differs from the web
+`FAB`, where menu mode opens the menu on a tap, so the difference belongs in the
+`native` section of `FABSpec.yaml`.
+
+`MenuView` cannot do this on its own: its props are `actions`, `children`,
+`onPressAction`, `shouldOpenOnLongPress` and a few more, with no primary action.
+It opens on a tap or on a long press, not both. So the FAB's iOS file calls the
+SwiftUI `Menu` directly, the same iOS-only route as the preview and glass
+extras.
+
+Android matches iOS, using the Compose primitives directly. The [Compose
+DropdownMenu][expo-ui-compose-dropdownmenu] is controlled by an `expanded` flag,
+so the FAB owns the state: a tap runs the main action, and a long press sets
+`expanded` to `true`. The docs give two ways to get the long press. One is a
+`combinedClickable` modifier with `onClick` and `onLongClick` on a Compose
+trigger ([Modifiers][expo-ui-compose-modifiers]), which is the documented
+"Long-press trigger" example. The other is our own React Native `FAB` as the
+trigger, wrapped in `RNHostView`, with a `Pressable` handling the press and long
+press. The second keeps the shared recipe, pressed state and haptic, and is the
+one to try first. The drop-in `MenuView` is not used for the FAB, because its
+wrapper claims the gesture; its docs point to the lower-level `DropdownMenu` for
+separate tap and long-press actions.
+
+The Android menu can also take more of our tokens than iOS: `color`,
+`cornerRadius` and `shadowElevation` on the popup, and `elementColors` on items.
+
+## ui-core and the native spec section
+
+Options A and C, built for the typography group. Written 2026-12-29.
+
+`@retrojb/ui-core` holds the `tv` instance and the typography recipes, in a tree
+that mirrors `packages/ui/src`. A core recipe contains only classes that mean
+the same on both renderers. The web `styles.ts` extends it with the browser-only
+ones (`tv({ extend })`), so a variant and its default are written once. The web
+class output for all 68 typography combinations and `dist/styles.css` were
+byte-identical before and after.
+
+A variant that only one renderer draws is still declared in the core, with an
+empty class (`measure`, `ordered`), so the props and defaults match. The spec's
+`native.api.differences` must then say what the other renderer does with it.
+
+Findings from running it on the iOS simulator:
+
+- `text-code` is `0.9em`, and Uniwind throws "Maximum call stack size exceeded"
+  when a `Text` uses it. `theme-native.css` sets `--text-code: 0.9rem`.
+- `--font-mono` starts with `ui-monospace`, which React Native does not know, so
+  code drew in the proportional font. `--font-mono: Menlo` fixes iOS. Android is
+  not set: an `@variant android` block around `@theme` compiled without error
+  but, as first written, the monospace font did not take effect on iOS, so it
+  was removed. Android needs its own check.
+- A nested `Text` draws the fill of inline `Code` but not its border, radius or
+  padding. This is recorded in `CodeSpec.yaml`.
+- `splitTextClasses` now also moves `font-*`, `leading-*`, `tracking-*` and text
+  decorations to the `Text`, because a `View` ignores them.
+- React Native's `role="heading"` has no level, so the native headings accept
+  `level` and ignore it.
+
+`check:native-contract` (in `packages/ui`) fails when the core recipe, the web
+recipe and the spec's `api.variants` disagree, when the core holds a
+browser-only class, when a variant with no core class is not explained, or when
+a spec lists a native component that is not exported. I broke a core recipe on
+purpose to confirm it fails. `CodeSnippet` is `planned` because its copy button
+needs a clipboard module.
+
+Not verified: VoiceOver and TalkBack behaviour, the largest accessibility text
+sizes, and anything on Android.
+
+### Actions group
+
+Written 2026-12-29. `Button` and `FAB` recipes moved to `@retrojb/ui-core`, with
+the web `hover:`, cursor, transition and focus-ring classes in the web layer.
+Web output for 608 variant combinations and `dist/styles.css` are unchanged. The
+`@retrojb/ui/recipes` subpath, which only existed for the prototype, was
+removed, and `check:recipes-entry` became `check:hooks-entry`. The history above
+still links to `packages/ui/src/recipes.ts`, which no longer exists.
+
+- The native `Button` now has 0 of 35 classes without a compiled style. It had 9
+  of 51 before, all of them the web-only `hover:` and `focus-visible:` ones.
+- Apple asks for a 44 pt hit region and Android for 48 dp, and the `sm` and `md`
+  heights are 32 and 40. The native `Button` adds a vertical `hitSlop` for both.
+  This is not measured on a device.
+- `Button`'s spec said `fullWidth` defaults to false while the recipe had no
+  default. The contract check found it, and the recipe now sets it.
+- `FAB`, `Menu` and `DropdownMenu` were `planned` here and are built in the next
+  section.
+
+### Menu and FAB
+
+Written 2026-12-29. Built on `@expo/ui` 58.2.1.
+
+- `Menu` is `MenuView` with an `actions` array of
+  `{ id, label, icon, intent, checked, disabled, hidden, actions, inline }`, and
+  one `onAction(id)`. `DropdownMenu` is a `Button` that opens a `Menu`, as on
+  the web. The popup is system drawn, so their specs have
+  `independence.styling: independent` and no core recipe. Decision 7 asked for
+  iOS-only extras in a platform file; none is needed yet, because `MenuView`
+  already splits by platform.
+- `FAB` has three modes. Action and toggle are a React Native `Pressable` on the
+  core recipe. Menu mode has one file per platform. `FABMenu.ios.tsx` is a
+  SwiftUI `Menu` with `onPrimaryAction` whose label is a React Native view
+  hosted through `RNHostView`, so the recipe still draws the button.
+  `FABMenu.android.tsx` is a controlled Compose `DropdownMenu` with a
+  `Pressable` trigger: `onPress` for the main action and `onLongPress` for the
+  menu. `FABMenu.tsx` is the `MenuView` fallback, where a tap opens the menu.
+- Icons use the universal `Icon` from `@expo/ui`: an SF Symbol name on iOS and
+  an XML drawable on Android. It is a SwiftUI or Compose view, so it needs a
+  `Host` and a colour value, read with `useCSSVariable` from the same token as
+  the text class. This settles the icon story for `Button`'s `startIcon` too,
+  which is not built.
+- Rendered on the iOS simulator: both menu triggers, an action FAB, a toggle
+  FAB, and an extended menu FAB hosted inside the SwiftUI `Menu`. The Android
+  files type-check and bundle.
+- Not verified: any tap or long press, the menu popups, whether the hosted FAB
+  face lets the SwiftUI `Menu` take the press, whether `Button`'s haptic and
+  pressed fill play inside `MenuView`, and everything on Android.
+- Android's menu has no checkmark and flattens nested actions, because it uses
+  `DropdownMenuItem` and not `DropdownMenuPopup`.
+- `FAB`'s core recipe gained `active:` fills. The generated stylesheet did not
+  change, because `Button` already emits the same classes.
+- The contract check now lets a spec declare
+  `independence.styling: independent`, which skips the recipe comparison and
+  keeps the file, export and import checks.
+
+### Alerts group
+
+Written 2026-12-30. The recipes for `InlineAlert`, `ToastAlert`, `ProgressBar`,
+`Skeleton` and `Banner`, and the tone map, moved to `@retrojb/ui-core`. Native
+components exist for all six alerts. The web class sets differ only where a core
+recipe says `flex-row` for a row, and `dist/styles.css` is byte-identical.
+
+- A bare `flex` is a row on the web and a column in React Native. The first
+  screenshot of `InlineAlert` showed the dismiss button under the text, so the
+  core recipes now write `flex-row` wherever a row is meant. The same happened
+  to the `Banner` toggle: `flex-row` on a `Pressable` was not applied, so the
+  row is a `View` inside it. The reason is not understood.
+- `ProgressBar`'s fill is `text-*` plus `bg-current` on the web. React Native
+  has no `currentColor`, so the native layer adds `bg-*` per tone.
+- `Skeleton` pulses its opacity, because there is no CSS gradient or keyframe.
+  The indeterminate bar, the pulse and the skeleton stop under Reduce Motion,
+  through `useReducedMotion`.
+- `BrowserAlert` is `Alert.alert` from React Native, so it is independent of any
+  recipe. The system draws it, and only `danger` shows, as a destructive button.
+- iOS has no live regions, so a string message is spoken with
+  `announceForAccessibility`. Android uses `accessibilityLiveRegion`.
+- `resolveProgress` and `formatPercent` are now shared code in the core, with
+  four unit tests.
+- Rendered on the iOS simulator in light and dark: four tones with dismiss
+  buttons, the banner, determinate and indeterminate bars, skeletons and a
+  toast.
+- Not verified: the announcements, the system alert, the pulse and the
+  indeterminate animation in motion, Reduce Motion, VoiceOver, TalkBack, and
+  everything on Android.
+
+## Decisions
+
+Answers to the questions this research raised, as given on 2026-12-29.
+
+| #   | Question                                                       | Decision                                                                                                                                                                               |
+| --- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Web-only classes in shared recipes: keep, or a web-only layer? | Move them into a web-only layer. Option A needs this first.                                                                                                                            |
+| 2   | Free Uniwind or Pro?                                           | Free.                                                                                                                                                                                  |
+| 3   | Which components go first?                                     | Migrate the atoms. `Drawer` becomes a native bottom sheet, probably shared with `ComboBox`.                                                                                            |
+| 4   | How should `useComboBox` split?                                | Keep the existing DOM hook in `@retrojb/ui` and write a native one in `@retrojb/ui-native`.                                                                                            |
+| 5   | What goes in the spec's `native` section?                      | API signature differences, accessibility criteria, and whether the component uses independent hooks or styling. Platform guidance comes first, WCAG second.                            |
+| 6   | Which colour should the bottom sheet surface use?              | `containerColor` uses the `surface-overlay` token from the theme.                                                                                                                      |
+| 7   | What shape should the native menu API take?                    | Follow `MenuView`: an `actions` array, with iOS-only extras in a platform file.                                                                                                        |
+| 8   | How do we handle what `ContextMenu` cannot customise?          | Track it. The [customisation tracker](#customisation-tracker) marks what is possible, not possible and not tried, for later iterations.                                                |
+| 9   | What opens on a FAB?                                           | SwiftUI `Menu` with `onPrimaryAction`: tap runs the main action, long press opens the menu. It goes into the native `FAB`.                                                             |
+| 10  | Select menus                                                   | A token-styled trigger over the shared `Menu`, with a checkmark on the selected action, rather than the universal `Picker`.                                                            |
+| 11  | How does the FAB behave on Android?                            | The same as iOS: a tap runs the main action and a long press opens the menu. It uses the Compose primitives directly (controlled `DropdownMenu` with our own trigger), not `MenuView`. |
+| 12  | Where do shared recipes live?                                  | `@retrojb/ui-core`, with the web `styles.ts` extending each recipe with browser-only classes. Typography is moved first.                                                               |
+
+## Still open
+
+1. **Reading the overlay colour for the sheet.** Decision 6 needs the
+   `surface-overlay` value in JavaScript for `containerColor`. `useCSSVariable`
+   is the documented route in Uniwind. Not built, and whether it returns a value
+   the sheet accepts in both themes is not checked.
+2. **FAB long press on Android.** Decision 11 settles the direction. What is
+   unchecked: whether a `Pressable`'s `onLongPress` inside `RNHostView` reaches
+   the controlled `DropdownMenu` (the docs show `onPress` there, and
+   `combinedClickable` on a Compose trigger), where the popup anchors under a
+   FAB pinned to a corner, and whether TalkBack announces the long-press action.
+3. **Native `Menu` type.** The exact `actions` type, how icons are named across
+   platforms (SF Symbol name on iOS, image source on Android), and whether the
+   trigger keeps our pressed state and haptic on Android.
+4. **The `native` section of the spec.** Decision 5 names the contents. The
+   schema change, and a CI check that native variant keys and defaults match the
+   web spec, are not written.
+5. **The tracker's "not tried" rows.** Dark mode in the popup, VoiceOver and
+   TalkBack, Dynamic Type, right-to-left, and a haptic on selecting an action.
+6. **Drawer mapping.** Whether `size` should choose the sheet's `snapPoints`,
+   and what iOS does for `dismissOnBackdropClick`.
+7. **Menus and sheets on Android** were not run. All Android notes in this
+   document come from the Expo docs.
 
 ---
 
@@ -413,6 +625,9 @@ updated: 2026-12-29
 - [Expo UI SwiftUI Menu][expo-ui-menu], read 2026-12-29
 - [Expo UI drop-in Menu][expo-ui-menu-dropin], read 2026-12-29
 - [Expo UI universal Picker][expo-ui-picker], read 2026-12-29
+- [Expo UI Compose DropdownMenu][expo-ui-compose-dropdownmenu], read 2026-12-29
+- [Expo UI Compose Modifiers][expo-ui-compose-modifiers], read 2026-12-29
+- [Expo UI Compose FloatingActionButton][expo-ui-compose-fab], read 2026-12-29
 - [Component spec schema][spec-schema]
 
 [uniwind-classes]: https://docs.uniwind.dev/class-names
@@ -435,5 +650,11 @@ updated: 2026-12-29
 [expo-ui-menu-dropin]:
   https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/menu/
 [expo-ui-picker]: https://docs.expo.dev/versions/latest/sdk/ui/universal/picker/
+[expo-ui-compose-dropdownmenu]:
+  https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/dropdownmenu/
+[expo-ui-compose-modifiers]:
+  https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/modifiers/
+[expo-ui-compose-fab]:
+  https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/floatingactionbutton/
 [ui-native]: ../../packages/ui-native
 [native-app]: ../../apps/retrojb-native-ui

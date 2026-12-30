@@ -1,16 +1,64 @@
 {
   "name": "@retrojb/ui-core",
-  "version": "0.0.0",
-  "description": "Core shared structure between ui and ui-native libraries",
+  "version": "0.6.0",
+  "description": "The renderer-neutral core of @retrojb/ui: the tailwind-variants recipes, their variant types and the tv instance, with no DOM, React or React Native import.",
   "keywords": [
+    "react",
     "react-native",
-    "ui"
+    "tailwind",
+    "design-system"
   ],
+  "type": "module",
   "license": "MIT",
   "author": "retrojb",
-  "type": "module",
-  "main": "index.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "homepage": "https://github.com/Retrojb/retrojb-mcps",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Retrojb/retrojb-mcps"
+  },
+  "bugs": {
+    "url": "https://github.com/Retrojb/retrojb-mcps",
+    "email": "jbaltes89@gmail.com"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsup",
+    "build:types": "tsc --emitDeclarationOnly",
+    "build:specifiers": "tsc-alias",
+    "dev": "tsup --watch",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit",
+    "check:pure": "node scripts/check-pure.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "tailwind-merge": "3.6.0",
+    "tailwind-variants": "3.3.1"
+  },
+  "devDependencies": {
+    "@retrojb/eslint-config": "*",
+    "@retrojb/typescript-config": "*",
+    "eslint": "^10.17.0",
+    "eslint-plugin-tsdoc": "0.5.4",
+    "tsc-alias": "1.9.4",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

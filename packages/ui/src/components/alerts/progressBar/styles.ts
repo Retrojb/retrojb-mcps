@@ -79,110 +79,41 @@
  * Slot names, top down: `root`, `header`, `label`, `value`, `track`,
  * `indicator`, `description`.
  */
+import { progressBarStyles as progressBarCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
-import type { AlertTone } from "../tone";
-
-/*
- * The fill colour per tone, set as `color` so `bg-current` and the reduced-
- * motion stripes (`currentColor`) both pick it up from one class. Ratios are
- * against the `--surface-base` track, light / dark, from `checkContrast`.
- *
- * The same tones as the alerts. See the note on `ALERT_TONE` in `../tone.ts`.
- */
-const PROGRESS_TONE = {
-  /** 8.82 / 9.72:1 */
-  info: { indicator: "text-accent" },
-  /** 8.99 / 9.77:1 */
-  success: { indicator: "text-success" },
-  /** 9.97 / 9.88:1 */
-  caution: { indicator: "text-caution" },
-  /** 8.91 / 9.00:1 */
-  danger: { indicator: "text-danger" },
-} as const satisfies Record<AlertTone, { indicator: string }>;
 
 const progressBarStyles = tv({
+  extend: progressBarCoreStyles,
   slots: {
-    root: "min-w-0 flex-col",
-    header: "flex min-w-0 items-baseline gap-(--space-2)",
-    // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    label: "min-w-0 text-foreground",
-    /*
-     * 6.25 / 6.62:1 on --background, 8.91 / 7.25:1 on --surface-base.
-     * `tabular-nums` so the readout does not jitter as the digits change, and
-     * `ms-auto` keeps it at the inline end when the label is hidden.
-     */
-    value: "ms-auto shrink-0 text-foreground-muted tabular-nums",
+    // Named again, with no class, so TypeScript knows them when the variants
+    // below give them classes: the child's `slots` type replaces the parent's.
+    header: "",
+    label: "",
+    // `tabular-nums` so the readout does not jitter as the digits change.
+    value: "tabular-nums",
     track: [
-      "relative box-border w-full overflow-hidden",
-      "rounded-control border border-border-strong bg-surface-base",
+      "box-border",
       "forced-colors:forced-color-adjust-none",
       "forced-colors:border-[CanvasText] forced-colors:bg-[Canvas]",
     ],
     indicator: [
-      "block h-full bg-current",
+      "bg-current",
       "forced-colors:forced-color-adjust-none forced-colors:text-[Highlight]",
     ],
-    // 6.25 / 6.62:1 on --background, 8.91 / 7.25:1 on --surface-base.
-    description: "m-0 text-body-sm text-foreground-muted",
   },
   variants: {
-    // Track 8 / 12 / 16px — see THICKNESS above.
-    size: {
-      sm: {
-        root: "gap-(--space-1)",
-        label: "text-label-sm",
-        value: "text-label-sm",
-        track: "h-2",
-      },
-      md: {
-        root: "gap-(--space-2)",
-        label: "text-label-md",
-        value: "text-label-md",
-        track: "h-3",
-      },
-      lg: {
-        root: "gap-(--space-2)",
-        label: "text-label-lg",
-        value: "text-label-lg",
-        track: "h-4",
-      },
-    },
-    tone: PROGRESS_TONE,
-    /*
-     * A block that fills its container by default. `false` gives the bar a
-     * 20rem inline size, capped at the container, for a bar that sits in a
-     * row beside other content; `rootClassName` sets any other width.
-     */
-    fullWidth: {
-      true: { root: "flex w-full" },
-      false: { root: "inline-flex w-xs max-w-full" },
-    },
     labelHidden: {
-      // Visually gone, still the bar's accessible name — as on `Input`.
       true: { label: "sr-only" },
     },
-    /** Computed: a visible readout is rendered. Not a caller prop. */
-    showValue: {
-      true: {},
-      false: {},
-    },
-    /** Computed from `value`. Not a caller prop. */
     indeterminate: {
-      /*
-       * The width is set inline from the value. Animating `inline-size`
-       * rather than a `scaleX` transform keeps the fill's end square and its
-       * stripes undistorted; it only lays out the indicator itself.
-       */
       false: {
         indicator:
           "transition-[inline-size] duration-300 ease-out motion-reduce:transition-none",
       },
       true: {
         indicator: [
-          "absolute inset-y-0 start-0 w-2/5",
           "[--retrojb-progress-direction:1] rtl:[--retrojb-progress-direction:-1]",
           "animate-progress-indeterminate",
-          // See INDETERMINATE, AND REDUCED MOTION above.
           "motion-reduce:animate-none motion-reduce:w-full motion-reduce:bg-transparent",
           "motion-reduce:bg-[image:repeating-linear-gradient(135deg,currentColor_0_4px,transparent_4px_8px)]",
         ],
@@ -190,26 +121,15 @@ const progressBarStyles = tv({
     },
   },
   compoundVariants: [
-    /*
-     * A hidden label with no readout leaves the header empty. Taking the
-     * header out of flow (it still holds the label, so the name survives)
-     * drops the gap it would otherwise leave above the track.
-     */
     {
       labelHidden: true,
       showValue: false,
       class: { header: "sr-only" },
     },
   ],
-  defaultVariants: {
-    size: "md",
-    tone: "info",
-    fullWidth: true,
-    labelHidden: false,
-    showValue: false,
-    indeterminate: false,
-  },
 });
 
 export { progressBarStyles };
-export type ProgressBarVariants = VariantProps<typeof progressBarStyles>;
+// Typed from the core recipe: `extend` with only some slots widens the variant
+// types to `string`, and the variants are the same.
+export type ProgressBarVariants = VariantProps<typeof progressBarCoreStyles>;

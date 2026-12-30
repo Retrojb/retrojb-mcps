@@ -69,6 +69,7 @@
  * Tailwind build" in `packages/ui/README.md`.
  */
 @source "../../../packages/ui/src";
+@source "../../../packages/ui-core/src";
 
 /*
  * What the site sets on top of the tokens.

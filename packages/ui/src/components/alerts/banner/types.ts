@@ -1,3 +1,4 @@
+import type { AlertLiveness } from "@retrojb/ui-core";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import type { BannerVariants } from "./styles";
@@ -10,7 +11,7 @@ import type { BannerVariants } from "./styles";
  *
  * @public
  */
-type BannerLiveness = "off" | "polite" | "assertive";
+type BannerLiveness = AlertLiveness;
 
 /**
  * The props of `Banner`. Native attributes pass through to the `<section>`.

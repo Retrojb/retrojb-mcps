@@ -9,10 +9,13 @@ import { type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
 
+import { ActionsLab } from "./ActionsLab";
+import { AlertsLab } from "./AlertsLab";
 import { DensityLab } from "./DensityLab";
 import { OverlayLab } from "./OverlayLab";
 import { Probe } from "./Probe";
 import { ShadowLab } from "./ShadowLab";
+import { TypographyLab } from "./TypographyLab";
 
 /**
  * `EXPO_PUBLIC_SECTION=shadows npm start` shows one section on its own. It is how
@@ -123,6 +126,24 @@ export const App = (): ReactElement => {
             <Paragraph size="sm" tone="muted">
               Small muted body text
             </Paragraph>
+          </Section>
+        )}
+
+        {show("alerts") && (
+          <Section title="Alerts">
+            <AlertsLab />
+          </Section>
+        )}
+
+        {show("actions") && (
+          <Section title="Menu and FAB">
+            <ActionsLab />
+          </Section>
+        )}
+
+        {show("typography") && (
+          <Section title="Typography">
+            <TypographyLab />
           </Section>
         )}
 

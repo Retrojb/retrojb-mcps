@@ -1,3 +1,4 @@
+import { bannerStyles as bannerCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
 
 /** The package-wide focus indicator, drawn inward: the bar is full width. */
@@ -35,41 +36,27 @@ const FOCUS_RING =
  * @public
  */
 const bannerStyles = tv({
+  extend: bannerCoreStyles,
   slots: {
     /*
-     * The bar. Full width, the overlay-free `--surface-base` fill, and a 4px
-     * tone edge along the bottom, the side that faces the page. The fill is
-     * 1.42 / 1.09:1 against `--background`, so the edge carries the bar's
-     * boundary (1.4.11); every tone colour clears 3:1 against it.
-     *
-     * `box-border` so `w-full` includes the padding.
+     * `box-border` so `w-full` includes the padding, and `border-solid` because
+     * there is no preflight.
      */
-    root: [
-      "box-border w-full",
-      "border-0 border-b-4 border-solid",
-      "bg-surface-base text-foreground",
-    ],
-
-    row: "flex items-start gap-(--space-3) px-(--space-4) py-(--space-3)",
-    icon: "mt-(--space-1) shrink-0",
-    content: "flex min-w-0 flex-1 flex-col gap-(--space-1)",
-
-    heading: "m-0 text-label-lg text-foreground",
+    root: "box-border border-solid",
 
     /*
-     * The disclosure button, below `md` only. 48px tall and the full width of
-     * the text column, so it clears 2.5.8 and 2.5.5; `min-h` lets 1.4.12
-     * text spacing grow it. Pulled out by its own padding so the text lines
-     * up with the body, which keeps its column. Pulled out sideways only, so
-     * the gap above the body stays.
+     * The disclosure button, below `md` only. The full width of the text column;
+     * `min-h` lets 1.4.12 text spacing grow it. Pulled out by its own padding so
+     * the text lines up with the body, which keeps its column. Pulled out
+     * sideways only, so the gap above the body stays.
      */
     toggle: [
       // The reset first: tailwind-merge keeps the last margin class, so the
       // negative margins below have to come after `m-0`.
       "m-0 appearance-none border-0 bg-transparent [font-family:inherit]",
-      "group/toggle box-border flex w-[calc(100%+var(--space-2)*2)] min-h-(--control-height-lg)",
-      "-mx-(--space-2) items-center justify-between gap-(--space-3) px-(--space-2)",
-      "cursor-pointer rounded-control text-start text-label-lg text-foreground",
+      "group/toggle box-border flex w-[calc(100%+var(--space-2)*2)]",
+      "-mx-(--space-2) px-(--space-2)",
+      "cursor-pointer text-start",
       "hover:bg-surface-raised-1 transition-colors motion-reduce:transition-none",
       FOCUS_RING,
       "md:hidden",
@@ -77,45 +64,19 @@ const bannerStyles = tv({
     // The heading as plain text, from `md` up.
     title: "max-md:hidden",
 
-    /*
-     * Points down when closed, up when open: the visible state beside
-     * `aria-expanded`. `--foreground-muted`, 6.25–9.55 / 5.67–7.68:1 (1.4.11).
-     */
+    // Points down when closed, up when open: the visible state beside `aria-expanded`.
     chevron: [
-      "shrink-0 text-foreground-muted",
       "transition-transform motion-reduce:transition-none",
       "group-aria-expanded/toggle:rotate-180",
     ],
 
     // Hidden below `md` until opened; always shown from `md`.
-    body: [
-      "m-0 text-body-md text-foreground",
-      "max-md:data-[open=false]:hidden",
-    ],
+    body: "max-md:data-[open=false]:hidden",
 
     toneLabel: "sr-only",
-
-    // `Button` draws it; this only keeps it in the top row.
-    dismiss: "-my-(--space-1) shrink-0",
   },
 
   variants: {
-    /*
-     * The bottom edge, measured against `--surface-base`, light / dark. All
-     * clear 3:1. The icon and the hidden tone word say the tone too, so the
-     * edge colour is never the only cue (1.4.1).
-     */
-    tone: {
-      /** 8.82 / 9.72:1 */
-      info: { root: "border-b-accent" },
-      /** 8.99 / 9.77:1 */
-      success: { root: "border-b-success" },
-      /** 9.97 / 9.88:1 */
-      caution: { root: "border-b-caution" },
-      /** 8.91 / 9.00:1 */
-      danger: { root: "border-b-danger" },
-    },
-
     /*
      * Pinned to the top of the viewport. `z-40`, the package's value for a
      * sticky bar, under the dialogs' `z-50`. `AppHeader` with `sticky` reads
@@ -124,13 +85,7 @@ const bannerStyles = tv({
      */
     sticky: {
       true: { root: "sticky top-0 z-40" },
-      false: {},
     },
-  },
-
-  defaultVariants: {
-    tone: "info",
-    sticky: true,
   },
 });
 

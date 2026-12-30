@@ -28,65 +28,20 @@
  * with no padding.
  */
 
+import { inlineAlertStyles as inlineAlertCoreStyles } from "@retrojb/ui-core";
 import { tv, type VariantProps } from "../../../lib/tv";
-import { ALERT_DISMISS, ALERT_SURFACE, toneVariants } from "../tone";
+import { ALERT_DISMISS_WEB } from "../tone";
 
 const inlineAlertStyles = tv({
+  extend: inlineAlertCoreStyles,
   slots: {
-    /*
-     * The live region, and deliberately styleless.
-     *
-     * This element is always rendered, even with no message in it, and that is the
-     * whole reason it is a separate slot from `box`. A screen reader announces
-     * changes *inside* a region it was already tracking — insert the region and its
-     * content in the same commit and most engines announce nothing. Keeping this
-     * wrapper mounted is what makes the announcement work when the message arrives.
-     * See the long note in `InlineAlert.tsx`.
-     */
-    root: "",
-
-    /** The visible alert. Tone supplies the inline-start edge colour. */
-    box: [...ALERT_SURFACE, "flex items-start justify-between"],
-
-    content: "flex min-w-0 flex-col",
-
-    /*
-     * The tone, as words.
-     *
-     * "Note" / "Success" / "Caution" / "Error" is text, so the tone survives greyscale, colour
-     * blindness, and a forced-colors mode that discards the bar (WCAG 1.4.1). The
-     * colour here is reinforcement and never the signal.
-     */
-    // Size and weight come from the `title-*` type role in `size`.
-    label: "",
-
-    message: "min-w-0",
-
-    dismiss: ALERT_DISMISS,
-  },
-
-  variants: {
-    tone: toneVariants("box", "label"),
-
-    size: {
-      sm: {
-        box: "gap-(--space-2) p-(--space-3) text-body-sm",
-        content: "gap-(--space-1)",
-        label: "text-title-sm",
-      },
-      md: {
-        box: "gap-(--space-3) p-(--space-4) text-body-sm",
-        content: "gap-(--space-1)",
-        label: "text-title-md",
-      },
-    },
-  },
-
-  defaultVariants: {
-    tone: "info",
-    size: "md",
+    // The cursor, hover colour, transition and focus ring; the size and colour
+    // are in the core recipe.
+    dismiss: ALERT_DISMISS_WEB,
   },
 });
 
 export { inlineAlertStyles };
-export type InlineAlertVariants = VariantProps<typeof inlineAlertStyles>;
+// Typed from the core recipe: `extend` with only some slots widens the variant
+// types to `string`, and the variants are the same.
+export type InlineAlertVariants = VariantProps<typeof inlineAlertCoreStyles>;

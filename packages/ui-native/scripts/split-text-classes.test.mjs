@@ -29,3 +29,23 @@ test("tolerates empty input and repeated whitespace", () => {
     text: "text-b",
   });
 });
+
+test("moves font, leading, tracking and decoration utilities to the text side", () => {
+  assert.deepEqual(
+    splitTextClasses("m-0 font-mono text-code italic leading-6 tracking-wide"),
+    {
+      box: "m-0",
+      text: "font-mono text-code italic leading-6 tracking-wide",
+    },
+  );
+});
+
+test("does not mistake a layout utility that starts like a text one", () => {
+  assert.deepEqual(
+    splitTextClasses("font-display-box flex-1 underline-offset-2"),
+    {
+      box: "flex-1 underline-offset-2",
+      text: "font-display-box",
+    },
+  );
+});

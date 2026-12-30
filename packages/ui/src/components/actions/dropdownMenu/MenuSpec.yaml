@@ -186,3 +186,108 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      iOS draws menus with the system menu UI. It ignores item colour,
+      background, radius and font, so the native menu follows the system look
+      and this library styles only the trigger. iOS has no API to open the menu
+      from code or to observe it opening.
+    android: >-
+      Compose DropdownMenu takes a container colour, corner radius, shadow
+      elevation and per-item colours, so the popup can match the tokens.
+      MenuView does not expose them yet, so for now the Android popup is the
+      system default as well.
+    sources:
+      - https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/dropdownmenu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/swift-ui/menu/
+      - https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/menu/
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    component: packages/ui-native/src/components/actions/dropdownMenu/Menu.tsx
+    types: packages/ui-native/src/components/actions/dropdownMenu/types.ts
+  api:
+    extends: MenuComponentProps
+    differences:
+      - prop: children
+        kind: different
+        web:
+          "MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuGroup and
+          MenuSeparator"
+        native: "the trigger; the entries are the actions array"
+        note: >-
+          The system draws the popup and takes no React children inside it.
+      - prop: actions
+        kind: added
+        web: "not applicable"
+        native:
+          "an array of entries with id, label, icon, intent, checked, disabled,
+          hidden and nested actions"
+        note: >-
+          Replaces the item parts. A checkbox or radio is an entry with checked.
+          A group is an entry with nested actions and inline. A separator has no
+          counterpart: inline groups are divided by the system.
+      - prop: onAction
+        kind: added
+        web: "each item has onSelect"
+        native: "one callback that receives the entry id"
+        note: >-
+          MenuView reports the chosen entry once, by id.
+      - prop: shortcut
+        kind: omitted
+        web: "a visual key hint on an item"
+        native: "not accepted"
+        note: >-
+          A phone has no keyboard hint to show.
+      - prop: href
+        kind: omitted
+        web: "makes an item a link"
+        native: "not accepted"
+        note: >-
+          Handle navigation in onAction.
+      - prop: keepOpen
+        kind: omitted
+        web: "keeps the menu open after an item"
+        native: "not accepted"
+        note: >-
+          The system closes the menu after every choice.
+      - prop: density
+        kind: no-effect
+        web: "comfortable makes items taller"
+        native: "not accepted"
+        note: >-
+          The system sets item height and text size.
+      - prop: label
+        kind: different
+        web: "names the menu"
+        native: "title, a heading shown on iOS only"
+        note: >-
+          The trigger names the menu on a phone.
+      - prop: openOnLongPress
+        kind: added
+        web: "not applicable"
+        native: "opens the menu on a long press, not a tap"
+        note: >-
+          MenuView opens on one or the other.
+  accessibility:
+    screenReaders: >-
+      The system menu. VoiceOver and TalkBack read each entry's label and its
+      checked and disabled state.
+    criteria:
+      - "4.1.2 Name, Role, Value: the system menu supplies the roles, and each
+        entry's label, checked and disabled state. Not yet tested with VoiceOver
+        or TalkBack."
+      - "1.4.3 Contrast: system drawn, so the platform's own colours apply. Not
+        measured."
+      - "2.5.8 Target Size (Minimum): the system sets the entry height."
+  independence:
+    styling: independent
+    hooks: none
+    notes:
+      - "There is no shared recipe: the popup is system drawn, so there is
+        nothing for @retrojb/ui-core to hold."
+      - "Research decision 7 asked for iOS-only extras in a platform file.
+        MenuView already splits by platform, so none is needed yet; one is added
+        when an iOS-only prop is."

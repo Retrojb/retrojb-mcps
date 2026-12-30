@@ -138,6 +138,12 @@
             "type": ["string", "number", "boolean"]
           }
         },
+        "computedVariants": {
+          "description": "Recipe variants the component computes, so a caller cannot pass them (ProgressBar's indeterminate). They stay out of `variants`; the native contract check leaves them out of the comparison.",
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
         "parts": {
           "description": "Props for each compound part, keyed by the part's export name.",
           "type": "object",
@@ -258,6 +264,205 @@
           "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
         }
       }
+    },
+    "native": {
+      "description": "How the component is built for React Native in @retrojb/ui-native. Absent until someone has looked at it. The platform guidance comes first on purpose: decide what iOS and Android expect before deciding what the component does. The variants and defaults are not restated here. They are the web spec's `api.variants`, and `npm run check:native-contract` fails when the recipe in @retrojb/ui-core, the web recipe and the web spec disagree.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platformGuidance", "status"],
+      "properties": {
+        "platformGuidance": {
+          "description": "What each platform's own design guidance says about this component, and what the native component does about it. Read and written before the component is.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ios", "android"],
+          "properties": {
+            "ios": {
+              "type": "string",
+              "minLength": 1
+            },
+            "android": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sources": {
+              "description": "Where the guidance was read, as URLs.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "status": {
+          "description": "`shipped`: exported from @retrojb/ui-native. `planned`: wanted, not built; `reason` says what is in the way. `not-applicable`: the platform has no counterpart, or the web component is a layout detail React Native does not need.",
+          "enum": ["shipped", "planned", "not-applicable"]
+        },
+        "reason": {
+          "description": "Why a component is planned but not built, or not applicable.",
+          "type": "string",
+          "minLength": 1
+        },
+        "files": {
+          "description": "Repo-relative paths, or null where the file does not exist. `core` is the shared recipe in @retrojb/ui-core and `component` the native component.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "core": {
+              "$ref": "#/$defs/pathOrNull"
+            },
+            "component": {
+              "$ref": "#/$defs/pathOrNull"
+            },
+            "styles": {
+              "description": "The native-only layer of the recipe, when the component has one.",
+              "$ref": "#/$defs/pathOrNull"
+            },
+            "types": {
+              "$ref": "#/$defs/pathOrNull"
+            }
+          }
+        },
+        "recipe": {
+          "description": "The name of the style function in the `core` file and in the web `styles` file, which the contract check compares. Required unless `independence.styling` is `independent`.",
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*Styles?$"
+        },
+        "api": {
+          "description": "Differences from the web API. Anything not listed here is the same prop with the same type.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "extends": {
+              "description": "The React Native props type the component spreads, e.g. TextProps.",
+              "type": "string"
+            },
+            "differences": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["prop", "kind", "note"],
+                "properties": {
+                  "prop": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "description": "`no-effect`: accepted so call sites port, and does nothing here. It must be a web variant. `omitted`: not accepted. `added`: native only. `different`: the same name with another meaning or type.",
+                    "enum": ["no-effect", "omitted", "added", "different"]
+                  },
+                  "web": {
+                    "type": "string"
+                  },
+                  "native": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "accessibility": {
+          "description": "What the native component does for assistive technology, against the criteria that apply on a phone.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "description": "The React Native `role` prop, or none when text is read as text.",
+              "type": "string"
+            },
+            "screenReaders": {
+              "description": "What VoiceOver and TalkBack do with it.",
+              "type": "string"
+            },
+            "criteria": {
+              "description": "WCAG 2.2 criteria, plus platform ones such as Dynamic Type, each with how it is met.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "independence": {
+          "description": "What is shared with the web component and what is not.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["styling", "hooks"],
+          "properties": {
+            "styling": {
+              "description": "`shared`: the native component uses the core recipe as it is. `shared-with-layers`: core recipe plus a web layer and a native layer. `independent`: no shared recipe.",
+              "enum": ["shared", "shared-with-layers", "independent"]
+            },
+            "hooks": {
+              "description": "`none`: the component uses no hook. `shared`: the same hook from @retrojb/ui/hooks. `independent`: a native hook beside the web one.",
+              "enum": ["none", "shared", "independent"]
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "shipped"
+              }
+            }
+          },
+          "then": {
+            "required": ["files", "independence"],
+            "properties": {
+              "files": {
+                "type": "object",
+                "required": ["component"],
+                "properties": {
+                  "core": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  }
+                }
+              },
+              "independence": {}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": ["planned", "not-applicable"]
+              }
+            }
+          },
+          "then": {
+            "required": ["reason"],
+            "properties": { "reason": {} }
+          }
+        }
+      ]
     }
   },
   "allOf": [
