@@ -1,0 +1,16 @@
+{
+  "name": "@retrojb/ui-core",
+  "version": "0.0.0",
+  "description": "Core shared structure between ui and ui-native libraries",
+  "keywords": [
+    "react-native",
+    "ui"
+  ],
+  "license": "MIT",
+  "author": "retrojb",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

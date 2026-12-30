@@ -1,0 +1,16 @@
+{
+  "extends": "@retrojb/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // No DOM: reaching for `document` here is a compile error, which is the point.
+    "lib": ["ES2023"],
+    "types": ["react"],
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src", "uniwind-types.d.ts"]
+}

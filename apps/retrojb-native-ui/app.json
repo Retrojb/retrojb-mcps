@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "retrojb-native-ui",
+    "slug": "retrojb-native-ui",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.retrojb.nativeui" },
+    "android": { "package": "dev.retrojb.nativeui" }
+  }
+}

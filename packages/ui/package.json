@@ -34,6 +34,7 @@
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "check:specs": "node scripts/check-component-specs.mjs",
+    "check:recipes-entry": "node scripts/check-recipes-entry.mjs",
     "check:spec-changesets": "node scripts/check-component-changesets.mjs",
     "prepublishOnly": "npm run build"
   },
@@ -70,8 +71,8 @@
     "ajv": "8.20.0",
     "eslint": "^10.17.0",
     "eslint-plugin-tsdoc": "0.5.4",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "4.3.3",
     "tsc-alias": "1.9.4",
     "typescript": "6.0.3",
@@ -111,10 +112,16 @@
     },
     "./hooks": {
       "types": "./dist/hooks/index.d.ts",
-      "module": "./dist/hooks/index.js"
+      "default": "./dist/hooks/index.js"
+    },
+    "./recipes": {
+      "types": "./dist/recipes.d.ts",
+      "default": "./dist/recipes.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./theme.css": "./src/styles/theme.css"
+    "./theme.css": "./src/styles/theme.css",
+    "./theme-tokens.css": "./src/styles/theme-tokens.css",
+    "./theme-native.css": "./src/styles/theme-native.css"
   },
   "engines": {
     "node": ">=24"

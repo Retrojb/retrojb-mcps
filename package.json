@@ -24,6 +24,7 @@
     "publish": "turbo run publish",
     "start:docs": "npm run start --workspace=@retrojb/docs",
     "start:storybook": "npm run storybook --workspace=@retrojb/retrojb-storybook",
+    "start:native": "npm run start --workspace=@retrojb/retrojb-native-ui",
     "check-types": "turbo run check-types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

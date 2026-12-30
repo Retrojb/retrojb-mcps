@@ -29,6 +29,8 @@
     "./index.css": "./dist/index.css",
     "./light.css": "./dist/light.css",
     "./dark.css": "./dist/dark.css",
+    "./native.css": "./dist/native.css",
+    "./density.json": "./dist/density.json",
     "./src/*": "./src/*"
   },
   "scripts": {

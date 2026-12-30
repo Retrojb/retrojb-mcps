@@ -1,0 +1,18 @@
+/*
+ * Uniwind entry. UNVERIFIED beyond artifact generation: nothing here has been
+ * bundled by Metro yet (see README, "What is not verified").
+ */
+@import "tailwindcss";
+@import "uniwind";
+
+/*
+ * Tokens. `@retrojb/ui/theme.css` is the web theme, `@theme` block included.
+ * Whether Uniwind accepts all of it (the `--space-*` scale referenced as
+ * `p-(--space-4)`, `data-density`, `data-surface`) is the first thing to check
+ * on a device.
+ */
+@import "@retrojb/ui/theme.css";
+
+/* The recipes live in dist, which Tailwind does not scan by default. */
+@source "../../node_modules/@retrojb/ui/dist";
+@source "./src";

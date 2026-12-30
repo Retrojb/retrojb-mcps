@@ -1,0 +1,36 @@
+{
+  "name": "@retrojb/retrojb-native-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Expo app for trying @retrojb/ui-native and its Uniwind configuration on a device or simulator.",
+  "license": "MIT",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "web": "expo start --web",
+    "check-types": "tsc --noEmit",
+    "export:ios": "expo export --platform ios --output-dir temp/export-ios",
+    "export:android": "expo export --platform android --output-dir temp/export-android",
+    "doctor": "expo-doctor",
+    "check:bundle": "node scripts/check-bundle.mjs"
+  },
+  "dependencies": {
+    "@expo/ui": "~58.2.1",
+    "@retrojb/ui": "*",
+    "@retrojb/ui-native": "*",
+    "expo": "~58.1.5",
+    "expo-haptics": "~58.0.8",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.1",
+    "react-native": "0.88.2",
+    "tailwindcss": "4.3.3",
+    "uniwind": "1.14.1"
+  },
+  "devDependencies": {
+    "@retrojb/typescript-config": "*",
+    "@types/react": "19.2.18",
+    "typescript": "6.0.3"
+  }
+}

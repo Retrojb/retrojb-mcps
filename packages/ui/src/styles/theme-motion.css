@@ -1,0 +1,59 @@
+/*
+ * Web-only motion: the `animate-*` utilities and the `@keyframes` behind them.
+ *
+ * Split from `theme-tokens.css` so a renderer with no CSS animations can import
+ * the tokens without it. React Native's Uniwind rejects the percentage `calc()`
+ * in the progress keyframes (`Invalid calc, you can't mix % with other units`).
+ * `theme.css` imports both, so web apps are unchanged.
+ */
+
+@theme static {
+  /*
+   * `animate-progress-indeterminate` — the sliding segment of an indeterminate
+   * `ProgressBar`.
+   *
+   * Here rather than in `styles.ts` because `@keyframes` is an at-rule, which
+   * a utility class cannot hold. Registered in `@theme` so it is a real
+   * utility in apps that run their own Tailwind build on this file, not only
+   * in `dist/styles.css`.
+   *
+   * The segment is 40% of the track, so it starts one own-width before the
+   * inline start (-100%) and ends one track-width later (250%), fully clear of
+   * both ends. `--retrojb-progress-direction` is `-1` under `dir="rtl"`, which
+   * mirrors the physical `translateX`. One pass every 1.8s, eased: a movement,
+   * never a flash (2.3.1). `ProgressBar` replaces it with a still pattern under
+   * `prefers-reduced-motion: reduce` (2.3.3).
+   */
+  --animate-progress-indeterminate: retrojb-progress-indeterminate 1.8s
+    ease-in-out infinite;
+
+  @keyframes retrojb-progress-indeterminate {
+    from {
+      transform: translateX(calc(-100% * var(--retrojb-progress-direction, 1)));
+    }
+    to {
+      transform: translateX(calc(250% * var(--retrojb-progress-direction, 1)));
+    }
+  }
+
+  /*
+   * `animate-skeleton-shimmer` — the sheen across a `Skeleton` placeholder.
+   *
+   * The placeholder's background is a 135deg gradient, so the light band runs
+   * from the top left to the bottom right, and the gradient is three times the
+   * element's size. Moving `background-position` from the top left corner to
+   * the bottom right one carries the band diagonally across. 1.6s, eased, and
+   * low contrast: a movement, never a flash (2.3.1). `Skeleton` drops it under
+   * `prefers-reduced-motion: reduce`, leaving a solid fill (2.3.3).
+   */
+  --animate-skeleton-shimmer: retrojb-skeleton-shimmer 1.6s ease-in-out infinite;
+
+  @keyframes retrojb-skeleton-shimmer {
+    from {
+      background-position: 100% 100%;
+    }
+    to {
+      background-position: 0% 0%;
+    }
+  }
+}

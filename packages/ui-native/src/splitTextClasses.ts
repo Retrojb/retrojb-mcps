@@ -1,0 +1,36 @@
+/**
+ * Splits a recipe's class string into the classes that style text and the ones
+ * that style the box.
+ *
+ * React Native has no style inheritance: a `text-*` class on a `Pressable` does
+ * nothing, because the colour, size and weight have to be on the `Text` that
+ * draws the label. The web recipes put `text-accent-foreground` and
+ * `text-label-md` on the same element as `bg-accent` and `h-(--control-height-md)`
+ * because the DOM cascades. This is the one place the two models disagree for
+ * `Button`, so the native component splits the string rather than carrying a
+ * second recipe.
+ *
+ * A class counts as text when its utility, after any variants such as `dark:` or
+ * `disabled:`, starts with `text-`. That includes the type roles
+ * (`text-label-md`) and the colours (`text-foreground`).
+ *
+ * @example
+ * ```ts
+ * splitTextClasses("h-(--control-height-md) bg-accent text-label-md");
+ * // { box: "h-(--control-height-md) bg-accent", text: "text-label-md" }
+ * ```
+ *
+ * @public
+ */
+export const splitTextClasses = (
+  classes: string,
+): { readonly box: string; readonly text: string } => {
+  const box: string[] = [];
+  const text: string[] = [];
+  for (const token of classes.split(/\s+/).filter(Boolean)) {
+    // Split on the last `:` outside brackets so `[&:hover]:x` is not cut early.
+    const utility = token.slice(token.lastIndexOf(":") + 1);
+    (utility.startsWith("text-") ? text : box).push(token);
+  }
+  return { box: box.join(" "), text: text.join(" ") };
+};

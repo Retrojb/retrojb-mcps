@@ -11,6 +11,9 @@
  *                   setting by default, `data-theme` on `<html>` to force one.
  *   dist/light.css  light only, for an app that ships one theme
  *   dist/dark.css   dark only, light values overlaid with `src/dark.css`
+ *   dist/native.css both themes for React Native (Uniwind), as `@variant` blocks
+ *   dist/density.json the three `--space-*` scales as pixel numbers, for apps
+ *                   that set density at runtime (React Native)
  *
  * WHY `light-dark()` AND NOT A DARK BLOCK
  *
@@ -31,6 +34,15 @@
  * is a colour, and the build refuses a dark override whose light value is not
  * a literal colour, so a non-colour token cannot slip into a `light-dark()`
  * pair and invalidate itself.
+ *
+ * WHY `native.css` EXISTS
+ *
+ * Uniwind compiles CSS to React Native styles at build time and cannot evaluate
+ * `light-dark()`: every themed colour fails with "Failed to convert color" and
+ * is emitted as `#000000`. It selects a theme with `@variant light` and
+ * `@variant dark` inside `:root` instead, so `native.css` writes each themed
+ * colour once per variant. Same sources, same values, different syntax. It has
+ * no `color-scheme` and no density blocks (`[data-density]` is a DOM selector).
  *
  * Run with `node build.mjs`, or `node build.mjs --watch` while editing.
  */
@@ -116,6 +128,39 @@ ${block(comfort)}
   return source + comfortBlock;
 }
 
+/**
+ * The three `--space-*` scales as numbers of pixels, keyed by density. Uniwind's
+ * `updateCSSVariables` takes numbers, and a `rem` string would be read as a
+ * different unit, so the conversion happens here, once, with the 16px root
+ * size the web uses.
+ *
+ * @param {string} base
+ * @returns {Record<string, Record<string, number>>}
+ */
+function densityValues(base) {
+  const source = readFileSync(join(SRC, "density.css"), "utf8");
+  const px = (value) => {
+    const match = /^(-?[\d.]+)rem$/.exec(value);
+    if (!match) throw new Error(`Density value ${value} is not in rem.`);
+    return Number(match[1]) * 16;
+  };
+  const scale = (decls) =>
+    Object.fromEntries(
+      [...decls]
+        .filter(([name]) => name.startsWith("--space-"))
+        .map(([name, value]) => [name, px(value)]),
+    );
+  const block = (density) => {
+    const at = source.indexOf(`[data-density="${density}"]`);
+    return declarations(source.slice(at, source.indexOf("}", at)));
+  };
+  return {
+    comfort: scale(declarations(base)),
+    compact: scale(block("compact")),
+    spacious: scale(block("spacious")),
+  };
+}
+
 function build() {
   const base = readFileSync(join(SRC, "base.css"), "utf8");
   const density = densityCss(base);
@@ -184,6 +229,30 @@ ${block(both)}
 }
 `;
 
+  const themed = new Map([...light].filter(([name]) => dark.has(name)));
+  const unthemed = new Map([...light].filter(([name]) => !dark.has(name)));
+  const native = `${HEADER("both themes, for React Native (Uniwind)")}
+${base}
+/*
+ * Colour: ramps and semantic tokens. Sources: src/light.css, src/dark.css.
+ * Tokens that are the same in both themes sit directly in \`:root\`; the ones
+ * that differ are written once per \`@variant\`.
+ */
+@layer theme {
+  :root {
+${block(unthemed)}
+
+    @variant light {
+${block(themed, "      ")}
+    }
+
+    @variant dark {
+${block(new Map([...themed.keys()].map((name) => [name, dark.get(name)])), "      ")}
+    }
+  }
+}
+`;
+
   const pinned = (scheme, decls) => `${HEADER(`${scheme} theme only`)}
 ${base}
 ${density}
@@ -198,6 +267,11 @@ ${block(decls)}
 
   mkdirSync(DIST, { recursive: true });
   writeFileSync(join(DIST, "index.css"), index);
+  writeFileSync(join(DIST, "native.css"), native);
+  writeFileSync(
+    join(DIST, "density.json"),
+    `${JSON.stringify(densityValues(base), null, 2)}\n`,
+  );
   writeFileSync(join(DIST, "light.css"), pinned("light", light));
   writeFileSync(
     join(DIST, "dark.css"),

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "uniwind";
+
+/*
+ * Tokens, then the Tailwind theme that maps them to utilities.
+ *
+ * `native.css` rather than the package root: the root uses `light-dark()`,
+ * which Uniwind cannot convert (every colour becomes #000000). `native.css`
+ * writes the same values as `@variant light` and `@variant dark` blocks.
+ *
+ * `theme-tokens.css` rather than `theme.css`: the latter also carries web
+ * keyframes whose percentage `calc()` Uniwind rejects.
+ *
+ * `theme-native.css` last: it replaces the shadow roles, which do not compile
+ * to a valid `boxShadow` with their web fallbacks.
+ */
+@import "@retrojb/tokens/native.css";
+@import "@retrojb/ui/theme-tokens.css";
+@import "@retrojb/ui/theme-native.css";
+
+/*
+ * Class names Tailwind should generate styles for.
+ *
+ * The recipes are listed one by one rather than scanning `packages/ui/dist`.
+ * The whole directory also holds web-only recipes (modal, drawer, toast) with
+ * classes such as `w-[calc(100%-2rem)]`, and Uniwind rejects a `calc()` that
+ * mixes a percentage with another unit. Add a line here when a native component
+ * starts using another recipe.
+ */
+@source "../../../packages/ui/dist/components/actions/Button/styles.js";
+@source "../../../packages/ui/dist/components/typography/body/paragraph/styles.js";
+@source "../../../packages/ui-native/src";
+@source "./";

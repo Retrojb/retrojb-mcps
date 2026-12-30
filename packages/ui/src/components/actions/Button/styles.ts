@@ -58,20 +58,32 @@ const buttonStyle = tv({
   ],
 
   variants: {
+    /*
+     * Every intent repeats its `hover:` fill as `active:`. `hover` has no
+     * meaning on a touch screen, and React Native has no hover at all, so
+     * without `active:` a pressed button on a phone shows no change. The two
+     * use the same fill, which keeps every pairing the contrast gate has
+     * already measured. On the web `active:` also gives touch and keyboard
+     * (Space or Enter held down) users the feedback a mouse user gets from
+     * hover. Uniwind maps `active:` to a `Pressable`'s pressed state.
+     */
     intent: {
       // 5.98:1 white on --accent in light, 8.81:1 dark text on the dark-mode
       // accent. Every pairing here is gated by `check:contrast` in apps/docs.
-      primary: "bg-accent text-accent-foreground hover:bg-accent-hover",
+      primary:
+        "bg-accent text-accent-foreground hover:bg-accent-hover active:bg-accent-hover",
 
       // `border-border-strong` rather than `border-border`: at 4.26:1 it is the
       // only one of the two that clears 1.4.11 as a control boundary, and the
       // boundary is what makes this readable as a button at all.
       secondary:
-        "border-border-strong bg-surface-base text-foreground hover:bg-surface-raised-1",
+        "border-border-strong bg-surface-base text-foreground hover:bg-surface-raised-1 active:bg-surface-raised-1",
 
-      ghost: "bg-transparent text-accent-text hover:bg-surface-base",
+      ghost:
+        "bg-transparent text-accent-text hover:bg-surface-base active:bg-surface-base",
 
-      danger: "bg-danger text-danger-foreground hover:opacity-90",
+      danger:
+        "bg-danger text-danger-foreground hover:opacity-90 active:opacity-90",
     },
 
     size: {
