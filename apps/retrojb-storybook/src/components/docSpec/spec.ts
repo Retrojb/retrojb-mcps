@@ -41,6 +41,37 @@ interface IComponentSpec {
       readonly dont?: readonly string[];
     };
   };
+  readonly native?: {
+    readonly status?: string;
+    readonly reason?: string;
+    readonly platformGuidance?: {
+      readonly ios?: string;
+      readonly android?: string;
+      readonly sources?: readonly string[];
+    };
+    readonly files?: Readonly<Record<string, string | null>>;
+    readonly recipe?: string;
+    readonly api?: {
+      readonly extends?: string;
+      readonly differences?: ReadonlyArray<{
+        readonly prop: string;
+        readonly kind: string;
+        readonly web?: string;
+        readonly native?: string;
+        readonly note?: string;
+      }>;
+    };
+    readonly accessibility?: {
+      readonly role?: string;
+      readonly screenReaders?: string;
+      readonly criteria?: readonly string[];
+    };
+    readonly independence?: {
+      readonly styling?: string;
+      readonly hooks?: string;
+      readonly notes?: readonly string[];
+    };
+  };
   readonly versioning?: { readonly introducedIn?: string };
   readonly specVersion?: number;
   readonly figma?: { readonly syncedWith?: string | null };

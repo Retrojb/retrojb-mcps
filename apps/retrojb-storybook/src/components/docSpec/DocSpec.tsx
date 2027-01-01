@@ -1,5 +1,5 @@
 import { Unstyled } from "@storybook/addon-docs/blocks";
-import { DynamicContainer, Tag } from "@retrojb/ui";
+import { DynamicContainer, Link, Tag } from "@retrojb/ui";
 import type { ReactElement } from "react";
 import { DocCode } from "../docCode";
 import { DocHeading } from "../docHeading";
@@ -225,5 +225,147 @@ const DocSpecExports = ({ spec }: IDocSpecProps): ReactElement | null => {
   );
 };
 
-export { DocSpecAccessibility, DocSpecExports, DocSpecFacts, DocSpecGuidance };
+const KIND_LABEL: Readonly<Record<string, string>> = {
+  omitted: "Not accepted",
+  different: "Different",
+  added: "Added",
+  "no-effect": "No effect",
+};
+
+/**
+ * How the component is built for React Native, from the spec's `native`
+ * section: what each platform's guidance says, how the API differs from the
+ * web, the accessibility criteria and how far the styling and hooks are shared.
+ * Renders nothing for a spec with no `native` section, or one that is not
+ * shipped natively.
+ *
+ * ```mdx
+ * ## React Native
+ *
+ * <DocSpecNative spec={spec} />
+ * ```
+ */
+const DocSpecNative = ({ spec }: IDocSpecProps): ReactElement | null => {
+  const native = spec.native;
+  if (native === undefined) return null;
+  const guidance = native.platformGuidance;
+  const differences = native.api?.differences ?? [];
+  const a11y = native.accessibility;
+  const independence = native.independence;
+  const sources = guidance?.sources ?? [];
+  return (
+    <>
+      <DocParagraph>
+        <DocCode>{spec.name}</DocCode> in <DocCode>@retrojb/ui-native</DocCode>
+        {native.status === undefined ? "" : `: ${native.status}`}
+        {native.recipe === undefined ? null : (
+          <>
+            , styled by the shared <DocCode>{native.recipe}</DocCode> recipe
+          </>
+        )}
+        {native.api?.extends === undefined ? null : (
+          <>
+            , props extend <DocCode>{native.api.extends}</DocCode>
+          </>
+        )}
+        .
+      </DocParagraph>
+      {native.reason === undefined ? null : (
+        <DocParagraph>{native.reason}</DocParagraph>
+      )}
+      {guidance === undefined ? null : (
+        <>
+          <DocHeading level={3}>Platform guidance</DocHeading>
+          <DocList>
+            {guidance.ios === undefined ? null : (
+              <DocListItem>
+                <strong>iOS:</strong> {guidance.ios}
+              </DocListItem>
+            )}
+            {guidance.android === undefined ? null : (
+              <DocListItem>
+                <strong>Android:</strong> {guidance.android}
+              </DocListItem>
+            )}
+          </DocList>
+          {present(sources) ? (
+            <DocParagraph>
+              Read for this component:{" "}
+              {sources.map((source, index) => (
+                <span key={source}>
+                  {index > 0 ? ", " : ""}
+                  <Link href={source}>{new URL(source).hostname}</Link>
+                </span>
+              ))}
+              .
+            </DocParagraph>
+          ) : null}
+        </>
+      )}
+      {differences.length === 0 ? null : (
+        <>
+          <DocHeading level={3}>Differences from the web</DocHeading>
+          <DocList>
+            {differences.map((item) => (
+              <DocListItem key={item.prop}>
+                <DocCode>{item.prop}</DocCode> (
+                {KIND_LABEL[item.kind] ?? item.kind})
+                {item.web === undefined ? "" : ` Web: ${item.web}.`}
+                {item.native === undefined ? "" : ` Native: ${item.native}.`}
+                {item.note === undefined ? "" : ` ${item.note}`}
+              </DocListItem>
+            ))}
+          </DocList>
+        </>
+      )}
+      {a11y === undefined ? null : (
+        <>
+          <DocHeading level={3}>Accessibility on a device</DocHeading>
+          {a11y.role === undefined &&
+          a11y.screenReaders === undefined ? null : (
+            <DocParagraph>
+              {a11y.role === undefined ? null : (
+                <>
+                  Role: <DocCode>{a11y.role}</DocCode>.{" "}
+                </>
+              )}
+              {a11y.screenReaders}
+            </DocParagraph>
+          )}
+          {present(a11y.criteria) ? (
+            <DocList>
+              {a11y.criteria.map((criterion) => (
+                <DocListItem key={criterion}>{criterion}</DocListItem>
+              ))}
+            </DocList>
+          ) : null}
+        </>
+      )}
+      {independence === undefined ? null : (
+        <>
+          <DocHeading level={3}>Styling and hooks</DocHeading>
+          <DocParagraph>
+            Styling: {independence.styling ?? "not stated"}. Hooks:{" "}
+            {independence.hooks ?? "not stated"}.
+          </DocParagraph>
+          {present(independence.notes) ? (
+            <DocList>
+              {independence.notes.map((note) => (
+                <DocListItem key={note}>{note}</DocListItem>
+              ))}
+            </DocList>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+};
+
+export {
+  DocSpecAccessibility,
+  DocSpecExports,
+  DocSpecFacts,
+  DocSpecGuidance,
+  DocSpecNative,
+};
 export type { IDocSpecProps };

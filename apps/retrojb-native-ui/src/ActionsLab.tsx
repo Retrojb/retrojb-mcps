@@ -9,7 +9,7 @@ import { useState, type ReactElement } from "react";
 import { Text, View } from "react-native";
 
 const ACTIONS: readonly INativeMenuAction[] = [
-  { id: "edit", label: "Edit", icon: "pencil" },
+  { id: "edit", label: "Edit", icon: "pencil.line" },
   { id: "pin", label: "Pin", icon: "pin", checked: true },
   { id: "delete", label: "Delete", icon: "trash", intent: "danger" },
 ];

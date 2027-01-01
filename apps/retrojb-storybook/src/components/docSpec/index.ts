@@ -3,6 +3,7 @@ export {
   DocSpecExports,
   DocSpecFacts,
   DocSpecGuidance,
+  DocSpecNative,
 } from "./DocSpec";
 export type { IDocSpecProps } from "./DocSpec";
 export { parseSpec } from "./spec";

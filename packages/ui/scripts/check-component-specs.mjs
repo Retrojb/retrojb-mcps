@@ -102,6 +102,26 @@ for (const spec of specs) {
     fail(spec.path, `subcategory should be "${segments[1]}"`);
   }
 
+  // specVersion 2 is the format with a `native` section, so the two go
+  // together: a native section on a 1, or a 2 without one, is a stale version.
+  const expectedVersion = spec.data.native === undefined ? 1 : 2;
+  if (spec.data.specVersion !== expectedVersion) {
+    fail(
+      spec.path,
+      `specVersion should be ${expectedVersion}, because the spec ${expectedVersion === 2 ? "has a" : "has no"} native section`,
+    );
+  }
+  const nativeDoc = spec.data.native?.files?.storybookDoc;
+  if (
+    typeof nativeDoc === "string" &&
+    !existsSync(resolve(REPO_ROOT, nativeDoc))
+  ) {
+    fail(
+      spec.path,
+      `native.files.storybookDoc points at ${nativeDoc}, which does not exist`,
+    );
+  }
+
   for (const [key, path] of Object.entries(files)) {
     if (path !== null && !existsSync(resolve(REPO_ROOT, path))) {
       fail(spec.path, `files.${key} points at ${path}, which does not exist`);

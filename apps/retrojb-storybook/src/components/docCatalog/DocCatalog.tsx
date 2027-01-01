@@ -47,7 +47,8 @@ interface IDocCatalogTagsProps {
 
 /**
  * The spec facts a card shows: status, spec version, complexity, the version
- * it shipped in, and whether it has been checked against Figma.
+ * it shipped in, whether it has been checked against Figma, and whether it
+ * has a React Native counterpart.
  */
 const DocCatalogTags = ({ entry }: IDocCatalogTagsProps): ReactElement => {
   const { spec } = entry;
@@ -79,6 +80,19 @@ const DocCatalogTags = ({ entry }: IDocCatalogTagsProps): ReactElement => {
           tone={figma == null ? "neutral" : "info"}
         />
       </li>
+      {entry.native === undefined ||
+      entry.native === "not-applicable" ? null : (
+        <li>
+          <Tag
+            text={
+              entry.native === "shipped"
+                ? "React Native"
+                : "React Native planned"
+            }
+            tone={entry.native === "shipped" ? "info" : "neutral"}
+          />
+        </li>
+      )}
     </ul>
   );
 };

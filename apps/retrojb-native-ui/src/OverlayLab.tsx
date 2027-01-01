@@ -26,7 +26,7 @@ export const OverlayLab = (): ReactElement => {
         </Button>
         <MenuView
           actions={[
-            { id: "edit", title: "Edit", image: "pencil" },
+            { id: "edit", title: "Edit", image: "pencil.line" },
             { id: "pin", title: "Pin", state: pinned ? "on" : "off" },
             {
               id: "delete",

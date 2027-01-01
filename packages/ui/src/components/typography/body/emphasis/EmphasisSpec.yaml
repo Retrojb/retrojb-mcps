@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../../componentSpec.schema.json
-specVersion: 1
+specVersion: 2
 id: emphasis
 name: Emphasis
 category: typography

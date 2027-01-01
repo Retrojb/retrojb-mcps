@@ -22,7 +22,7 @@
     "@retrojb/ui-core": "*"
   },
   "peerDependencies": {
-    "@expo/ui": ">=58.2.0",
+    "@expo/ui": ">=58.0.0",
     "expo-document-picker": ">=58.0.0",
     "expo-haptics": ">=58.0.0",
     "expo-image-picker": ">=58.0.0",

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../../componentSpec.schema.json
-specVersion: 1
+specVersion: 2
 id: button
 name: Button
 category: actions
@@ -186,6 +186,7 @@ native:
     core: packages/ui-core/src/components/actions/Button/styles.ts
     component: packages/ui-native/src/components/actions/Button/Button.tsx
     types: packages/ui-native/src/components/actions/Button/types.ts
+    storybookDoc: apps/retrojb-storybook/src/stories/actions/nativeDocs/ButtonNative.mdx
   recipe: buttonStyle
   api:
     extends: PressableProps

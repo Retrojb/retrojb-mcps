@@ -16,8 +16,8 @@
   ],
   "properties": {
     "specVersion": {
-      "description": "Version of this file format. Bump when the schema changes shape.",
-      "const": 1
+      "description": "Version of this file format. Bump when the schema changes shape. 1: no `native` section. 2: adds the `native` section (with `native.files.webStyles` and `native.files.storybookDoc`) and `api.computedVariants`. A spec with a `native` section is 2, and one without is 1; `npm run check:specs` enforces both.",
+      "enum": [1, 2]
     },
     "id": {
       "description": "Stable camelCase identifier: the exported name with a lower-case first letter. Other specs reference this in usage.composes and usage.alternatives.",
@@ -394,6 +394,10 @@
               "$ref": "#/$defs/pathOrNull"
             },
             "types": {
+              "$ref": "#/$defs/pathOrNull"
+            },
+            "storybookDoc": {
+              "description": "The Storybook React Native page for the component (`apps/retrojb-storybook/src/stories/<group>/nativeDocs/<Name>Native.mdx`), which shows its simulator screenshots and this section.",
               "$ref": "#/$defs/pathOrNull"
             },
             "webStyles": {

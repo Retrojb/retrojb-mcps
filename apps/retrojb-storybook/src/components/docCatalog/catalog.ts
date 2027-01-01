@@ -33,6 +33,12 @@ interface ICatalogEntry {
    * when it has no docs page. `undefined` when it has no story at all.
    */
   readonly path: string | undefined;
+  /**
+   * The component's React Native build, from the spec's `native` section:
+   * `shipped` or `planned`, or `undefined` when nobody has looked at it yet
+   * (the spec has no `native` section). `not-applicable` is kept as it is.
+   */
+  readonly native: string | undefined;
 }
 
 /*
@@ -79,7 +85,11 @@ const pathFor = (spec: IComponentSpec): string | undefined => {
 const CATALOG: readonly ICatalogEntry[] = Object.values(SPEC_SOURCES)
   .map((source) => {
     const spec = parseSpec(source);
-    return { spec, path: pathFor(spec) };
+    return {
+      spec,
+      path: pathFor(spec),
+      native: spec.native?.status,
+    };
   })
   .sort((a, b) => a.spec.name.localeCompare(b.spec.name));
 

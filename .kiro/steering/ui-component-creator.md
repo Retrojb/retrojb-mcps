@@ -800,6 +800,43 @@ content.
 - Name the stories the page uses so the page reads in order (`Intents`, `Sizes`,
   `Disabled`), and keep `Primary` first.
 
+### React Native docs page
+
+A component with a `native` section in its spec also gets a page at
+`apps/retrojb-storybook/src/stories/{group}/nativeDocs/{Name}Native.mdx`, titled
+`{Group}/{Name}/React Native`. `actions/nativeDocs/ButtonNative.mdx` is the
+reference. The page holds:
+
+- a `DocDeviceShot` with the light and dark simulator screenshots, imported from
+  `nativeDocs/assets/{Name}-light.png` and `{Name}-dark.png`;
+- `DocSpecNative`, which renders the spec's `native` section (platform guidance,
+  API differences, accessibility on a device, styling and hooks).
+
+Link it from the web docs page, under the accessibility link. Storybook cannot
+render React Native, so the screenshots are the only picture of the native
+component on the page.
+
+**Keep the screenshots current.** They are static images. Retake them whenever a
+change can alter how the native component looks:
+
+- its recipe in `packages/ui-core` (a class added, removed or changed),
+- its native component or native styles in `packages/ui-native`,
+- the tokens (`packages/tokens`) or the Uniwind set-up in the lab app,
+- the lab section it is shown in.
+
+Retake them with the iOS simulator booted:
+
+```bash
+npm run doc-shots -w @retrojb/retrojb-native-ui -- Button
+```
+
+A new component needs an entry in `SHOTS` in
+`apps/retrojb-native-ui/scripts/doc-shots.mjs` (component, group, the lab
+section that shows it, and any `EXPO_PUBLIC_*` variables) before the script can
+take it. Look at both images after retaking them, and say in your report which
+images changed. If the simulator is not available, say that the screenshots are
+out of date rather than leaving them silently stale.
+
 ### Component catalog
 
 `apps/retrojb-storybook/src/docs/ComponentCategorization.mdx` is the "Component
@@ -810,11 +847,12 @@ component. It renders `<DocCatalog />` from
 page**. Do not hand-write cards into the MDX.
 
 Each card takes, from the spec: `name`, `status` (toned as in `DocSpecFacts`),
-`specVersion`, `complexity`, `versioning.introducedIn`, `figma.syncedWith`, and
-the first sentence of `description`. Its link comes from the `title` in the file
-at `files.story`: the docs page when there is an MDX page or an `autodocs` tag,
-otherwise the first story, and no link when there is no story. Typography cards
-are grouped by `subcategory`.
+`specVersion`, `complexity`, `versioning.introducedIn`, `figma.syncedWith`,
+`native.status` (a "React Native" tag when shipped, "React Native planned" when
+planned), and the first sentence of `description`. Its link comes from the
+`title` in the file at `files.story`: the docs page when there is an MDX page or
+an `autodocs` tag, otherwise the first story, and no link when there is no
+story. Typography cards are grouped by `subcategory`.
 
 When you add a component:
 
@@ -937,6 +975,10 @@ component) and `CardSpec.yaml` (a compound one) first and match their shape.
   `InteractiveCard` share a folder and have three specs. Parts such as
   `CardTitle` are listed in the root component's `exports`, not given their own
   spec.
+- **`specVersion` follows the `native` section.** A spec with a `native` section
+  is `specVersion: 2`; one without is `1`. Set it to 2 in the same edit that
+  adds the section, and add `native.files.storybookDoc` when the React Native
+  page exists. `check:specs` fails on a mismatch.
 - **The name is the exported name**, exactly as in
   `../../packages/ui/src/index.ts`. The file is `<name>Spec.yaml`
   (`TabGroupSpec.yaml`, not `TabsSpec.yaml`). `id` is the same name with a
@@ -1065,6 +1107,10 @@ rather than downloading one. Check at least:
 
 Take screenshots and look at them. Put scratch scripts and screenshots in
 `temp/` and delete them when you are done.
+
+If the change touched a recipe, native component or token that a React Native
+docs page shows, retake that page's screenshots (section 12, "React Native docs
+page") and look at them.
 
 Fix any error before reporting the component complete. Do not skip this step.
 

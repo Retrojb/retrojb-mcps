@@ -1,0 +1,35 @@
+.figure {
+  margin: 1.5rem 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+/*
+ * A phone outline: a thick dark bezel with the screen's corner radius. It is
+ * decoration, so `forced-colors` keeps only a plain border.
+ */
+.device {
+  box-sizing: border-box;
+  width: min(300px, 100%);
+  height: auto;
+  border: 10px solid #1b1b1f;
+  border-radius: 44px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  background: #1b1b1f;
+}
+
+@media (forced-colors: active) {
+  .device {
+    border: 1px solid CanvasText;
+  }
+}
+
+.caption {
+  margin-block-start: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground-muted, #5c5c66);
+}

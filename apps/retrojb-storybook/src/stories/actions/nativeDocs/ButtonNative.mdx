@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import specSource from "../../../../../../packages/ui/src/components/actions/Button/ButtonSpec.yaml?raw";
+import { DocDeviceShot } from "../../../components/docDeviceShot";
+import { DocSpecNative, parseSpec } from "../../../components/docSpec";
+import light from "./assets/Button-light.png";
+import dark from "./assets/Button-dark.png";
+
+export const spec = parseSpec(specSource);
+
+<Meta title="Actions/Button/React Native" />
+
+# Button on React Native
+
+How `Button` is built in `@retrojb/ui-native`, read from the `native` section of
+`ButtonSpec.yaml`. Storybook renders for the web and cannot draw the native
+component, so the screenshots below come from the iOS simulator. They do not
+respond to presses. To try it, run the lab app, `apps/retrojb-native-ui`. The
+web page is [Button](?path=/docs/actions-button--documentation).
+
+## On a device
+
+<DocDeviceShot
+  light={light}
+  dark={dark}
+  description="The lab's Actions tab: every intent in sm, md and lg, then disabled, elevated and full width"
+/>
+
+Android is not shown: the lab has not been run on an Android emulator yet.
+
+## How it is built
+
+<DocSpecNative spec={spec} />

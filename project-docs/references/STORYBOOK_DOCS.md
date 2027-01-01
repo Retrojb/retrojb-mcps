@@ -1,11 +1,12 @@
 # Storybook component docs
 
 How a component's docs page is built, and how to add one. The template is
-`../../apps/retrojb-storybook/templates/Component.mdx`; `Button` is the first page
-built from it (`src/stories/actions/Button.mdx`).
+`../../apps/retrojb-storybook/templates/Component.mdx`; `Button` is the first
+page built from it (`src/stories/actions/Button.mdx`).
 
 - [What the page is made of](#what-the-page-is-made-of)
 - [Adding a page](#adding-a-page)
+- [React Native pages](#react-native-pages)
 - [How the prop table gets the TSDoc](#how-the-prop-table-gets-the-tsdoc)
 - [Troubleshooting](#troubleshooting)
 
@@ -55,6 +56,50 @@ A component with no MDX keeps the `autodocs` tag and gets Storybook's generated
 page. Both kinds show the same prop table, because that comes from the docgen
 set-up below.
 
+## React Native pages
+
+A component with a `native` section in its spec has a second page,
+`src/stories/<category>/nativeDocs/<Name>Native.mdx`, titled
+`<Category>/<Name>/React Native`. `ButtonNative.mdx` is the first.
+
+| Section         | Comes from                                                         |
+| --------------- | ------------------------------------------------------------------ |
+| On a device     | Light and dark iOS simulator screenshots, drawn by `DocDeviceShot` |
+| How it is built | The spec's `native` section, drawn by `DocSpecNative`              |
+
+Storybook renders for the web and cannot draw a React Native component, and an
+Expo Snack embed cannot load `@retrojb/ui-native` (it is not on npm, and Snack
+does not run the Uniwind Metro config). So the page shows screenshots. They are
+PNGs beside the page, in `nativeDocs/assets/<Name>-light.png` and
+`<Name>-dark.png`, 600 px wide.
+
+### Updating the screenshots
+
+The images do not update themselves. Retake them after any change that can alter
+how the native component looks: its recipe in `packages/ui-core`, its native
+component or styles, the tokens, or the lab section that shows it.
+
+```bash
+npm run doc-shots -w @retrojb/retrojb-native-ui -- Button
+```
+
+With no name it retakes every page. It needs the booted iOS simulator with Expo
+Go, as `scripts/screenshot.mjs` does, and takes about a minute per image. Each
+component is an entry in `SHOTS` in
+`../../apps/retrojb-native-ui/scripts/doc-shots.mjs`: the component, its
+Storybook group, the lab section that shows it, and any `EXPO_PUBLIC_*`
+variables. Add the entry when you add the page.
+
+Android is not shown yet, because the lab has not been run on an emulator.
+
+### The spec and the catalog
+
+Set `native.files.storybookDoc` in the spec to the page's path. A spec with a
+`native` section is `specVersion: 2` (the format that added the section), and
+`npm run check:specs` fails when the two disagree. The Component Categorizations
+card reads `native.status`: "React Native" when shipped, "React Native planned"
+when planned, and no tag otherwise.
+
 ## How the prop table gets the TSDoc
 
 Three settings in `.storybook/main.ts` and one file make this work. Without any
@@ -68,8 +113,8 @@ one of them the prop table is empty or lacks descriptions.
   the native attributes the components inherit and leaves what the library adds
   or redeclares. This is why every variant is redeclared on the props interface
   (`TSDOC.md`).
-- **An alias** from `@retrojb/ui` to `../../packages/ui/src/index.ts`. Docgen only
-  processes source files, and the package's `main` is `dist`. The subpaths
+- **An alias** from `@retrojb/ui` to `../../packages/ui/src/index.ts`. Docgen
+  only processes source files, and the package's `main` is `dist`. The subpaths
   (`@retrojb/ui/styles.css`) still resolve to `dist`, so build the package
   before starting Storybook, as before. Stories now run against source rather
   than the built package.
@@ -96,6 +141,6 @@ Docs ids follow the `docs.defaultName` setting, so a page is
 
 author: John Baltes
 
-updated: 2026-11-05
+updated: 2026-12-31
 
 ---
