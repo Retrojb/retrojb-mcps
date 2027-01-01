@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  avatarStyles as avatarStylesCore,
+  type AvatarVariants as AvatarVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class recipe behind `Avatar`: the frame, the picture and the initials,
@@ -28,6 +33,7 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const avatarStyles = tv({
+  extend: avatarStylesCore,
   slots: {
     /*
      * The frame. `overflow-hidden` clips the picture to the shape; it does not
@@ -40,25 +46,25 @@ const avatarStyles = tv({
      * `--surface-sunken` behind `--foreground` initials: 16.57 / 18.24:1
      * (1.4.3), measured by `check:contrast`.
      */
-    root: [
-      "relative inline-grid shrink-0 place-items-center overflow-hidden",
-      "box-border border border-border bg-surface-sunken text-foreground",
-      "select-none align-middle",
-    ],
+    root: ["inline-grid place-items-center", "box-border", "select-none"],
     // Fills the frame and crops to it, whatever the picture's aspect ratio.
-    image: "size-full object-cover",
-    initials: "leading-none uppercase",
+    image: "",
+    initials: "",
     // Lucide's person glyph, for a name that yields no initials.
-    glyph: "size-[60%]",
+    glyph: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * `round` is a circle. `square` keeps a small radius that grows with the
      * size, so a 24px and a 64px square read as the same shape.
      */
     shape: {
-      round: { root: "rounded-circle" },
+      round: {},
       square: {},
     },
 
@@ -67,9 +73,9 @@ const avatarStyles = tv({
      * initials use the label and heading type roles, which carry the weight.
      */
     size: {
-      sm: { root: "size-10", initials: "text-label-md" },
-      md: { root: "size-14", initials: "text-heading-xs" },
-      lg: { root: "size-18", initials: "text-heading-sm" },
+      sm: { root: "", initials: "" },
+      md: { root: "", initials: "" },
+      lg: { root: "", initials: "" },
     },
 
     /*
@@ -79,21 +85,13 @@ const avatarStyles = tv({
      * only: forced-colors mode removes it and the border stays.
      */
     elevated: {
-      true: { root: "shadow-raised-1 in-data-[surface=overlay]:shadow-none" },
+      true: { root: "in-data-[surface=overlay]:shadow-none" },
     },
   },
 
   compoundVariants: [
     // About a fifth of the edge: 8px on 40 and 56px, 16px on 72px.
-    { shape: "square", size: ["sm", "md"], class: { root: "rounded-sm" } },
-    { shape: "square", size: "lg", class: { root: "rounded-md" } },
   ],
-
-  defaultVariants: {
-    shape: "round",
-    size: "md",
-    elevated: true,
-  },
 });
 
 /**
@@ -105,7 +103,7 @@ const avatarStyles = tv({
  *
  * @public
  */
-type AvatarVariants = VariantProps<typeof avatarStyles>;
+type AvatarVariants = AvatarVariantsCore;
 
 export { avatarStyles };
 export type { AvatarVariants };

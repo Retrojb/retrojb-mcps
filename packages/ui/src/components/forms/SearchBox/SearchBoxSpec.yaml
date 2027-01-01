@@ -39,6 +39,7 @@ exports:
       here, so the two controls cannot drift visually.
 
 api:
+  computedVariants: [invalid]
   extends:
     "IUseComboBoxOptions<TOption> without inputRef, onSubmitQuery,
     blurBehaviour, name, value, defaultValue, onValueChange and required, plus
@@ -94,3 +95,71 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Search fields show placeholder text, a Clear button and a Search icon,
+      search as people type where possible, and can offer suggested terms. This
+      one has the placeholder, the Clear button and suggestions, but no Search
+      icon. It is an inline field in the content, one of the three placements
+      the HIG lists.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/search-fields
+      - https://reactnative.dev/docs/textinput
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/ComboBox/styles.ts
+    component: packages/ui-native/src/components/forms/SearchBox/SearchBox.tsx
+    webStyles: packages/ui/src/components/forms/ComboBox/styles.ts
+    types: packages/ui-native/src/components/forms/SearchBox/types.ts
+  recipe: comboBoxStyle
+  api:
+    extends: the native useComboBox options
+    differences:
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label"
+        native: "draws no label and keeps it as accessibilityLabel"
+        note: >-
+          Only a string label becomes the name.
+      - prop: placement
+        kind: no-effect
+        web: "opens above or below the field"
+        native: "accepted and ignored"
+        note: >-
+          The list is in the page flow, under the field.
+      - prop: landmark
+        kind: different
+        web: "a search landmark through role=search"
+        native: "the search accessibility role"
+        note: >-
+          Not tested with VoiceOver.
+      - prop: icons
+        kind: different
+        web: "Lucide search, clear and submit icons"
+        native: "text glyphs, and no search icon"
+        note: >-
+          This package has no icon set.
+      - prop: activeIndex
+        kind: omitted
+        web: "the keyboard cursor"
+        native: "not returned"
+        note: >-
+          A touch screen has no cursor.
+  accessibility:
+    role: search
+    screenReaders: >-
+      A search region with a combobox field. Suggestions are menu items, and the
+      count is announced after typing stops.
+    criteria:
+      - "4.1.2 Name, Role, Value: the field is a combobox, the region is a
+        search. Not tested with VoiceOver or TalkBack."
+      - "4.1.3 Status Messages: the result count is announced."
+  independence:
+    styling: shared-with-layers
+    hooks: independent
+    notes:
+      - "Uses the same native useComboBox as ComboBox, with blurBehaviour keep."

@@ -243,7 +243,7 @@ const Modal = ({
           // heading, so it shows in a screen reader's heading list and the
           // document outline (1.3.1). `<h2>` because the page behind keeps its
           // `<h1>`. Same choice as `Drawer` and `BrowserAlert`.
-          <h2 id={titleId} className="text-heading-sm mb-(--space-3)">
+          <h2 id={titleId} className={slots.title()}>
             {title}
           </h2>
         )}

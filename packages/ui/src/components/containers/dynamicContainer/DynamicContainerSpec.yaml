@@ -99,3 +99,52 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Not applicable as a platform pattern: it is a layout helper. The viewport
+      mode uses the window width, as the web does.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/dynamicContainer/styles.ts
+    component: packages/ui-native/src/components/containers/dynamicContainer/DynamicContainer.tsx
+    types: packages/ui-native/src/components/containers/dynamicContainer/types.ts
+  recipe: dynamicContainerStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: responsiveTo
+        kind: different
+        web: "container reads the nearest @container with @sm:"
+        native:
+          "container reads the width of the nearest Card or Container, measured
+          with onLayout"
+        note: >-
+          Uniwind 1.14.1 does not answer container queries (checked on the iOS
+          simulator). With no container above, it stays a column, as on the web.
+          The switch is 384 pt, wider than a phone held upright.
+      - prop: as
+        kind: omitted
+        web: "div, ul, ol or section"
+        native: "not accepted"
+        note: >-
+          It renders a View. React Native has no list roles to add.
+  accessibility:
+    screenReaders: >-
+      A View with no role. It adds nothing to the accessibility tree.
+    criteria:
+      - "1.3.1 Info and Relationships: reading order follows the render order,
+        as on the web."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds list-none and @sm:flex-row. The native layer adds
+        flex-row and flex-wrap once the measured container is 384 pt wide."
+      - "CONTAINER_BREAKPOINTS in @retrojb/ui-core holds the widths both layers
+        use."

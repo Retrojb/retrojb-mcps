@@ -149,3 +149,67 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Segmented controls offer a single choice among closely related options,
+      and switch between related subviews. For separate sections of an app, use
+      a tab bar. This one is drawn by the library, not the system control.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/segmented-controls
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/SegmentedControl/styles.ts
+    component: packages/ui-native/src/components/forms/SegmentedControl/SegmentedControl.tsx
+    types: packages/ui-native/src/components/forms/SegmentedControl/types.ts
+  recipe: segmentedControlStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: name
+        kind: omitted
+        web: "the radio group name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: required
+        kind: omitted
+        web: "native required validation"
+        native: "not accepted"
+        note: >-
+          Validate in your own code.
+      - prop: options
+        kind: different
+        web: "all labels share one width through an invisible bold sizer"
+        native: "segments size to their label"
+        note: >-
+          The sizer that keeps the width steady when the selected label turns
+          bold is not built.
+      - prop: labelHidden
+        kind: different
+        web: "sr-only legend"
+        native: "draws no legend and keeps it as accessibilityLabel"
+        note: >-
+          Only a string label becomes the name.
+  accessibility:
+    role: radiogroup
+    screenReaders: >-
+      A radiogroup named by the legend, with radio segments and a checked state.
+    criteria:
+      - "1.4.1 Use of Color: the selected segment is filled and bold, not only
+        coloured."
+      - "2.5.8 Target Size (Minimum): segments are 24, 32 or 40 pt tall."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "Not tested with VoiceOver or TalkBack."

@@ -39,7 +39,12 @@
  * motion (2.3.3): the drawer then appears and disappears without sliding,
  * rather than being denied entirely.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  drawerStyles as drawerCoreStyles,
+  type DrawerVariants as DrawerCoreVariants,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The starting width in px of each `size`.
@@ -59,6 +64,7 @@ const DRAWER_WIDTHS = { sm: 320, md: 400, lg: 560 } as const;
 const DRAWER_MAX_GROWTH = 0.5;
 
 const drawerStyles = tv({
+  extend: drawerCoreStyles,
   slots: {
     /*
      * The native `<dialog>`. It is the overlay surface and carries
@@ -192,4 +198,4 @@ const drawerStyles = tv({
 });
 
 export { DRAWER_MAX_GROWTH, DRAWER_WIDTHS, drawerStyles };
-export type DrawerVariants = VariantProps<typeof drawerStyles>;
+export type DrawerVariants = DrawerCoreVariants;

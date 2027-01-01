@@ -1,3 +1,8 @@
+import {
+  accordionStyles as accordionCoreStyles,
+  type AccordionVariants as AccordionCoreVariants,
+} from "@retrojb/ui-core";
+
 import { tv, type VariantProps } from "../../../lib/tv";
 
 /** The package-wide focus indicator. See `actions/Button/styles.ts`. */
@@ -33,60 +38,38 @@ const FOCUS_RING =
  * @public
  */
 const accordionStyles = tv({
+  extend: accordionCoreStyles,
   slots: {
-    root: "flex min-w-0 flex-col",
-    item: "min-w-0",
-    // The heading reset: no preflight, so the UA margin and size would show.
-    // The type comes from the trigger inside it.
-    heading: "m-0 text-label-lg",
     /*
-     * The header button. 48px tall (`--control-height-lg`) and the full width,
-     * so it clears 2.5.8 and the 44px of 2.5.5. `min-h`, so a 1.4.12
-     * text-spacing override grows it. `--foreground` measures 13.30–20.31:1
-     * light and 13.46–18.24:1 dark across the six surfaces (1.4.3). The hover
-     * fill is decoration.
+     * The header button's browser half: the reset (no preflight keeps the UA
+     * fill, border and font), the cursor, the hover fill, the transition and
+     * the focus ring. `--foreground` clears 1.4.3 as noted in the core recipe.
+     * The hover fill is decoration.
      */
     trigger: [
-      "group/trigger box-border flex w-full min-h-(--control-height-lg) items-center justify-between",
-      "gap-(--space-3) px-(--space-4) py-(--space-2)",
-      "m-0 appearance-none border-0 bg-transparent [font-family:inherit]",
-      "cursor-pointer rounded-control text-start text-label-lg text-foreground",
+      "group/trigger box-border flex",
+      "appearance-none border-0 bg-transparent [font-family:inherit]",
+      "cursor-pointer text-start",
       "hover:bg-surface-raised-1",
       "transition-colors motion-reduce:transition-none",
       FOCUS_RING,
-      "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent",
+      "disabled:cursor-not-allowed disabled:hover:bg-transparent",
     ],
     /*
-     * The chevron points down when closed and up when open. It is the visible
-     * state cue beside `aria-expanded`, so it has to clear 3:1 (1.4.11):
-     * `--foreground-muted` measures 6.25–9.55:1 light and 5.67–7.68:1 dark.
-     * The turn is dropped under reduced motion (2.3.3).
+     * The chevron points down when closed and up when open. The turn is
+     * dropped under reduced motion (2.3.3).
      */
     chevron: [
-      "shrink-0 text-foreground-muted",
       "transition-transform motion-reduce:transition-none",
       "group-aria-expanded/trigger:rotate-180",
     ],
-    panel: [
-      "box-border min-w-0 px-(--space-4) pt-(--space-1) pb-(--space-4)",
-      "text-body-md text-foreground",
-      "[&[hidden]]:hidden",
-    ],
+    panel: ["box-border", "[&[hidden]]:hidden"],
+    item: "",
   },
-
   variants: {
-    /*
-     * A line under each item. It separates the items and identifies nothing,
-     * so it is the decorative `--border` and 1.4.11 does not apply to it.
-     */
     divided: {
-      true: { item: "border-0 border-b border-solid border-border" },
-      false: {},
+      true: { item: "border-solid" },
     },
-  },
-
-  defaultVariants: {
-    divided: true,
   },
 });
 
@@ -100,7 +83,8 @@ const accordionStyles = tv({
  *
  * @public
  */
-type AccordionVariants = VariantProps<typeof accordionStyles>;
+type AccordionVariants = AccordionCoreVariants &
+  VariantProps<typeof accordionStyles>;
 
 export { accordionStyles };
 export type { AccordionVariants };

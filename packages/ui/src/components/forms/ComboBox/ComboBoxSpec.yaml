@@ -67,6 +67,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [invalid]
   extends:
     "IUseComboBoxOptions<TOption> without inputRef, plus the size, labelHidden
     and placement variants"
@@ -190,3 +191,94 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG describes the combo box as a macOS control for pairing text input
+      with a list of choices, and has no iOS counterpart. On iOS this is a text
+      field with a list in the page flow under it. Text fields should show a
+      Clear button at the trailing end, which it does.
+    android: >-
+      No Material guidance was read for this component. The list is in the page
+      flow, because a touch outside a parent's bounds is not delivered on
+      Android.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/text-fields
+      - https://reactnative.dev/docs/textinput
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/ComboBox/styles.ts
+    component: packages/ui-native/src/components/forms/ComboBox/ComboBox.tsx
+    types: packages/ui-native/src/components/forms/ComboBox/types.ts
+  recipe: comboBoxStyle
+  api:
+    extends: the native useComboBox options
+    differences:
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label"
+        native: "draws no label and keeps it as accessibilityLabel"
+        note: >-
+          Only a string label becomes the name.
+      - prop: placement
+        kind: no-effect
+        web: "opens above or below the field"
+        native: "accepted and ignored"
+        note: >-
+          The list is in the page flow, under the field.
+      - prop: autocomplete
+        kind: different
+        web: "none, list or both (inline completion)"
+        native: "list only"
+        note: >-
+          Inline completion needs a text selection range, which is not built.
+      - prop: activeIndex
+        kind: omitted
+        web: "the keyboard cursor and aria-activedescendant"
+        native: "not returned"
+        note: >-
+          A touch screen has no cursor. A hardware keyboard has no arrow-key
+          navigation either.
+      - prop: name
+        kind: omitted
+        web: "a hidden input for form submission"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: inputRef
+        kind: omitted
+        web: "forwarded to the input"
+        native: "not accepted"
+        note: >-
+          Not built.
+      - prop: icons
+        kind: different
+        web: "Lucide icons for clear and toggle"
+        native: "text glyphs"
+        note: >-
+          This package has no icon set.
+  accessibility:
+    role: combobox
+    screenReaders: >-
+      A combobox with an expanded state. Options are menu items with a selected
+      state, and the result count is announced after typing stops.
+    criteria:
+      - "4.1.2 Name, Role, Value: combobox, expanded and selected states are
+        set. Not tested with VoiceOver or TalkBack."
+      - "4.1.3 Status Messages: the debounced result count goes through
+        announceForAccessibility."
+      - "2.5.8 Target Size (Minimum): options are about 40 pt tall."
+  independence:
+    styling: shared-with-layers
+    hooks: independent
+    notes:
+      - "The native useComboBox in @retrojb/ui-native is independent of the web
+        one. It keeps the filter (moved to @retrojb/ui-core), the remote search
+        with abort and out-of-order guard, the result cap, the committed value
+        against the typed text, the blur behaviours and the status message. It
+        leaves out the keyboard contract and the DOM reads."
+      - "A blur waits 150 ms before it closes the list, and a press on an option
+        cancels the wait, because pressing an option blurs the input first."
+      - "Not tested: the blur grace on a real device, and the announcements."

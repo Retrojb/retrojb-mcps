@@ -142,9 +142,8 @@ native:
       the trailing side. The native bar does both, and keeps its label and value
       in one accessibility element.
     android: >-
-      Material has linear progress indicators in both forms. The native bar
-      reads as one element named by its label, with min, max and now, which
-      TalkBack reports as a value.
+      No Material guidance was read for this component. The native bar reads as
+      one element named by its label, with min, max and now.
     sources:
       - https://developer.apple.com/design/human-interface-guidelines/progress-indicators
       - https://reactnative.dev/docs/accessibility

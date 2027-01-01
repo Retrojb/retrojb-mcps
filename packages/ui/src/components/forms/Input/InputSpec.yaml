@@ -45,6 +45,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [multiline]
   extends:
     "Omit<ComponentPropsWithRef<'input'>, 'size'>, or
     ComponentPropsWithRef<'textarea'> with textArea"
@@ -149,3 +150,82 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Text fields request a small amount of information, with a separate label
+      because placeholder text disappears when typing starts. A Clear button
+      belongs at the trailing end, and the keyboard type should fit the content.
+      Use secure entry for private data. Larger text goes in a text view, which
+      is what textArea is.
+    android: >-
+      No Material guidance was read for this component. TextInput's own props
+      apply.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/text-fields
+      - https://reactnative.dev/docs/textinput
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/Input/styles.ts
+    component: packages/ui-native/src/components/forms/Input/Input.tsx
+    types: packages/ui-native/src/components/forms/Input/types.ts
+  recipe: inputStyle
+  api:
+    extends: TextInputProps
+    differences:
+      - prop: onChange
+        kind: different
+        web: "a change event, plus onValueChange"
+        native: "onChangeText with the string, plus onValueChange"
+        note: >-
+          React Native gives the text, not an event.
+      - prop: rows
+        kind: different
+        web: "sets the textarea rows and grows to maxRows"
+        native: "sets a minimum height of rows lines"
+        note: >-
+          No auto growth, and no maxRows. iOS ignores numberOfLines for height,
+          so the height is computed from a 20 pt line.
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label"
+        native: "draws no label and keeps it as accessibilityLabel"
+        note: >-
+          Only a string label becomes the accessible name.
+      - prop: showCount
+        kind: different
+        web:
+          "a count with sr-only text and a live region for the last 10 percent"
+        native: "a count with an accessibility label, with no live region"
+        note: >-
+          Not announced as the limit nears.
+      - prop: description
+        kind: different
+        web: "any node, linked with aria-describedby"
+        native: "any node; a string is also the accessibilityHint"
+        note: >-
+          The error string is read first in the hint.
+  accessibility:
+    role: textbox
+    screenReaders: >-
+      The label as the name, then the typed text, with the error and the
+      description as the hint.
+    criteria:
+      - "1.4.1 Use of Color: the error is text and a red border, not colour
+        alone."
+      - "1.4.11 Non-text Contrast: border-strong, or border-danger when invalid."
+      - "2.5.8 Target Size (Minimum): 32, 40 or 48 pt tall."
+      - "3.3.1 Error Identification: the error is text, a polite live region and
+        part of the hint."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "The placeholder colour is read in JavaScript with useCSSVariable,
+        because TextInput takes it as a prop."

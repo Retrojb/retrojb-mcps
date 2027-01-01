@@ -3,37 +3,12 @@
 import { UserRound } from "lucide-react";
 import { type ReactElement, useState } from "react";
 
+import { initialsFor } from "@retrojb/ui-core";
+
 import { avatarStyles } from "./styles";
 import type { IAvatarProps } from "./types";
 
 /** Splits text into user-perceived characters, so an emoji or accent stays whole. */
-const graphemes = (text: string): string[] => {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, {
-      granularity: "grapheme",
-    });
-    return Array.from(segmenter.segment(text), (part) => part.segment);
-  }
-  return Array.from(text);
-};
-
-/**
- * Up to two initials: the first character of the first and last word of the
- * name, or the first two characters of an explicit override.
- */
-const initialsFor = (name: string, override: string | undefined): string => {
-  if (override !== undefined)
-    return graphemes(override.trim()).slice(0, 2).join("");
-  const words = name.trim().split(/\s+/u).filter(Boolean);
-  const first = words[0];
-  if (first === undefined) return "";
-  const last = words.length > 1 ? words[words.length - 1] : undefined;
-  return [first, last]
-    .filter((word): word is string => word !== undefined)
-    .map((word) => graphemes(word)[0] ?? "")
-    .join("");
-};
-
 /**
  * A picture or initials that stands for a person, team or account, in a round
  * or square frame.

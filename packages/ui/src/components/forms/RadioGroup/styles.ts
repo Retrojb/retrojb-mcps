@@ -15,20 +15,30 @@
  * — see the note in `CheckboxGroup/styles.ts` — so the layout is a `div` one
  * level in.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  radioGroupStyles as radioGroupStylesCore,
+  type RadioGroupVariants as RadioGroupVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const radioGroupStyles = tv({
+  extend: radioGroupStylesCore,
   slots: {
-    root: "m-0 min-w-0 border-0 p-0",
+    root: "",
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    legend: "mb-(--space-2) p-0 text-label-md text-foreground",
-    body: "flex min-w-0 flex-col gap-(--space-3)",
+    legend: "",
+    body: "",
     // 6.25 / 6.62:1 on --background.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
     // 6.26 / 8.22:1 on --background. Every member radio also turns red and
     // carries `aria-invalid`, so the error is not conveyed by text colour alone.
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
   },
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     labelHidden: {
       // Visually gone, still the group's accessible name — as on
@@ -39,4 +49,4 @@ const radioGroupStyles = tv({
 });
 
 export { radioGroupStyles };
-export type RadioGroupVariants = VariantProps<typeof radioGroupStyles>;
+export type RadioGroupVariants = RadioGroupVariantsCore;

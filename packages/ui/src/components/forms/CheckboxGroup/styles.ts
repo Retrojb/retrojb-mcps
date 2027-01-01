@@ -20,21 +20,27 @@
  * history of engine bugs, and the `<legend>` would become a flex item. The
  * layout is a `div` one level in.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  checkboxGroupStyles as checkboxGroupStylesCore,
+  type CheckboxGroupVariants as CheckboxGroupVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const checkboxGroupStyles = tv({
+  extend: checkboxGroupStylesCore,
   slots: {
-    root: "m-0 min-w-0 border-0 p-0",
+    root: "",
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    legend: "mb-(--space-2) p-0 text-label-md text-foreground",
-    body: "flex min-w-0 flex-col gap-(--space-3)",
+    legend: "",
+    body: "",
     // 6.25 / 6.62:1 on --background.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
     // 6.26 / 8.22:1 on --background. Every member checkbox also turns red and
     // carries `aria-invalid`, so the error is not conveyed by text colour alone.
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
   },
 });
 
 export { checkboxGroupStyles };
-export type CheckboxGroupVariants = VariantProps<typeof checkboxGroupStyles>;
+export type CheckboxGroupVariants = CheckboxGroupVariantsCore;

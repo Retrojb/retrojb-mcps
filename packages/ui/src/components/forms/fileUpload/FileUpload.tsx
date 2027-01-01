@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 
+import { fileUploadWords } from "@retrojb/ui-core";
 import { useControllableState } from "../../../hooks/useControllableState";
 import { useFieldIds } from "../../../hooks/useFieldIds";
 import { Button } from "../../actions/Button";
@@ -35,15 +36,8 @@ import {
 
 const NO_FILES: readonly File[] = [];
 
-const defaultMessages = (multiple: boolean): Required<IFileUploadMessages> => ({
-  button: multiple ? "Choose files" : "Choose file",
-  drop: multiple ? "or drag them here" : "or drag it here",
-  remove: (name) => `Remove ${name}`,
-  type: (name) => `${name} is not an accepted file type.`,
-  size: (name, max) => `${name} is larger than ${max}.`,
-  count: (name, max) =>
-    `${name} was not added: the limit is ${String(max)} files.`,
-});
+const defaultMessages = (multiple: boolean): Required<IFileUploadMessages> =>
+  fileUploadWords(multiple);
 
 /** A stable key for a file within one list. */
 const fileKey = (file: File, index: number): string =>

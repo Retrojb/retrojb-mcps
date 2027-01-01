@@ -1,5 +1,6 @@
 "use client";
 
+import { percentOf, snapToStep } from "@retrojb/ui-core";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -18,12 +19,6 @@ import type {
 } from "./types";
 
 type Pair = [number, number];
-
-const decimalsOf = (n: number): number => {
-  const text = String(n);
-  const point = text.indexOf(".");
-  return point === -1 ? 0 : text.length - point - 1;
-};
 
 /**
  * A slider for one value or a range of two. Drag a thumb, press the track,
@@ -140,11 +135,7 @@ const Slider = (props: ISliderProps): ReactElement => {
     },
   });
 
-  const precision = Math.max(decimalsOf(step), decimalsOf(min));
-  const snap = (v: number): number => {
-    const stepped = min + Math.round((v - min) / step) * step;
-    return Number(Math.min(max, Math.max(min, stepped)).toFixed(precision));
-  };
+  const snap = (v: number): number => snapToStep(v, { min, max, step });
 
   /** Sets thumb `index` to `v`, kept between its neighbour and the ends. */
   const move = (index: 0 | 1, v: number): void => {
@@ -180,8 +171,7 @@ const Slider = (props: ISliderProps): ReactElement => {
   const thumbRefs = [lowThumbRef, highThumbRef] as const;
   const [dragging, setDragging] = useState<0 | 1 | null>(null);
 
-  const percent = (v: number): number =>
-    max === min ? 0 : ((v - min) / (max - min)) * 100;
+  const percent = (v: number): number => percentOf(v, min, max);
 
   /** The value under a pointer, from the rail's box, respecting RTL. */
   const valueAt = (clientX: number): number => {

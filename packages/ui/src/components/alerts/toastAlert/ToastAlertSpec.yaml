@@ -143,13 +143,12 @@ figma:
 native:
   platformGuidance:
     ios: >-
-      Apple has no toast. Its banners are system notifications. The native toast
-      is a floating message in a region, announced with announceForAccessibility
+      The HIG pages read for this work do not cover a toast. The native toast is
+      a floating message in a region, announced with announceForAccessibility
       when it mounts.
     android: >-
-      Material's snackbar is the counterpart: a short message that floats near
-      the bottom of the screen. The region is a live region, so TalkBack reads a
-      toast when it is added.
+      No Material guidance was read for this component. The region is a live
+      region, so TalkBack should read a toast when it is added. Not tested.
     sources:
       - https://m3.material.io/components/snackbar/overview
       - https://reactnative.dev/docs/accessibility

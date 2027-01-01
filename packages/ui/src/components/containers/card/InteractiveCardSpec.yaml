@@ -37,6 +37,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [interactive, disabled]
   extends:
     "ComponentPropsWithRef<'a'> with href, or ComponentPropsWithRef<'button'>
     without"
@@ -148,3 +149,75 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a card. The card is one
+      control for its media and text, with separate actions underneath.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/card/styles.ts
+    component: packages/ui-native/src/components/containers/card/InteractiveCard.tsx
+    styles: packages/ui-native/src/components/containers/card/styles.ts
+    types: packages/ui-native/src/components/containers/card/types.ts
+  recipe: cardStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: href
+        kind: omitted
+        web: "renders a link through RoutedAnchor"
+        native: "not accepted"
+        note: >-
+          Pass onPress and navigate with your router.
+      - prop: headingLevel
+        kind: omitted
+        web: "h2 to h6"
+        native: "not accepted"
+        note: >-
+          There are no heading levels. The pressable region is a button named by
+          the title.
+      - prop: as
+        kind: omitted
+        web: "div, article, section or li"
+        native: "not accepted"
+        note: >-
+          It renders a View.
+      - prop: hoverElevation
+        kind: no-effect
+        web: "the shadow on hover"
+        native: "accepted and ignored"
+        note: >-
+          There is no hover. The pressed fill is the feedback.
+      - prop: actions
+        kind: different
+        web: "lifted above a stretched overlay"
+        native: "outside the pressable region, under the card"
+        note: >-
+          A Pressable around actions would hide them from VoiceOver. In a
+          horizontal card the actions run under the media too, not beside the
+          text.
+  accessibility:
+    role: button
+    screenReaders: >-
+      The media and text are one button, named by the title and described by the
+      text when both are strings. Actions are separate buttons.
+    criteria:
+      - "4.1.2 Name, Role, Value: the pressable region is a button with the
+        title as its name. Not tested with VoiceOver or TalkBack."
+      - "2.5.8 Target Size (Minimum): the region is the whole card above the
+        actions."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds @container, group/card, the media selectors and the
+        hover and overlay states. The native layer adds the width switch, the
+        pressed fill."
+      - "A card inside a sheet drops its shadow, as the web does inside
+        data-surface=overlay. The native sheets set OverlaySurfaceContext."

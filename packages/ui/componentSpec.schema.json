@@ -64,19 +64,43 @@
     "files": {
       "description": "Where each artifact lives, relative to the repo root. null means it does not exist yet. The CI check fails when a non-null path is missing.",
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/pathOrNull" },
+      "additionalProperties": {
+        "$ref": "#/$defs/pathOrNull"
+      },
       "properties": {
-        "component": { "$ref": "#/$defs/pathOrNull" },
-        "parts": { "$ref": "#/$defs/pathOrNull" },
-        "context": { "$ref": "#/$defs/pathOrNull" },
-        "types": { "$ref": "#/$defs/pathOrNull" },
-        "styles": { "$ref": "#/$defs/pathOrNull" },
-        "barrel": { "$ref": "#/$defs/pathOrNull" },
-        "story": { "$ref": "#/$defs/pathOrNull" },
-        "accessibilityDoc": { "$ref": "#/$defs/pathOrNull" },
-        "unitTests": { "$ref": "#/$defs/pathOrNull" },
-        "visualTests": { "$ref": "#/$defs/pathOrNull" },
-        "storybookDocComponent": { "$ref": "#/$defs/pathOrNull" }
+        "component": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "parts": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "context": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "types": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "styles": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "barrel": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "story": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "accessibilityDoc": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "unitTests": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "visualTests": {
+          "$ref": "#/$defs/pathOrNull"
+        },
+        "storybookDocComponent": {
+          "$ref": "#/$defs/pathOrNull"
+        }
       }
     },
     "exports": {
@@ -87,7 +111,10 @@
         "additionalProperties": false,
         "required": ["name", "kind"],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
           "kind": {
             "enum": [
               "component",
@@ -105,7 +132,9 @@
             "type": "boolean",
             "default": false
           },
-          "note": { "type": "string" }
+          "note": {
+            "type": "string"
+          }
         }
       }
     },
@@ -120,7 +149,9 @@
         },
         "required": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "uniqueItems": true
         },
         "variants": {
@@ -139,9 +170,11 @@
           }
         },
         "computedVariants": {
-          "description": "Recipe variants the component computes, so a caller cannot pass them (ProgressBar's indeterminate). They stay out of `variants`; the native contract check leaves them out of the comparison.",
+          "description": "Recipe variants this component does not take from its caller: the ones it computes (ProgressBar's indeterminate), and the ones only a sibling that shares the recipe exposes (Card does not take orientation). They stay out of `variants`; the native contract check leaves them out of the comparison.",
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "uniqueItems": true
         },
         "parts": {
@@ -153,9 +186,13 @@
             "properties": {
               "required": {
                 "type": "array",
-                "items": { "type": "string" }
+                "items": {
+                  "type": "string"
+                }
               },
-              "props": { "$ref": "#/$defs/propMap" }
+              "props": {
+                "$ref": "#/$defs/propMap"
+              }
             }
           }
         }
@@ -179,7 +216,9 @@
         },
         "keyboard": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "uniqueItems": true
         },
         "wcag": {
@@ -193,7 +232,9 @@
         },
         "notes": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -208,7 +249,9 @@
         "composes": {
           "description": "ids of the components this one renders. usedBy is derived from these, so it is not stored.",
           "type": "array",
-          "items": { "$ref": "#/$defs/id" },
+          "items": {
+            "$ref": "#/$defs/id"
+          },
           "uniqueItems": true
         },
         "nativeElement": {
@@ -223,8 +266,13 @@
             "additionalProperties": false,
             "required": ["id", "when"],
             "properties": {
-              "id": { "$ref": "#/$defs/id" },
-              "when": { "type": "string", "minLength": 1 }
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         },
@@ -232,8 +280,18 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "do": { "type": "array", "items": { "type": "string" } },
-            "dont": { "type": "array", "items": { "type": "string" } }
+            "do": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "dont": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       }
@@ -241,7 +299,9 @@
     "tokens": {
       "description": "Semantic design tokens the styles use, without the utility prefix (accent, not bg-accent).",
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true
     },
     "versioning": {
@@ -249,9 +309,15 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "introducedIn": { "$ref": "#/$defs/semver" },
-        "deprecatedIn": { "$ref": "#/$defs/semver" },
-        "replacedBy": { "$ref": "#/$defs/id" }
+        "introducedIn": {
+          "$ref": "#/$defs/semver"
+        },
+        "deprecatedIn": {
+          "$ref": "#/$defs/semver"
+        },
+        "replacedBy": {
+          "$ref": "#/$defs/id"
+        }
       }
     },
     "figma": {
@@ -261,7 +327,14 @@
       "properties": {
         "syncedWith": {
           "description": "The @retrojb/ui version the Figma component was last checked against. null when it has never been checked.",
-          "oneOf": [{ "$ref": "#/$defs/semver" }, { "type": "null" }]
+          "oneOf": [
+            {
+              "$ref": "#/$defs/semver"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -322,6 +395,11 @@
             },
             "types": {
               "$ref": "#/$defs/pathOrNull"
+            },
+            "webStyles": {
+              "description": "The web styles file, when the spec's own `files.styles` is null because the component uses a sibling's recipe (SearchBox uses ComboBox's).",
+              "type": "string",
+              "minLength": 1
             }
           }
         },
@@ -459,7 +537,9 @@
           },
           "then": {
             "required": ["reason"],
-            "properties": { "reason": {} }
+            "properties": {
+              "reason": {}
+            }
           }
         }
       ]
@@ -469,7 +549,9 @@
     {
       "if": {
         "properties": {
-          "status": { "enum": ["experimental", "shipped", "deprecated"] }
+          "status": {
+            "enum": ["experimental", "shipped", "deprecated"]
+          }
         }
       },
       "then": {
@@ -478,28 +560,48 @@
           "files": {
             "type": "object",
             "required": ["component"],
-            "properties": { "component": { "type": "string" } }
+            "properties": {
+              "component": {
+                "type": "string"
+              }
+            }
           },
-          "exports": { "type": "array", "minItems": 1 }
+          "exports": {
+            "type": "array",
+            "minItems": 1
+          }
         }
       }
     },
     {
-      "if": { "properties": { "status": { "const": "deprecated" } } },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "deprecated"
+          }
+        }
+      },
       "then": {
         "required": ["versioning"],
         "properties": {
           "versioning": {
             "type": "object",
             "required": ["deprecatedIn"],
-            "properties": { "deprecatedIn": { "$ref": "#/$defs/semver" } }
+            "properties": {
+              "deprecatedIn": {
+                "$ref": "#/$defs/semver"
+              }
+            }
           }
         }
       }
     }
   ],
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
     "semver": {
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
@@ -514,14 +616,26 @@
         "type": "object",
         "additionalProperties": false,
         "oneOf": [
-          { "required": ["values"], "properties": { "values": {} } },
-          { "required": ["type"], "properties": { "type": {} } }
+          {
+            "required": ["values"],
+            "properties": {
+              "values": {}
+            }
+          },
+          {
+            "required": ["type"],
+            "properties": {
+              "type": {}
+            }
+          }
         ],
         "properties": {
           "values": {
             "description": "The allowed literal values, for a prop with a fixed set. Use `type` instead for a prop that takes any value of a type.",
             "type": "array",
-            "items": { "type": ["string", "number", "boolean"] },
+            "items": {
+              "type": ["string", "number", "boolean"]
+            },
             "minItems": 1,
             "uniqueItems": true
           },
@@ -530,8 +644,12 @@
             "type": "string",
             "minLength": 1
           },
-          "default": { "type": ["string", "number", "boolean"] },
-          "note": { "type": "string" }
+          "default": {
+            "type": ["string", "number", "boolean"]
+          },
+          "note": {
+            "type": "string"
+          }
         }
       }
     }

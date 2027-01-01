@@ -134,8 +134,8 @@ native:
       is spoken with announceForAccessibility.
     android: >-
       Android watches a view marked as a live region and speaks when its text
-      changes, so the notice sets accessibilityLiveRegion. Material has no
-      inline- notice component; its banner and snackbar are the nearest.
+      changes, so the notice sets accessibilityLiveRegion. No Material guidance
+      was read for this component.
     sources:
       - https://developer.apple.com/design/human-interface-guidelines/alerts
       - https://reactnative.dev/docs/accessibility
@@ -187,5 +187,5 @@ native:
     hooks: none
     notes:
       - "The web layer adds the cursor, hover colour, transition and focus ring
-        of the dismiss button. Native uses the core recipe and adds
-        active:text-foreground to the dismiss button."
+        of the dismiss button. Native uses the core recipe and adds a pressed
+        text colour to the dismiss button."

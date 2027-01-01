@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  ratingStyles as ratingStylesCore,
+  type RatingVariants as RatingVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /** The package-wide focus indicator. */
 const FOCUS_RING =
@@ -33,18 +38,19 @@ const FOCUS_RING =
  * @public
  */
 const ratingStyles = tv({
+  extend: ratingStylesCore,
   slots: {
     // The same fieldset reset as `RadioGroup`: no preflight in this package.
-    root: "m-0 min-w-0 border-0 p-0",
+    root: "",
     // 13.30–20.31 / 13.46–18.24:1 on the six surfaces.
-    legend: "mb-(--space-2) p-0 text-label-md text-foreground",
-    body: "flex min-w-0 flex-col gap-(--space-2)",
+    legend: "",
+    body: "",
     // 6.25–9.55 / 5.67–7.68:1.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
     // 6.26–9.56 / 7.04–9.54:1, with `aria-invalid` on each control too.
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
     // Wraps, so ten stars still fit a 320px column (1.4.10).
-    row: "flex max-w-full flex-wrap items-center gap-(--space-1)",
+    row: "",
 
     /*
      * One star: a `<label>` around a visually hidden radio. The label is the
@@ -52,8 +58,7 @@ const ratingStyles = tv({
      * the ring is drawn on the label with `has-[:focus-visible]`.
      */
     star: [
-      "relative inline-flex shrink-0 cursor-pointer items-center justify-center",
-      "rounded-control",
+      "cursor-pointer",
       "outline-offset-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
       "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
     ],
@@ -64,7 +69,7 @@ const ratingStyles = tv({
      * Filled: solid `--accent`, 6.19–9.45 / 7.60–10.30:1.
      */
     starIcon: [
-      "text-foreground-muted transition-colors motion-reduce:transition-none",
+      "transition-colors motion-reduce:transition-none",
       "data-[filled=true]:fill-current data-[filled=true]:text-accent",
     ],
 
@@ -78,25 +83,17 @@ const ratingStyles = tv({
     thumbIcon: "data-[filled=true]:fill-current",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     // Square targets at the control heights: 32 / 40 / 48px. All clear 2.5.8;
     // only `lg` clears 2.5.5. The icon is drawn inside with room to spare.
     size: {
-      sm: {
-        star: "size-(--control-height-sm)",
-        starIcon: "size-5",
-        thumbIcon: "size-4",
-      },
-      md: {
-        star: "size-(--control-height-md)",
-        starIcon: "size-6",
-        thumbIcon: "size-5",
-      },
-      lg: {
-        star: "size-(--control-height-lg)",
-        starIcon: "size-8",
-        thumbIcon: "size-6",
-      },
+      sm: {},
+      md: {},
+      lg: {},
     },
 
     labelHidden: {
@@ -105,12 +102,8 @@ const ratingStyles = tv({
     },
 
     invalid: {
-      true: { starIcon: "text-danger" },
+      true: {},
     },
-  },
-
-  defaultVariants: {
-    size: "md",
   },
 });
 
@@ -129,7 +122,7 @@ const ratingStyles = tv({
  *
  * @public
  */
-type RatingVariants = VariantProps<typeof ratingStyles>;
+type RatingVariants = RatingVariantsCore;
 
 export { ratingStyles };
 export type { RatingVariants };

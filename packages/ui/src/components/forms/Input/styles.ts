@@ -9,17 +9,22 @@
  * surrounding markup.
  */
 
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  inputStyle as inputStyleCore,
+  type InputVariants as InputVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const inputStyle = tv({
+  extend: inputStyleCore,
   slots: {
-    root: "flex flex-col gap-(--space-2)",
+    label: "",
+    description: "",
 
-    label: "text-label-md text-foreground",
-
+    root: "",
     control: [
-      "w-full rounded-control border bg-surface-raised-1",
-      "text-foreground placeholder:text-foreground-muted",
+      "placeholder:text-foreground-muted",
       "transition-colors motion-reduce:transition-none",
 
       // Same indicator as Button and Link. The border colour also changes on
@@ -28,12 +33,9 @@ const inputStyle = tv({
 
       "disabled:cursor-not-allowed disabled:opacity-60",
     ],
-
-    description: "text-body-sm text-foreground-muted",
-
     // 6.53:1 on --background. Paired with `aria-invalid` and the border colour,
     // so the error is conveyed by more than red text (WCAG 1.4.1).
-    error: "text-body-sm font-medium text-danger",
+    error: "",
 
     /*
      * The character count under the control, aligned to the end. Muted text at
@@ -43,19 +45,23 @@ const inputStyle = tv({
      * stops the digits shifting as they change.
      */
     count: [
-      "m-0 self-end text-body-sm tabular-nums text-foreground-muted",
+      "tabular-nums",
       "data-[limit=true]:font-semibold data-[limit=true]:text-danger",
     ],
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     size: {
       // Matches Button's 32/40/48px (`--control-height-*`) so an input and a button line up when they
       // sit side by side in a row — including the target-size trade noted there:
       // all three clear 2.5.8 (AA, 24px), only `lg` clears 2.5.5 (AAA, 44px).
-      sm: { control: "h-(--control-height-sm) px-(--space-2) text-body-sm" },
-      md: { control: "h-(--control-height-md) px-(--space-3) text-body-sm" },
-      lg: { control: "h-(--control-height-lg) px-(--space-4) text-body-md" },
+      sm: {},
+      md: {},
+      lg: {},
     },
 
     invalid: {
@@ -69,11 +75,11 @@ const inputStyle = tv({
       // repeated with it so a focused invalid field stays red.
       false: {
         control: [
-          "border-border-strong focus-visible:border-accent",
+          "focus-visible:border-accent",
           "user-invalid:border-danger focus-visible:user-invalid:border-danger",
         ],
       },
-      true: { control: "border-danger" },
+      true: {},
     },
 
     /*
@@ -84,10 +90,7 @@ const inputStyle = tv({
      */
     multiline: {
       true: {
-        control: [
-          "box-border block min-h-(--control-height-xs) resize-none overflow-y-auto",
-          "py-(--space-2) leading-normal",
-        ],
+        control: ["box-border block resize-none overflow-y-auto"],
       },
     },
 
@@ -101,21 +104,8 @@ const inputStyle = tv({
   compoundVariants: [
     // The text area keeps the size's inline padding and type, but not its
     // fixed height.
-    { multiline: true, size: "sm", class: { control: "h-auto" } },
-    { multiline: true, size: "md", class: { control: "h-auto" } },
-    {
-      multiline: true,
-      size: "lg",
-      class: { control: "h-auto py-(--space-3)" },
-    },
   ],
-
-  defaultVariants: {
-    size: "md",
-    invalid: false,
-    multiline: false,
-  },
 });
 
 export { inputStyle };
-export type InputVariants = VariantProps<typeof inputStyle>;
+export type InputVariants = InputVariantsCore;

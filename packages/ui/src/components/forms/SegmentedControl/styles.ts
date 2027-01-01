@@ -52,27 +52,25 @@
  * Slot names, top down: `root`, `legend`, `track`, `segment`, `control`,
  * `text`, `sizer`.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  segmentedControlStyles as segmentedControlStylesCore,
+  type SegmentedControlVariants as SegmentedControlVariantsCore,
+} from "@retrojb/ui-core";
 
-/*
- * Concentric with the track: half of `--radius-control` inside a track with
- * 4px of padding reads as the same curve as the track's own corner. The full
- * radius on a 24px segment is nearly a pill. Derived from `--radius-control`,
- * as `Checkbox` derives its box corner, so it stays theme-overridable.
- */
-const SEGMENT_RADIUS = "rounded-[calc(var(--radius-control)/2)]";
+import { tv } from "../../../lib/tv";
 
 /** Shared by `text` and `sizer`, so the two always occupy the same box. */
 const LABEL_BOX =
   "pointer-events-none col-start-1 row-start-1 whitespace-nowrap";
 
 const segmentedControlStyles = tv({
+  extend: segmentedControlStylesCore,
   slots: {
     // The fieldset reset from `CheckboxGroup`: no UA border, padding or margin,
     // and `min-w-0` undoes `min-inline-size: min-content`.
-    root: "m-0 min-w-0 border-0 p-0",
+    root: "",
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    legend: "mb-(--space-2) p-0 text-label-md text-foreground",
+    legend: "",
     /*
      * The track is a meaningful region — it is what groups the segments into
      * one control — so its edge is `--border-strong`: 4.16 / 4.41:1 against
@@ -80,8 +78,6 @@ const segmentedControlStyles = tv({
      * inside. `--border` at 1.75 / 2.02:1 would fail 1.4.11.
      */
     track: [
-      "max-w-full items-stretch gap-(--space-1) p-(--space-1)",
-      "rounded-control border border-border-strong bg-surface-base",
       /*
        * A `required` control with nothing selected, once the user has tried to
        * submit: the browser marks the radios `:user-invalid` and the track takes
@@ -95,15 +91,13 @@ const segmentedControlStyles = tv({
      * disabled by the fieldset's own `disabled`.
      */
     segment: [
-      "relative grid items-center justify-items-center",
+      "grid justify-items-center",
       "cursor-pointer",
       "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
     ],
     control: [
       // `peer` so the text siblings can follow the input's checked state.
-      "peer col-start-1 row-start-1 m-0 size-full appearance-none",
-      SEGMENT_RADIUS,
-      "border border-transparent bg-transparent",
+      "peer col-start-1 row-start-1 appearance-none",
       /*
        * Selected: a solid `--accent` box, 8.82 / 9.72:1 against the `--surface-base`
        * track it sits on, so the indicator clears 1.4.11 as a state.
@@ -142,7 +136,7 @@ const segmentedControlStyles = tv({
      */
     text: [
       LABEL_BOX,
-      "text-foreground peer-checked:font-semibold peer-checked:text-accent-foreground",
+      "peer-checked:font-semibold peer-checked:text-accent-foreground",
       "transition-colors motion-reduce:transition-none",
       "forced-colors:forced-color-adjust-none forced-colors:text-[CanvasText]",
       "forced-colors:peer-checked:text-[SelectedItemText]",
@@ -150,8 +144,12 @@ const segmentedControlStyles = tv({
       "forced-colors:peer-disabled:peer-checked:text-[Canvas]",
     ],
     // Reserves the selected weight's width; never painted, never announced.
-    sizer: [LABEL_BOX, "invisible font-semibold"],
+    sizer: [LABEL_BOX, "invisible"],
   },
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * Segment heights 24 / 32 / 40px — see TARGET SIZE above. The type role
@@ -159,42 +157,24 @@ const segmentedControlStyles = tv({
      * which the role reads before its own default, so the weight survives it.
      */
     size: {
-      sm: {
-        segment: "h-(--control-height-xs)",
-        text: "px-(--space-2) text-label-md",
-        sizer: "px-(--space-2) text-label-md",
-      },
-      md: {
-        segment: "h-(--control-height-sm)",
-        text: "px-(--space-3) text-label-md",
-        sizer: "px-(--space-3) text-label-md",
-      },
-      lg: {
-        segment: "h-(--control-height-md)",
-        text: "px-(--space-4) text-label-lg",
-        sizer: "px-(--space-4) text-label-lg",
-      },
+      sm: {},
+      md: {},
+      lg: {},
     },
     /*
      * Content-sized by default. `fullWidth` stretches the track across its
      * container and shares the width equally between the segments.
      */
     fullWidth: {
-      false: { track: "inline-flex" },
-      true: { track: "flex w-full", segment: "flex-1" },
+      false: {},
+      true: { track: "", segment: "" },
     },
     labelHidden: {
       // Visually gone, still the group's accessible name — as on `Input`.
       true: { legend: "sr-only" },
     },
   },
-  defaultVariants: {
-    size: "md",
-    fullWidth: false,
-  },
 });
 
 export { segmentedControlStyles };
-export type SegmentedControlVariants = VariantProps<
-  typeof segmentedControlStyles
->;
+export type SegmentedControlVariants = SegmentedControlVariantsCore;

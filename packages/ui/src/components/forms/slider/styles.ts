@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  sliderStyles as sliderStylesCore,
+  type SliderVariants as SliderVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class recipe behind `Slider`: the label row, the track, the filled part
@@ -29,15 +34,16 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const sliderStyles = tv({
+  extend: sliderStylesCore,
   slots: {
-    root: "flex min-w-0 flex-col gap-(--space-2)",
-    header: "flex items-baseline justify-between gap-(--space-3)",
+    root: "",
+    header: "",
     // 13.30–20.31 / 13.46–18.24:1.
-    label: "text-label-md text-foreground",
+    label: "",
     // The readout. `tabular-nums` so it does not jitter while dragging.
-    value: "text-label-md tabular-nums text-foreground",
-    description: "m-0 text-body-sm text-foreground-muted",
-    error: "m-0 text-body-sm font-medium text-danger",
+    value: "tabular-nums",
+    description: "",
+    error: "",
 
     /*
      * The hit area: 24px tall (2.5.8) around a 4px visual track, so a press
@@ -46,15 +52,15 @@ const sliderStyles = tv({
      * is half a thumb, so a thumb at either end stays inside the box.
      */
     control: [
-      "relative box-border flex h-(--control-height-xs) w-full cursor-pointer items-center",
-      "touch-none select-none px-3",
+      "box-border cursor-pointer",
+      "touch-none select-none",
       "data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-60",
     ],
-    rail: "relative h-1 w-full",
+    rail: "",
     // 4.16–6.36 / 3.78–5.12:1 against the six surfaces.
-    track: "absolute inset-0 rounded-circle bg-border-strong",
+    track: "",
     // 6.19–9.45 / 7.60–10.30:1.
-    fill: "absolute inset-y-0 rounded-circle bg-accent",
+    fill: "",
 
     /*
      * A 24px thumb (2.5.8): `--surface-raised-1` with a 2px `--accent` edge,
@@ -62,8 +68,7 @@ const sliderStyles = tv({
      * shadow is decoration.
      */
     thumb: [
-      "absolute top-1/2 box-border size-6 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2",
-      "rounded-circle border-2 border-solid border-accent bg-surface-raised-1 shadow-control",
+      "box-border rtl:translate-x-1/2",
       "cursor-grab active:cursor-grabbing",
       "transition-shadow motion-reduce:transition-none hover:shadow-control-hover",
       "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
@@ -72,12 +77,16 @@ const sliderStyles = tv({
     thumbLabel: "sr-only",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     labelHidden: {
       true: { label: "sr-only" },
     },
     invalid: {
-      true: { thumb: "border-danger" },
+      true: {},
     },
   },
 });
@@ -92,7 +101,7 @@ const sliderStyles = tv({
  *
  * @public
  */
-type SliderVariants = VariantProps<typeof sliderStyles>;
+type SliderVariants = SliderVariantsCore;
 
 export { sliderStyles };
 export type { SliderVariants };

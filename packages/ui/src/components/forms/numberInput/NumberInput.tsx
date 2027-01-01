@@ -1,5 +1,6 @@
 "use client";
 
+import { decimalsOf, parseNumber } from "@retrojb/ui-core";
 import { Minus, Plus } from "lucide-react";
 import {
   type ChangeEvent,
@@ -27,24 +28,6 @@ const REPEAT_DELAY = 400;
 
 /** The gap between repeated steps while a button is held, in ms. */
 const REPEAT_INTERVAL = 60;
-
-/** The number of decimal places a number is written with. */
-const decimalsOf = (n: number): number => {
-  const text = String(n);
-  const point = text.indexOf(".");
-  return point === -1 ? 0 : text.length - point - 1;
-};
-
-/**
- * Reads the typed text. `null` for an empty field, `undefined` for text that
- * is not a number, which reverts to the last value.
- */
-const parse = (text: string): number | null | undefined => {
-  const trimmed = text.trim();
-  if (trimmed === "") return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : undefined;
-};
 
 /**
  * A labelled field for a number, with buttons that step it up and down. By
@@ -181,7 +164,7 @@ const NumberInput = ({
     const text = draftRef.current;
     if (text === null) return latest.current;
     setDraft(null);
-    const parsed = parse(text);
+    const parsed = parseNumber(text);
     if (parsed === undefined) return latest.current;
     const next = parsed === null ? null : normalise(parsed);
     commitValue(next);

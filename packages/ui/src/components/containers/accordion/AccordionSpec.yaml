@@ -181,3 +181,75 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's disclosure controls hide details until they are relevant, and the
+      most used controls stay visible at the top. The disclosure triangle in the
+      HIG is a macOS and list pattern; the native accordion shows a filled
+      triangle that points down when closed and up when open, as the banner
+      does.
+    android: >-
+      No Material guidance was read for this component. The header is a button
+      with an expanded state, which TalkBack reads.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/disclosure-controls
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/accordion/styles.ts
+    component: packages/ui-native/src/components/containers/accordion/Accordion.tsx
+    styles: packages/ui-native/src/components/containers/accordion/styles.ts
+    types: packages/ui-native/src/components/containers/accordion/types.ts
+  recipe: accordionStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: headingLevel
+        kind: omitted
+        web: "wraps each header in h2 to h6"
+        native: "not accepted"
+        note: >-
+          The platforms have no heading levels, and a header-role view around a
+          button would hide the button from VoiceOver. The header is a button,
+          so it is not in the headings rotor.
+      - prop: panelsAsRegions
+        kind: omitted
+        web: "names each panel as a region"
+        native: "not accepted"
+        note: >-
+          There is no region role.
+      - prop: title
+        kind: different
+        web: "any node"
+        native: "any node; a string is also the accessible name"
+        note: >-
+          A string is drawn in the header type role.
+      - prop: type
+        kind: different
+        web: "arrow keys move between headers"
+        native: "no arrow keys"
+        note: >-
+          A touch screen has no focus order to move through with arrows.
+  accessibility:
+    role: button
+    screenReaders: >-
+      Each header is a button with an expanded or collapsed state. A closed
+      panel is not rendered, so it is not read.
+    criteria:
+      - "4.1.2 Name, Role, Value: the header is a button with
+        accessibilityState.expanded and disabled. Not tested with VoiceOver or
+        TalkBack."
+      - "1.4.1 Use of Color: the glyph changes, so open and closed are not told
+        by colour alone."
+      - "2.5.8 Target Size (Minimum): the header is 48 pt tall."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds the cursor, hover fill, transition, focus ring,
+        chevron turn and [hidden] rule. The native layer adds the pressed fill
+        and the row layout, which is a View inside the Pressable."
+      - "A closed panel is not rendered, so its state is lost when it closes.
+        The web keeps it in the document, hidden."

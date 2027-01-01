@@ -177,3 +177,89 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Photos are chosen in the system photo picker and other files in the system
+      file browser. The photo source (expo-image-picker) can select several
+      photos on iOS 14 and later. Nothing here has been run on a device.
+    android: >-
+      Expo's image picker and document picker use the system UI. Files are
+      copied to the app cache by default so other APIs can read them at once,
+      which is slow for large files. Nothing was run on Android. No Material
+      guidance was read.
+    sources:
+      - https://docs.expo.dev/versions/latest/sdk/document-picker/
+      - https://docs.expo.dev/versions/latest/sdk/imagepicker/
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/fileUpload/styles.ts
+    component: packages/ui-native/src/components/forms/fileUpload/FileUpload.tsx
+    types: packages/ui-native/src/components/forms/fileUpload/types.ts
+  recipe: fileUploadStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: files
+        kind: different
+        web: "File objects"
+        native: "picked files with a uri, name, MIME type and size"
+        note: >-
+          A phone has no File. The checks read the same three fields.
+      - prop: variant
+        kind: different
+        web: "dropzone accepts dragged files"
+        native: "dropzone is a dashed frame around the button"
+        note: >-
+          There is nothing to drag a file from on a phone.
+      - prop: source
+        kind: different
+        web: "the browser file dialog"
+        native:
+          "files opens the system file browser, photos opens the photo library"
+        note: >-
+          A prop the web does not have.
+      - prop: accept
+        kind: different
+        web: "the input accept attribute, plus the checks"
+        native:
+          "MIME types narrow the system picker, and every entry is checked after
+          the pick"
+        note: >-
+          Extensions cannot narrow the picker, so a wrong extension is rejected
+          afterwards, as on the web.
+      - prop: name
+        kind: omitted
+        web: "the form field name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: FileUrlInput
+        kind: omitted
+        web: "a field for pasting a file link"
+        native: "not built"
+        note: >-
+          Use Input and Button.
+  accessibility:
+    role: button
+    screenReaders: >-
+      A labelled button. Each chosen file is text with a named remove button, a
+      progress bar when given, and an error.
+    criteria:
+      - "4.1.2 Name, Role, Value: the button has the visible words as its name.
+        Not tested with VoiceOver or TalkBack."
+      - "3.3.1 Error Identification: rejections are text, and a polite live
+        region."
+      - "2.5.8 Target Size (Minimum): buttons are 40 and 32 pt tall."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The type, size and count checks, the default words and the byte
+        formatter are in @retrojb/ui-core and shared with the web."
+      - "expo-image-picker and expo-document-picker are imported when the picker
+        opens, so an app that never opens one does not need them installed. Both
+        are optional peer dependencies."
+      - "Nothing was picked in this work: the simulator cannot be driven to
+        choose a file, so only the resting states were seen."

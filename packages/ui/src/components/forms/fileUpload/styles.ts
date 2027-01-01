@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  fileUploadStyles as fileUploadStylesCore,
+  type FileUploadVariants as FileUploadVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class recipe behind `FileUpload` and `FileUrlInput`, callable on its own
@@ -28,6 +33,7 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const fileUploadStyles = tv({
+  extend: fileUploadStylesCore,
   slots: {
     /*
      * The native input, visually hidden but kept in the DOM: it is what the
@@ -42,36 +48,34 @@ const fileUploadStyles = tv({
      * and goes solid, so the change is shape as well as colour (1.4.1).
      */
     dropzone: [
-      "box-border flex w-full min-w-0 flex-col items-center justify-center gap-(--space-2)",
-      "rounded-control border-2 border-dashed border-border-strong",
-      "bg-surface-base px-(--space-4) py-(--space-6) text-center",
+      "box-border",
       "transition-colors motion-reduce:transition-none",
       "data-[dragging=true]:border-solid data-[dragging=true]:border-accent data-[dragging=true]:bg-surface-raised-1",
       "data-[disabled=true]:opacity-60",
     ],
     // `--foreground-muted`, 6.25–9.55 / 5.67–7.68:1.
-    hint: "m-0 text-body-sm text-foreground-muted",
-    list: "m-0 flex list-none flex-col gap-(--space-2) p-0",
+    hint: "",
+    list: "list-none",
     /*
      * One selected file. The row edge is `--border-strong`, so the row reads
      * as a box at 3:1 (1.4.11). `min-w-0` and the truncating name keep a long
      * file name from widening the form (1.4.10).
      */
-    file: [
-      "box-border flex min-w-0 items-center gap-(--space-3)",
-      "rounded-control border border-solid border-border-strong",
-      "bg-surface-raised-1 px-(--space-3) py-(--space-2)",
-    ],
-    fileText: "flex min-w-0 flex-1 flex-col",
-    fileName: "truncate text-body-sm text-foreground",
-    fileMeta: "text-caption text-foreground-muted",
+    file: ["box-border"],
+    fileText: "",
+    fileName: "truncate",
+    fileMeta: "",
     // A per-file error, `--danger` at 6.26–9.56 / 7.04–9.54:1.
-    fileError: "text-caption font-medium text-danger",
+    fileError: "",
     // The URL field and its Add button on one row; they wrap at 320px.
-    urlRow: "flex min-w-0 flex-wrap items-end gap-(--space-2)",
-    urlField: "min-w-[12rem] flex-1",
+    urlRow: "",
+    urlField: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * `button` is the button alone. `dropzone` puts it inside a dashed region
@@ -82,10 +86,6 @@ const fileUploadStyles = tv({
       dropzone: {},
     },
   },
-
-  defaultVariants: {
-    variant: "dropzone",
-  },
 });
 
 /**
@@ -93,7 +93,7 @@ const fileUploadStyles = tv({
  *
  * @public
  */
-type FileUploadVariants = VariantProps<typeof fileUploadStyles>;
+type FileUploadVariants = FileUploadVariantsCore;
 
 export { fileUploadStyles };
 export type { FileUploadVariants };

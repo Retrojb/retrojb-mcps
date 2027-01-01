@@ -40,11 +40,17 @@
  * Slot names, top down: `root`, `field`, `box`, `control`, `dot`, `label`,
  * `description`, `error`.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  radioStyles as radioStylesCore,
+  type RadioVariants as RadioVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const radioStyles = tv({
+  extend: radioStylesCore,
   slots: {
-    root: "flex min-w-0 flex-col gap-(--space-1)",
+    root: "",
     /*
      * The disabled look lives here rather than on the input so the circle, the
      * dot and the label dim together. `has-[input:disabled]` also matches an
@@ -52,21 +58,20 @@ const radioStyles = tv({
      * `RadioGroup` disables its children.
      */
     field: [
-      "inline-flex w-fit items-start gap-(--space-2)",
+      "w-fit",
       "cursor-pointer",
       "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
     ],
-    box: "relative grid shrink-0 place-items-center",
+    box: "grid place-items-center",
     control: [
       // `peer` so the dot sibling can follow the input's checked state.
-      "peer col-start-1 row-start-1 m-0 appearance-none rounded-full",
+      "peer col-start-1 row-start-1 appearance-none",
       /*
        * Unchecked: `--border-strong` at 2px. It identifies the control, so
        * 1.4.11 applies — 6.36 / 4.50:1 against the `--surface-raised-1` fill and
        * 4.16 / 4.41:1 against `--background` outside it. `--border` at
        * 1.75–2.67:1 would fail.
        */
-      "border-2 border-border-strong bg-surface-raised-1",
       /*
        * Checked: an `--accent` fill, 6.19 / 8.87:1 on `--background` and
        * 8.82 / 9.72:1 on `--surface-base` — the same fill as a checked `Checkbox`.
@@ -111,21 +116,25 @@ const radioStyles = tv({
      */
     dot: [
       "pointer-events-none col-start-1 row-start-1 hidden",
-      "text-accent-foreground peer-checked:block",
+      "peer-checked:block",
       "forced-colors:forced-color-adjust-none forced-colors:text-[SelectedItemText]",
       "forced-colors:peer-disabled:text-[Canvas]",
     ],
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base. The type
     // role and line height are set per size, below, so tailwind-merge never
     // sees a role in one place drop a `leading-*` from another.
-    label: "min-w-0 text-foreground",
+    label: "",
     // Indented by the cell plus the gap, per size, so helper text lines up
     // under the label text, not under the circle. 6.25 / 6.62:1 on --background.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
     // 6.26 / 8.22:1 on --background. Paired with `aria-invalid` and the border
     // colour, so the error is conveyed by more than red text (1.4.1).
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
   },
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * Circle / dot / cell: 16 / 6 / 24px, 20 / 8 / 24px, 24 / 10 / 32px. The
@@ -134,33 +143,9 @@ const radioStyles = tv({
      * so a one-line label centres on the circle.
      */
     size: {
-      sm: {
-        field: "min-h-6",
-        box: "size-6",
-        control: "size-4",
-        dot: "size-1.5",
-        label: "text-body-sm leading-6",
-        description: "ps-[calc(--spacing(6)+var(--space-2))]",
-        error: "ps-[calc(--spacing(6)+var(--space-2))]",
-      },
-      md: {
-        field: "min-h-6",
-        box: "size-6",
-        control: "size-5",
-        dot: "size-2",
-        label: "text-body-sm leading-6",
-        description: "ps-[calc(--spacing(6)+var(--space-2))]",
-        error: "ps-[calc(--spacing(6)+var(--space-2))]",
-      },
-      lg: {
-        field: "min-h-8",
-        box: "size-8",
-        control: "size-6",
-        dot: "size-2.5",
-        label: "text-body-md leading-8",
-        description: "ps-[calc(--spacing(8)+var(--space-2))]",
-        error: "ps-[calc(--spacing(8)+var(--space-2))]",
-      },
+      sm: {},
+      md: {},
+      lg: {},
     },
     invalid: {
       false: {},
@@ -170,18 +155,11 @@ const radioStyles = tv({
        * `--surface-raised-1` fill.
        */
       true: {
-        control: [
-          "border-danger checked:border-danger",
-          "enabled:hover:border-danger",
-        ],
+        control: ["checked:border-danger", "enabled:hover:border-danger"],
       },
     },
-  },
-  defaultVariants: {
-    size: "md",
-    invalid: false,
   },
 });
 
 export { radioStyles };
-export type RadioVariants = VariantProps<typeof radioStyles>;
+export type RadioVariants = RadioVariantsCore;

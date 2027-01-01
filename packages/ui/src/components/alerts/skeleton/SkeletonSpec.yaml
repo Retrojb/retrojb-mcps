@@ -123,13 +123,12 @@ figma:
 native:
   platformGuidance:
     ios: >-
-      Apple has no skeleton component. A placeholder that stands for loading
-      content is not content, so it is hidden from VoiceOver and the group says
-      Loading once.
+      The HIG pages read for this work do not cover a skeleton. A placeholder
+      that stands for loading content is not content, so it is hidden from
+      VoiceOver and the group says Loading once.
     android: >-
-      Material describes loading placeholders but does not ship one for Compose.
-      The group is a polite live region with busy state, so TalkBack reads the
-      end of loading.
+      No Material guidance was read for this component. The group is a polite
+      live region with busy state, so TalkBack reads the end of loading.
     sources:
       - https://reactnative.dev/docs/accessibility
   status: shipped

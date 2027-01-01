@@ -171,3 +171,75 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a slider. The thumbs are
+      adjustable elements, so VoiceOver changes them with a swipe up or down.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/slider/styles.ts
+    component: packages/ui-native/src/components/forms/slider/slider.tsx
+    types: packages/ui-native/src/components/forms/slider/types.ts
+  recipe: sliderStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label"
+        native: "draws no label and keeps it as the accessible name"
+        note: >-
+          Only a string label becomes the name.
+      - prop: name
+        kind: omitted
+        web: "hidden inputs for form submission"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: keyboard
+        kind: different
+        web: "arrow, Page, Home and End keys"
+        native:
+          "adjustable: increment and decrement by step, and a large increment"
+        note: >-
+          A touch screen has no arrow keys.
+      - prop: drag
+        kind: different
+        web: "pointer events with capture"
+        native: "a pan responder on the rail, measured in window coordinates"
+        note: >-
+          A drag was not run on the simulator.
+      - prop: control
+        kind: different
+        web: "24 px tall control"
+        native: "48 pt tall control"
+        note: >-
+          A bigger touch area.
+  accessibility:
+    role: adjustable
+    screenReaders: >-
+      Each thumb is an adjustable element with its minimum, maximum, value and
+      formatted text. In a range the thumbs are named Minimum and Maximum.
+    criteria:
+      - "4.1.2 Name, Role, Value: accessibilityValue carries min, max, now and
+        text. Not tested with VoiceOver or TalkBack."
+      - "2.5.1 Pointer Gestures: a touch on the rail moves the nearest thumb, so
+        a drag is not required."
+      - "2.5.8 Target Size (Minimum): the thumb is 24 pt in a 48 pt control."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "Snapping to the step and the thumb's position are in @retrojb/ui-core
+        (snapToStep, percentOf) and shared with the web component."

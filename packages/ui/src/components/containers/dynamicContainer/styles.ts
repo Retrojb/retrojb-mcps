@@ -33,73 +33,25 @@
  * padding and markers. `m-0 p-0 list-none` removes them and is a no-op on a
  * `<div>`. `list-style` inherits, so the `<li>` children lose their markers too.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  dynamicContainerStyles as dynamicContainerCoreStyles,
+  type DynamicContainerVariants as DynamicContainerCoreVariants,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const dynamicContainerStyles = tv({
-  base: ["flex min-w-0", "m-0 p-0 list-none"],
-  variants: {
-    direction: {
-      /*
-       * Wrapping only once it is a row. A column has nothing to wrap, and
-       * `flex-wrap` on a column with a constrained height would start a second
-       * column, which is never what a stacked layout means.
-       */
-      responsive: "",
-      vertical: "flex-col",
-      horizontal: "flex-row flex-wrap",
-    },
-    responsiveTo: {
-      viewport: "",
-      container: "",
-    },
-    /*
-     * Steps on the spacing scale in `@retrojb/tokens`. Named by size rather
-     * than by token number so a caller reads intent, and so the mapping can be
-     * retuned here once. One value for both axes: a wrapped row's second line
-     * should sit as far from the first as the items sit from each other.
-     */
-    gap: {
-      none: "gap-(--space-0)",
-      xs: "gap-(--space-1)", // 4px
-      sm: "gap-(--space-2)", // 8px
-      md: "gap-(--space-3)", // 12px
-      lg: "gap-(--space-4)", // 16px
-      xl: "gap-(--space-6)", // 24px
-    },
-    /*
-     * Cross-axis alignment. `stretch` is the flex default and stated anyway so
-     * the variant always emits a class and a caller's `items-*` override has
-     * something for tailwind-merge to replace.
-     */
-    align: {
-      start: "items-start",
-      center: "items-center",
-      end: "items-end",
-      baseline: "items-baseline",
-      stretch: "items-stretch",
-    },
-  },
+  extend: dynamicContainerCoreStyles,
+  // The reset a `<ul>` needs: no preflight keeps its markers.
+  base: "list-none",
   compoundVariants: [
     {
       direction: "responsive",
-      responsiveTo: "viewport",
-      class: "flex-col sm:flex-row sm:flex-wrap",
-    },
-    {
-      direction: "responsive",
       responsiveTo: "container",
-      class: "flex-col @sm:flex-row @sm:flex-wrap",
+      class: "@sm:flex-row @sm:flex-wrap",
     },
   ],
-  defaultVariants: {
-    direction: "responsive",
-    responsiveTo: "viewport",
-    gap: "md",
-    align: "stretch",
-  },
 });
 
 export { dynamicContainerStyles };
-export type DynamicContainerVariants = VariantProps<
-  typeof dynamicContainerStyles
->;
+export type DynamicContainerVariants = DynamicContainerCoreVariants;

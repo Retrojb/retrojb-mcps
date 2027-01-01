@@ -559,31 +559,232 @@ recipe says `flex-row` for a row, and `dist/styles.css` is byte-identical.
   indeterminate animation in motion, Reduce Motion, VoiceOver, TalkBack, and
   everything on Android.
 
+### Containers group
+
+Written 2026-12-30. The recipes for `Accordion`, `DynamicContainer`, the card
+family, `Drawer` and `Modal` moved to `@retrojb/ui-core`. Native components
+exist for all seven. The generated web stylesheet differs by one rule: a bare
+`.-inset-px` that was only ever mentioned in a comment of the old card recipe.
+The class sets differ by `flex-row` on the card footer, and by `border-0` on a
+divided accordion item, which was redundant.
+
+- **Container queries do not work in Uniwind 1.14.1.** A box inside a 360 pt
+  `@container` stayed in its narrow style under `@xs:` on the iOS simulator. The
+  first probe used `@md:` and was inconclusive, because `@md` is 28rem (448 pt)
+  and no phone held upright is that wide. The native card and `DynamicContainer`
+  measure with `onLayout` and compare against `CONTAINER_BREAKPOINTS` from the
+  core. The measured card switches to a row at 480 pt (seen on the simulator),
+  so a horizontal card stays vertical on a phone held upright. That follows the
+  web's 28rem.
+- **`text-title-lg` is not a type role.** The core and web card recipe used it
+  for the title. It set no size, and tailwind-merge read it as a colour, so it
+  also dropped `text-foreground`. The web hid this because the title inherits
+  the card's colour. A native `Text` inherits nothing and drew black in dark
+  mode. Fixed in the core: `size="md"` is `text-title-md` and `size="sm"` is
+  `text-title-sm`, which is what the type scale in the tokens file says for
+  component titles. The web card title now has a size it did not have before.
+- **`h-full` on a card stretched it** inside a parent with no height, so the
+  native root says `h-auto`.
+- **A pressable parent hides its children from a screen reader.** The
+  interactive card cannot be one `Pressable` with the actions inside, as the web
+  stretched link allows. The pressable region is the media and text, and the
+  actions sit under it. In a horizontal card the actions run under the media
+  too.
+- **Text children arrive as arrays.** `Presses: {count}` is
+  `["Presses: ", "1"]`, so `typeof children === "string"` is false and React
+  Native throws when the strings are not in a `Text`. `isTextContent` checks
+  every child.
+- **A card in a sheet drops its shadow** through `OverlaySurfaceContext`, which
+  the sheet sets. It is the native version of `in-data-[surface=overlay]`.
+- **Sheets.** `Drawer` and `Modal` use Expo UI's `BottomSheet`, with
+  `containerColor` read from `--color-surface-overlay` through `useCSSVariable`.
+  That closes the first item in [Still open](#still-open): the colour shows in
+  dark mode. `Drawer` `size` maps to snap points: `sm` half, `md` half and full,
+  `lg` full. `Modal` has no snap points and opened at about half the screen on
+  iOS, so it does not size to its content. `contentPadding={0}` gave a content
+  area narrower on one side, so it is left unset.
+- **The spec prose is scanned by Tailwind.** `*Spec.yaml` sits under `src`, so a
+  class name written in a spec description became a generated rule. One alert
+  spec did this and was reworded.
+- Not verified: `dismissOnBackdropClick` on iOS, `aria-label` on a sheet with a
+  screen reader, VoiceOver and TalkBack on the accordion and cards, a card's
+  pressed fill, the press count, and everything on Android. The `Modal` and
+  `Drawer` were seen presented on iOS only.
+
+### Forms group
+
+Written 2026-12-30. The recipes for `Field`, `Input`, `Checkbox`,
+`CheckboxGroup`, `Radio`, `RadioGroup`, `Toggle`, `SegmentedControl` and
+`ComboBox` moved to `@retrojb/ui-core`, and native components exist for those
+and for `SearchBox`. `numberInput`, `rating` and `slider` came last (see Number,
+rating and slider), and `avatarEditor` and `fileUpload` are under Pickers. The
+web class sets of the nine recipes are identical over 513 variant combinations,
+apart from `flex-row` added to the core where a row is meant, and the generated
+stylesheet differs only by the `.-inset-px` rule noted under containers.
+
+- **How the split was done.** A script partitioned each class string into the
+  classes that mean the same in React Native and the ones that need a browser,
+  wrote the first to the core and the second to the web file, and kept the
+  comments in both. The comments about web-only behaviour are now in the core
+  too, and some are out of place there.
+- **Most of these recipes are input state.** `checked:`, `indeterminate:`,
+  `user-invalid:`, `peer-*`, `has-[]`, `col-start-1` and `forced-colors:` are
+  how the web draws a checkbox on a native `<input>`. The core keeps the box,
+  the border, the sizes and the text. The native component draws the checked
+  fill, the mark, the disabled dimming and the focus border itself, as classes
+  it adds from state.
+- **Order matters when a recipe extends another.** A child's variant keys come
+  first when tailwind-variants merges, and tailwind-merge keeps the later of two
+  conflicting classes. The first split dropped `leading-normal` from a textarea
+  because `size` moved after `multiline`. The web layer now lists every variant,
+  in the core's order, even with no web class.
+- **`w-fit` and `justify-self-start` are not supported by Uniwind**, so they
+  moved to the web layer. `check:bundle` found both.
+- **`hidden` is a state, not a style.** The radio dot was `hidden` until
+  `peer-checked:block`. In the core it would have hidden the dot always, so it
+  is web-only.
+- **iOS ignores `numberOfLines` for a multiline field's height.** The native
+  textarea sets a minimum height from the row count and a 20 pt line.
+- **Native `ComboBox` and `useComboBox`.** The filter moved to the core, where
+  both hooks use it. The native hook keeps the state and the races: remote
+  search with a debounce, an abort and an out-of-order guard, the result cap,
+  the typed text against the committed value, the blur behaviours, and the
+  debounced status message. It leaves out the keyboard contract, `autocomplete`
+  `both`, the hidden input and the DOM reads. The list sits in the page flow
+  under the field, because a touch outside a parent's bounds is not delivered on
+  Android. A blur waits 150 ms before closing the list, and a press on an option
+  cancels the wait, because pressing an option blurs the input first. The hook
+  is tested through server rendering for its first-render state (8 tests); the
+  blur wait, the search race and the announcements are not tested.
+- **The HIG disagrees with the web `Toggle` on iOS.** It says to use the switch
+  style only in a list row, and a toggle-like button elsewhere. The combo box
+  and the checkbox are macOS controls with no iOS counterpart. These are drawn
+  by the library. Decision 17: keep them as web-parity controls.
+- **Not verified:** a press on any control (the simulator cannot be tapped), the
+  announcements, the blur wait, VoiceOver and TalkBack, `Intl.Collator` in the
+  filter on Hermes, and everything on Android.
+
+### Number, rating and slider
+
+Written 2026-12-31. These complete the forms group: all fifteen form components
+now have a native counterpart.
+
+- **Shared with the web:** parsing typed text, rounding and clamping to the
+  step's decimals, snapping a dragged value to the step, and the position as a
+  percentage. `clampNumber` does not snap: with step 1 a typed 2.5 becomes 3.
+- **`NumberInput`.** A draft string is held until blur or the return key, then
+  parsed and clamped, as on the web. A held button repeats after 400 ms and then
+  every 60 ms. The stacked buttons needed `self-stretch`, because `w-full`
+  inside a parent with no width resolved to the button's own width.
+- **`Rating`.** Stars are text glyphs in `radio` pressables. The thumbs are up
+  and down triangles, not thumbs, because this package has no icon set.
+- **`Slider`.** A `PanResponder` on the rail measures the rail in window
+  coordinates when a touch starts and moves the nearest thumb, with a 48 pt
+  control in place of the web's 24 px. Each thumb is an `adjustable` element, so
+  VoiceOver changes it by a step with its own swipe.
+- **The same two layout gaps as before.** `row` and `header` slots written as a
+  bare `flex` stacked their children in a column, until `flex-row` was added to
+  the core.
+- **Not verified:** a drag on the slider, a press on any control, the repeating
+  button, the range slider and the disabled slider (off screen in the
+  screenshot), VoiceOver and TalkBack, and everything on Android.
+
+### Tab navigation
+
+Written 2026-12-31. The first navigation component is native only: the web
+`TabGroup`, `SideNav` and `AppHeader` are not ported.
+
+- **Choice.** The options were Expo UI's SwiftUI `TabView` with a Compose
+  `NavigationBar`, `expo-router/native-tabs`, or tabs the library draws. Expo UI
+  has no content switching on Android and untested React Native children inside
+  SwiftUI tabs, so the app uses `expo-router/native-tabs` (decision 19). It adds
+  `expo-router`, `react-native-screens`, `react-native-safe-area-context`,
+  `expo-linking` and `expo-constants` to the app.
+- **`TabNavigation`.** It takes the tabs as data (`name`, `label`, `icon` with
+  an SF Symbol and a Material Symbol, and optional badge) and draws `NativeTabs`
+  with the selected and muted colours from the tokens. `NativeTabs` reads its
+  `Trigger` children by type, so a wrapper component around a `Trigger` would
+  not be seen.
+- **Entry point.** `TabNavigation` imports `expo-router`, an optional peer, so
+  it is exported from `@retrojb/ui-native/navigation` and not the package entry
+  point. `package.json` gained an `exports` map for that.
+- **The lab.** Five tabs: Actions (buttons, menu and FAB), Alerts, Containers
+  (containers, overlays), Forms, and More (paragraph, typography, shadows,
+  density, probes). There are 11 sections, not 14. `EXPO_PUBLIC_SECTION` still
+  selects a section, and the layout opens the tab that holds it, because the
+  screenshot script cannot tap.
+- **Seen on the iOS simulator:** the system tab bar in light and dark, the
+  selected tab, and three tabs opening from `EXPO_PUBLIC_SECTION`. The bar
+  floats over the page, so each page has 112 pt of bottom padding.
+- **Not verified:** pressing a tab, Android, VoiceOver and TalkBack, the Android
+  selected indicator colour, and `sidebarAdaptable` on iPad. There is no spec or
+  unit test yet, because the contract and the spec checks assume a web
+  counterpart.
+
+### Pickers
+
+Written 2026-12-31. `FileUpload`, `AvatarEditor` and the `Avatar` they need (a
+content component, migrated only because the editor draws one) have core recipes
+and native components.
+
+- **What the picker options were, and the choice.** `expo-image-picker` for the
+  photo library, with its crop screen through `allowsEditing`, and
+  `expo-document-picker` for files. Both are in Expo Go. A custom crop screen
+  was the third option and was not built.
+- **Shared with the web:** the type, size and count checks, the byte formatter,
+  the default words, the avatar editor's default accept list and size limit, and
+  the initials rule. `validateFiles` is generic over `{ name, type, size }`,
+  because a phone has no `File`. `validateFileUrl` stays in the web package,
+  because it needs `URL`.
+- **The pickers load lazily.** A static import of `expo-image-picker` would make
+  every app that uses this package install it. They are imported when a picker
+  opens, and both are optional peer dependencies.
+- **The crop differs from the web.** The system screen replaces the crop and
+  zoom dialog. On iOS its rectangle is always a square, and on Android the shape
+  can be oval. `outputSize` and `outputType` do not apply, because the system
+  chooses the output.
+- **No drag and drop.** The `dropzone` variant is a dashed frame round the
+  button.
+- **An asset may have no MIME type.** The picker can return none, which would
+  fail an `image/png` accept list, so `mimeFromName` fills it from the extension
+  for images. Unit-tested.
+- **Not verified:** opening either picker, choosing a file, the crop screen, the
+  permission prompts, the menu on the avatar, the announcements and everything
+  on Android. The simulator cannot be driven to pick a file, so only the resting
+  states were seen.
+
 ## Decisions
 
-Answers to the questions this research raised, as given on 2026-12-29.
+Answers to the questions this research raised, as given on 2026-12-29 and
+2026-12-30.
 
-| #   | Question                                                       | Decision                                                                                                                                                                               |
-| --- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Web-only classes in shared recipes: keep, or a web-only layer? | Move them into a web-only layer. Option A needs this first.                                                                                                                            |
-| 2   | Free Uniwind or Pro?                                           | Free.                                                                                                                                                                                  |
-| 3   | Which components go first?                                     | Migrate the atoms. `Drawer` becomes a native bottom sheet, probably shared with `ComboBox`.                                                                                            |
-| 4   | How should `useComboBox` split?                                | Keep the existing DOM hook in `@retrojb/ui` and write a native one in `@retrojb/ui-native`.                                                                                            |
-| 5   | What goes in the spec's `native` section?                      | API signature differences, accessibility criteria, and whether the component uses independent hooks or styling. Platform guidance comes first, WCAG second.                            |
-| 6   | Which colour should the bottom sheet surface use?              | `containerColor` uses the `surface-overlay` token from the theme.                                                                                                                      |
-| 7   | What shape should the native menu API take?                    | Follow `MenuView`: an `actions` array, with iOS-only extras in a platform file.                                                                                                        |
-| 8   | How do we handle what `ContextMenu` cannot customise?          | Track it. The [customisation tracker](#customisation-tracker) marks what is possible, not possible and not tried, for later iterations.                                                |
-| 9   | What opens on a FAB?                                           | SwiftUI `Menu` with `onPrimaryAction`: tap runs the main action, long press opens the menu. It goes into the native `FAB`.                                                             |
-| 10  | Select menus                                                   | A token-styled trigger over the shared `Menu`, with a checkmark on the selected action, rather than the universal `Picker`.                                                            |
-| 11  | How does the FAB behave on Android?                            | The same as iOS: a tap runs the main action and a long press opens the menu. It uses the Compose primitives directly (controlled `DropdownMenu` with our own trigger), not `MenuView`. |
-| 12  | Where do shared recipes live?                                  | `@retrojb/ui-core`, with the web `styles.ts` extending each recipe with browser-only classes. Typography is moved first.                                                               |
+| #   | Question                                                        | Decision                                                                                                                                                                               |
+| --- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Web-only classes in shared recipes: keep, or a web-only layer?  | Move them into a web-only layer. Option A needs this first.                                                                                                                            |
+| 2   | Free Uniwind or Pro?                                            | Free.                                                                                                                                                                                  |
+| 3   | Which components go first?                                      | Migrate the atoms. `Drawer` becomes a native bottom sheet, probably shared with `ComboBox`.                                                                                            |
+| 4   | How should `useComboBox` split?                                 | Keep the existing DOM hook in `@retrojb/ui` and write a native one in `@retrojb/ui-native`.                                                                                            |
+| 5   | What goes in the spec's `native` section?                       | API signature differences, accessibility criteria, and whether the component uses independent hooks or styling. Platform guidance comes first, WCAG second.                            |
+| 6   | Which colour should the bottom sheet surface use?               | `containerColor` uses the `surface-overlay` token from the theme.                                                                                                                      |
+| 7   | What shape should the native menu API take?                     | Follow `MenuView`: an `actions` array, with iOS-only extras in a platform file.                                                                                                        |
+| 8   | How do we handle what `ContextMenu` cannot customise?           | Track it. The [customisation tracker](#customisation-tracker) marks what is possible, not possible and not tried, for later iterations.                                                |
+| 9   | What opens on a FAB?                                            | SwiftUI `Menu` with `onPrimaryAction`: tap runs the main action, long press opens the menu. It goes into the native `FAB`.                                                             |
+| 10  | Select menus                                                    | A token-styled trigger over the shared `Menu`, with a checkmark on the selected action, rather than the universal `Picker`.                                                            |
+| 11  | How does the FAB behave on Android?                             | The same as iOS: a tap runs the main action and a long press opens the menu. It uses the Compose primitives directly (controlled `DropdownMenu` with our own trigger), not `MenuView`. |
+| 12  | Where do shared recipes live?                                   | `@retrojb/ui-core`, with the web `styles.ts` extending each recipe with browser-only classes. Typography is moved first.                                                               |
+| 13  | How do containers answer container queries?                     | Uniwind does not, so the native card and `DynamicContainer` measure with `onLayout` and compare with `CONTAINER_BREAKPOINTS` in the core. Tested first, as agreed.                     |
+| 14  | What are `Drawer` and `Modal` on a phone?                       | Both are the Expo UI bottom sheet. `Drawer` `size` picks snap points, `side` is ignored, and `resizable` is deferred. `Modal` `size` is ignored.                                       |
+| 15  | How does the native `ComboBox` list open?                       | In the page flow under the field, not floating, and not in the bottom sheet. Touches outside a parent are lost on Android, and a sheet would cover the field while typing.             |
+| 16  | Does `useComboBox` share code between web and native?           | Only the filter, which moved to the core. The two hooks are independent, as decision 4 says.                                                                                           |
+| 17  | Should `Toggle`, `Checkbox` and `ComboBox` follow iOS patterns? | No. They stay web-parity controls drawn by the library, even though the HIG limits the switch to list rows and treats the checkbox and combo box as macOS controls.                    |
+| 18  | How are `FileUpload` and `AvatarEditor` built?                  | With `expo-image-picker` and `expo-document-picker`, loaded when a picker opens. The system crop screen replaces the web crop dialog.                                                  |
+| 19  | How are tabs built?                                             | `expo-router/native-tabs`, through `TabNavigation` in `@retrojb/ui-native/navigation`, with file-based routes in the lab app. Native only: the web components are not ported.          |
 
 ## Still open
 
-1. **Reading the overlay colour for the sheet.** Decision 6 needs the
-   `surface-overlay` value in JavaScript for `containerColor`. `useCSSVariable`
-   is the documented route in Uniwind. Not built, and whether it returns a value
-   the sheet accepts in both themes is not checked.
+1. **Reading the overlay colour for the sheet.** Built for `Drawer` and `Modal`,
+   and the colour was seen in dark mode on iOS. The light-mode sheet was white.
+   Not checked on Android.
 2. **FAB long press on Android.** Decision 11 settles the direction. What is
    unchecked: whether a `Pressable`'s `onLongPress` inside `RNHostView` reaches
    the controlled `DropdownMenu` (the docs show `onPress` there, and
@@ -597,8 +798,9 @@ Answers to the questions this research raised, as given on 2026-12-29.
    web spec, are not written.
 5. **The tracker's "not tried" rows.** Dark mode in the popup, VoiceOver and
    TalkBack, Dynamic Type, right-to-left, and a haptic on selecting an action.
-6. **Drawer mapping.** Whether `size` should choose the sheet's `snapPoints`,
-   and what iOS does for `dismissOnBackdropClick`.
+6. **Drawer mapping.** `size` chooses the snap points (decision 14). Still open:
+   whether that mapping is right for the product, and what iOS does for
+   `dismissOnBackdropClick`.
 7. **Menus and sheets on Android** were not run. All Android notes in this
    document come from the Expo docs.
 
@@ -606,7 +808,7 @@ Answers to the questions this research raised, as given on 2026-12-29.
 
 author: John Baltes
 
-updated: 2026-12-29
+updated: 2026-12-31
 
 ---
 

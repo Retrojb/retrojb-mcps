@@ -166,3 +166,76 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The photo library opens in the system picker with its crop screen, which
+      on iOS is always a square. Nothing here has been run on a device.
+    android: >-
+      On Android the crop screen can also be oval, which the round shape asks
+      for. Nothing was run on Android. No Material guidance was read.
+    sources:
+      - https://docs.expo.dev/versions/latest/sdk/imagepicker/
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/avatarEditor/styles.ts
+    component: packages/ui-native/src/components/forms/avatarEditor/AvatarEditor.tsx
+    types: packages/ui-native/src/components/forms/avatarEditor/types.ts
+  recipe: avatarEditorStyles
+  api:
+    extends: none
+    differences:
+      - prop: onImageChange
+        kind: different
+        web: "a File cropped and rendered by the component"
+        native: "the picked file, cropped by the system"
+        note: >-
+          A uri, name, type and size. The app uploads it.
+      - prop: outputSize
+        kind: omitted
+        web: "the side of the cropped square in pixels"
+        native: "not accepted"
+        note: >-
+          The system crop screen chooses the output size.
+      - prop: outputType
+        kind: omitted
+        web: "png, jpeg or webp"
+        native: "not accepted"
+        note: >-
+          The system crop screen chooses the format.
+      - prop: shape
+        kind: different
+        web: "the crop window and the avatar are round or square"
+        native:
+          "the avatar is round or square; the Android crop screen is oval or
+          rectangular; the iOS one is square"
+        note: >-
+          Not the same crop as the web.
+      - prop: messages
+        kind: different
+        web: "includes the crop dialog words"
+        native: "the crop dialog words are accepted and unused"
+        note: >-
+          The system draws that screen.
+  accessibility:
+    role: button
+    screenReaders: >-
+      One button named Change picture for the person's name, with a menu of
+      upload, replace and remove. Picture changes are announced.
+    criteria:
+      - "4.1.2 Name, Role, Value: the trigger is a button named by the
+        messages.trigger text. Not tested with VoiceOver or TalkBack."
+      - "4.1.3 Status Messages: picture updated and removed are announced."
+      - "3.3.1 Error Identification: a rejected file shows text in a polite live
+        region."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The type and size checks, the default words and the default limits are
+        in @retrojb/ui-core and shared with the web."
+      - "The menu is the native Menu, drawn by the system. The pick runs through
+        expo-image-picker, imported when the menu entry is chosen."
+      - "The menu, the picker and the crop screen were not opened in this work."

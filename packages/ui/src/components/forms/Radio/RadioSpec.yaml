@@ -103,3 +103,57 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG describes radio buttons as a macOS control: a circle, filled when
+      selected, for two to five mutually exclusive choices. iOS has no radio
+      button of its own, so this one is drawn by the library.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/toggles
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/Radio/styles.ts
+    component: packages/ui-native/src/components/forms/Radio/Radio.tsx
+    types: packages/ui-native/src/components/forms/Radio/types.ts
+  recipe: radioStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: checked
+        kind: omitted
+        web: "an input attribute"
+        native: "not accepted"
+        note: >-
+          The group holds the value. A Radio is selected when its value equals
+          the group value.
+      - prop: name
+        kind: omitted
+        web: "the radio group name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+  accessibility:
+    role: radio
+    screenReaders: >-
+      A radio with a checked state, in a radiogroup, named by the label.
+    criteria:
+      - "1.4.11 Non-text Contrast: the border-strong edge is the same token as
+        the web."
+      - "2.5.8 Target Size (Minimum): the box is 24 pt, and a hitSlop of 10
+        reaches 44 pt."
+      - "1.4.1 Use of Color: a dot shows the selection, not only a colour."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "Not tested with VoiceOver or TalkBack."

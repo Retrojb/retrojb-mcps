@@ -115,3 +115,58 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not describe a standalone field
+      wrapper. Text fields should have a label as well as a placeholder, because
+      the placeholder disappears when typing starts.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/text-fields
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/Field/styles.ts
+    component: packages/ui-native/src/components/forms/Field/Field.tsx
+    types: packages/ui-native/src/components/forms/Field/types.ts
+  recipe: fieldStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: children
+        kind: different
+        web:
+          "a render function that receives id, aria-describedby, aria-invalid
+          and required"
+        native: "the control as a node"
+        note: >-
+          React Native has no id or aria-describedby to wire. The control takes
+          its own accessibilityLabel and hint, and Field is the layout.
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label that still names the control"
+        native: "draws no label"
+        note: >-
+          Give the control an accessibilityLabel yourself, because nothing here
+          names it.
+      - prop: id
+        kind: omitted
+        web: "the control id"
+        native: "not accepted"
+        note: >-
+          There are no ids.
+  accessibility:
+    screenReaders: >-
+      Label, description and error are Text. The error is a polite live region.
+    criteria:
+      - "1.3.1 Info and Relationships: not wired by id, so the control has to
+        name itself."
+      - "3.3.1 Error Identification: the error is text and a polite live region."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds sr-only for the hidden label."

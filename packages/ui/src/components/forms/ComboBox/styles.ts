@@ -25,14 +25,20 @@
  * the surrounding markup.
  */
 
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  comboBoxStyle as comboBoxStyleCore,
+  type ComboBoxVariants as ComboBoxVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const comboBoxStyle = tv({
+  extend: comboBoxStyleCore,
   slots: {
-    root: "flex flex-col gap-(--space-2)",
+    label: "",
+    note: "",
 
-    label: "text-label-md text-foreground",
-
+    root: "",
     /*
      * `relative` here and not on `root`, so the listbox is positioned against
      * the field rather than against the whole labelled group — otherwise
@@ -42,11 +48,9 @@ const comboBoxStyle = tv({
      * resolved locally. Without it the popup competes with whatever the app has
      * stacked on the page and the fix becomes an ever-larger z-index.
      */
-    anchor: "relative isolate",
+    anchor: "",
 
     field: [
-      "flex w-full items-center gap-(--space-1)",
-      "rounded-control border bg-surface-raised-1",
       "transition-colors motion-reduce:transition-none",
 
       /*
@@ -65,12 +69,11 @@ const comboBoxStyle = tv({
     ],
 
     control: [
-      "min-w-0 flex-1 bg-transparent",
-      "text-foreground placeholder:text-foreground-muted",
+      "placeholder:text-foreground-muted",
 
       // The box owns the border and the focus ring, so the input must not draw a
       // second one inside it.
-      "border-0 outline-none focus:outline-none",
+      "outline-none focus:outline-none",
 
       "disabled:cursor-not-allowed",
     ],
@@ -78,11 +81,10 @@ const comboBoxStyle = tv({
     affordance: [
       // `group/affordance` so the toggle's chevron can turn with its
       // `aria-expanded`: down when closed, up when open.
-      "group/affordance grid shrink-0 place-items-center rounded-control",
+      "group/affordance grid place-items-center",
       // The button reset: no preflight ships, so the UA border, fill and
       // padding would otherwise frame the icon.
-      "m-0 box-border appearance-none border-0 bg-transparent p-0 [font-family:inherit] cursor-pointer",
-      "text-foreground-muted",
+      "box-border appearance-none [font-family:inherit] cursor-pointer",
       "transition-colors motion-reduce:transition-none",
       "hover:bg-surface-base hover:text-foreground",
 
@@ -109,11 +111,7 @@ const comboBoxStyle = tv({
      * shadow is removed.
      */
     listbox: [
-      "absolute inset-x-0 top-full z-10 mt-(--space-1)",
-      "max-h-72 overflow-y-auto overscroll-contain",
-      "rounded-control border border-border-strong bg-surface-overlay",
-      "py-(--space-1) shadow-overlay",
-
+      "overflow-y-auto overscroll-contain",
       // `hidden` is set as an attribute by `getListboxProps`. Tailwind's
       // preflight sets `display` on some elements, which would beat the
       // attribute's own `display: none`, so it is restated here.
@@ -123,13 +121,11 @@ const comboBoxStyle = tv({
       // already removes the list role, so the markers would be decorative noise.
       // `ps-0` clears the browser's 40px list indent, which no preflight here
       // removes; `py-(--space-1)` above sets the block padding.
-      "m-0 list-none ps-0",
+      "list-none",
     ],
 
     option: [
-      "flex cursor-pointer items-center justify-between gap-(--space-2)",
-      "px-(--space-3) py-(--space-2) text-body-sm text-foreground",
-
+      "cursor-pointer",
       /*
        * The active option is identified by a background *and* a left border, so
        * it is not signalled by colour alone (WCAG 1.4.1). This matters more here
@@ -137,7 +133,6 @@ const comboBoxStyle = tv({
        * indication of where the keyboard is, and a user who cannot distinguish
        * the background tint would have none.
        */
-      "border-l-2 border-transparent",
       "data-[active=true]:border-accent data-[active=true]:bg-primary-3",
 
       "data-[selected=true]:font-semibold",
@@ -154,20 +149,18 @@ const comboBoxStyle = tv({
      * and the active option background alike and survives forced-colors mode —
      * and means the highlight is not conveyed by colour alone (1.4.1).
      */
-    mark: [
-      "bg-transparent font-semibold text-accent-text",
-      "underline decoration-2 underline-offset-2",
-    ],
-
-    note: "px-(--space-3) py-(--space-2) text-body-sm text-foreground-muted",
-
-    description: "text-body-sm text-foreground-muted",
+    mark: [],
+    description: "",
 
     // Paired with `aria-invalid` and the border colour, so the error is conveyed
     // by more than red text (WCAG 1.4.1).
-    error: "text-body-sm font-medium text-danger",
+    error: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     size: {
       /*
@@ -181,21 +174,9 @@ const comboBoxStyle = tv({
        * / 2`, so it is a fixed `pr-*` and does not follow density. The leading
        * padding is spacing and does.
        */
-      sm: {
-        field: "h-(--control-height-sm) pl-(--space-2) pr-1",
-        control: "text-body-sm",
-        affordance: "size-6",
-      },
-      md: {
-        field: "h-(--control-height-md) pl-(--space-3) pr-1.5",
-        control: "text-body-sm",
-        affordance: "size-7",
-      },
-      lg: {
-        field: "h-(--control-height-lg) pl-(--space-4) pr-2",
-        control: "text-body-md",
-        affordance: "size-8",
-      },
+      sm: {},
+      md: {},
+      lg: {},
     },
 
     invalid: {
@@ -210,11 +191,11 @@ const comboBoxStyle = tv({
       // invalid field stays red.
       false: {
         field: [
-          "border-border-strong has-[input:focus-visible]:border-accent",
+          "has-[input:focus-visible]:border-accent",
           "has-[input:user-invalid]:border-danger has-[input:focus-visible:user-invalid]:border-danger",
         ],
       },
-      true: { field: "border-danger" },
+      true: {},
     },
 
     labelHidden: {
@@ -241,18 +222,12 @@ const comboBoxStyle = tv({
      * where the layout already guarantees the space and a flip would be wrong.
      */
     placement: {
-      auto: { listbox: "top-full mt-(--space-1)" },
-      bottom: { listbox: "top-full mt-(--space-1)" },
-      top: { listbox: "bottom-full top-auto mb-(--space-1)" },
+      auto: {},
+      bottom: {},
+      top: {},
     },
-  },
-
-  defaultVariants: {
-    size: "md",
-    invalid: false,
-    placement: "auto",
   },
 });
 
 export { comboBoxStyle };
-export type ComboBoxVariants = VariantProps<typeof comboBoxStyle>;
+export type ComboBoxVariants = ComboBoxVariantsCore;

@@ -42,6 +42,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [invalid]
   extends:
     "ComponentPropsWithRef<'fieldset'> without children, defaultValue, onChange
     and role"
@@ -160,3 +161,70 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a rating control. Stars are
+      radios in a radio group, and a second press on the chosen star clears it
+      unless required.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/rating/styles.ts
+    component: packages/ui-native/src/components/forms/rating/rating.tsx
+    types: packages/ui-native/src/components/forms/rating/types.ts
+  recipe: ratingStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: labelHidden
+        kind: different
+        web: "sr-only label"
+        native: "draws no label and keeps it as the accessible name"
+        note: >-
+          Only a string label becomes the name.
+      - prop: name
+        kind: omitted
+        web: "the form field name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: form
+        kind: omitted
+        web: "the form id"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: icons
+        kind: different
+        web: "Lucide star and thumbs icons"
+        native: "star glyphs, and up and down triangles for the thumbs"
+        note: >-
+          This package has no icon set.
+      - prop: hover
+        kind: omitted
+        web: "stars preview the hovered value"
+        native: "not built"
+        note: >-
+          There is no hover.
+  accessibility:
+    role: radiogroup
+    screenReaders: >-
+      Stars are radios with a checked state in a radiogroup named by the legend.
+      Thumbs are buttons with a selected state in a toolbar.
+    criteria:
+      - "1.4.1 Use of Color: filled and empty stars differ in shape."
+      - "2.5.8 Target Size (Minimum): stars are 32, 40 or 48 pt square."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."

@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  numberInputStyles as numberInputStylesCore,
+  type NumberInputVariants as NumberInputVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class recipe behind `NumberInput`: the group that joins the field to its
@@ -31,12 +36,13 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const numberInputStyles = tv({
+  extend: numberInputStylesCore,
   slots: {
     /*
      * `w-fit` so the group is as wide as the field and does not stretch across
      * the `Field` column. In the stacked layout the buttons are `w-full` of it.
      */
-    group: "flex w-fit",
+    group: "w-fit",
 
     /*
      * `relative` and the focus `z-10` lift the field above the buttons it
@@ -44,15 +50,14 @@ const numberInputStyles = tv({
      * never painted under a neighbour. `box-border` so the width set by `size`
      * includes the padding, and the field lines up with the 32/40/48px buttons.
      */
-    control: [
-      "relative box-border rounded-none text-center tabular-nums",
-      "focus-visible:z-10",
-    ],
-
-    increment: "",
+    control: ["box-border tabular-nums", "focus-visible:z-10"],
     decrement: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * Each button keeps its border. The field overlaps them by one pixel
@@ -60,18 +65,8 @@ const numberInputStyles = tv({
      * doubled 2px one, and only the corners where they join are squared.
      */
     layout: {
-      stacked: {
-        group: "flex-col",
-        control: "-my-px",
-        increment: "w-full rounded-b-none",
-        decrement: "w-full rounded-t-none",
-      },
-      inline: {
-        group: "flex-row",
-        control: "-mx-px",
-        decrement: "rounded-e-none",
-        increment: "rounded-s-none",
-      },
+      stacked: {},
+      inline: {},
     },
 
     /*
@@ -81,15 +76,10 @@ const numberInputStyles = tv({
      * come from `inputStyle`'s own `size`.
      */
     size: {
-      sm: { control: "w-[calc(var(--control-height-sm)*2)]" },
-      md: { control: "w-[calc(var(--control-height-md)*2)]" },
-      lg: { control: "w-[calc(var(--control-height-lg)*2)]" },
+      sm: {},
+      md: {},
+      lg: {},
     },
-  },
-
-  defaultVariants: {
-    layout: "stacked",
-    size: "md",
   },
 });
 
@@ -107,7 +97,7 @@ const numberInputStyles = tv({
  *
  * @public
  */
-type NumberInputVariants = VariantProps<typeof numberInputStyles>;
+type NumberInputVariants = NumberInputVariantsCore;
 
 export { numberInputStyles };
 export type { NumberInputVariants };

@@ -4,7 +4,7 @@ import {
   Copy,
   Download,
   EllipsisVertical,
-  Pencil,
+  PencilLine,
   Settings,
   Trash2,
   User,
@@ -56,7 +56,7 @@ const meta = {
     onOpenChange: fn(),
     children: (
       <>
-        <MenuItem icon={Pencil} shortcut="F2" onSelect={fn()}>
+        <MenuItem icon={PencilLine} shortcut="F2" onSelect={fn()}>
           Rename
         </MenuItem>
         <MenuItem icon={Copy} shortcut="⌘D" onSelect={fn()}>

@@ -64,6 +64,8 @@ exports:
     kind: type
 
 api:
+  computedVariants:
+    [orientation, mediaRatio, interactive, disabled, elevation, hoverElevation]
   extends:
     "ComponentPropsWithoutRef<'div'> without title, with ref typed as
     HTMLElement"
@@ -125,7 +127,7 @@ tokens:
   - foreground-muted
   - radius-control
   - title-md
-  - title-lg
+  - title-sm
   - body-md
   - space-1
   - space-2
@@ -139,3 +141,51 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a card. The card is a
+      bordered surface that groups content.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/card/styles.ts
+    component: packages/ui-native/src/components/containers/card/Card.tsx
+    styles: packages/ui-native/src/components/containers/card/styles.ts
+    types: packages/ui-native/src/components/containers/card/types.ts
+  recipe: cardStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: as
+        kind: omitted
+        web: "div, article, section or li"
+        native: "not accepted"
+        note: >-
+          It renders a View.
+      - prop: CardTitle
+        kind: different
+        web: "h2 to h6 by level"
+        native: "a Text with the header role"
+        note: >-
+          There are no heading levels.
+  accessibility:
+    screenReaders: >-
+      Nothing is added. CardTitle is a header. Text reads in order.
+    criteria:
+      - "1.3.1 Info and Relationships: CardTitle has the header role."
+      - "1.4.11 Non-text Contrast: the border-strong edge is the same token as
+        the web."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds @container, group/card, the media selectors and the
+        hover and overlay states. The native layer adds the width switch, the
+        pressed fill."
+      - "A card inside a sheet drops its shadow, as the web does inside
+        data-surface=overlay. The native sheets set OverlaySurfaceContext."

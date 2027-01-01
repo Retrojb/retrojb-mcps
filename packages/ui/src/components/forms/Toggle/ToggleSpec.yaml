@@ -32,6 +32,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [invalid]
   extends:
     "ComponentPropsWithRef<'input'> without type, role, value, size and children"
   required: [label]
@@ -115,3 +116,69 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG says to use the switch style only in a list row on iOS, and
+      outside a list to use a button that behaves like a toggle. This Toggle is
+      the web's switch with a label beside it, so on iOS it belongs in a list
+      row. It does not follow the system switch's look or its default green. The
+      HIG also says not to rely on colour alone, which the check in the thumb
+      answers.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/toggles
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/Toggle/styles.ts
+    component: packages/ui-native/src/components/forms/Toggle/Toggle.tsx
+    types: packages/ui-native/src/components/forms/Toggle/types.ts
+  recipe: toggleStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: checked
+        kind: different
+        web: "an input attribute"
+        native: "a prop on a Pressable"
+        note: >-
+          A toggle is a Pressable with the switch role.
+      - prop: value
+        kind: omitted
+        web: "submitted with the form"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: name
+        kind: omitted
+        web: "the form field name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: size
+        kind: different
+        web: "thumb slides with a transition"
+        native: "thumb moves with no transition"
+        note: >-
+          Not animated.
+  accessibility:
+    role: switch
+    screenReaders: >-
+      A switch with an on or off state, named by the label.
+    criteria:
+      - "1.4.1 Use of Color: a check shows in the thumb when on."
+      - "2.5.8 Target Size (Minimum): the track is 24 pt tall, and a hitSlop of
+        10 reaches 44 pt."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "Not tested with VoiceOver or TalkBack."

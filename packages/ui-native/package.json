@@ -15,7 +15,7 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "audit:classes": "node scripts/audit-classes.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --import ./scripts/register-ts.mjs --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@retrojb/tokens": "*",
@@ -23,7 +23,10 @@
   },
   "peerDependencies": {
     "@expo/ui": ">=58.2.0",
+    "expo-document-picker": ">=58.0.0",
     "expo-haptics": ">=58.0.0",
+    "expo-image-picker": ">=58.0.0",
+    "expo-router": ">=58.0.0",
     "react": ">=19.2.8",
     "react-native": ">=0.81.0",
     "uniwind": ">=1.11.0"
@@ -33,10 +36,35 @@
     "@retrojb/typescript-config": "*",
     "@types/react": "19.2.18",
     "expo": "58.1.5",
+    "expo-document-picker": "58.0.5",
     "expo-haptics": "58.0.8",
+    "expo-image-picker": "58.0.10",
+    "expo-router": "58.1.2",
     "react": "19.3.1",
     "react-native": "0.88.2",
     "tailwindcss": "4.3.3",
     "uniwind": "1.14.1"
+  },
+  "peerDependenciesMeta": {
+    "expo-image-picker": {
+      "optional": true
+    },
+    "expo-document-picker": {
+      "optional": true
+    },
+    "expo-router": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./navigation": {
+      "types": "./src/navigation.ts",
+      "default": "./src/navigation.ts"
+    },
+    "./package.json": "./package.json"
   }
 }

@@ -1,50 +1,23 @@
 /*
- * File checks shared by `FileUpload` and `FileUrlInput`. Pure functions, no
- * React, so an app can run the same checks on the server before it trusts an
- * upload. The browser's own `accept` filter is a hint the user can bypass, so
- * the component checks every file it is given, picked or dropped.
+ * File checks shared by `FileUpload` and `FileUrlInput`. The file checks moved
+ * to `@retrojb/ui-core`, so the native `FileUpload` runs the same ones; this
+ * module keeps the browser-only URL check and the `File` typing.
  */
-
-/** Why a file was turned away. */
-type FileRejectionReason = "type" | "size" | "count";
+import {
+  acceptList,
+  formatBytes,
+  matchesAccept,
+  validateFiles as validateFileLikes,
+  type FileRejectionReason,
+  type IFileRejection as ICoreFileRejection,
+} from "@retrojb/ui-core";
 
 /**
  * A file the component did not accept, and why.
  *
  * @public
  */
-interface IFileRejection {
-  readonly file: File;
-  readonly reason: FileRejectionReason;
-}
-
-/** Splits an `accept` string into trimmed, lower-case entries. */
-const acceptList = (accept: string | undefined): string[] =>
-  (accept ?? "")
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter((entry) => entry.length > 0);
-
-/**
- * Whether a file name and MIME type match `accept`, using the same rules as
- * the HTML attribute: `.ext`, `type/subtype` and `type/*`. An empty `accept`
- * matches everything.
- */
-const matchesAccept = (
-  name: string,
-  mime: string,
-  accept: string | undefined,
-): boolean => {
-  const entries = acceptList(accept);
-  if (entries.length === 0) return true;
-  const lowerName = name.toLowerCase();
-  const lowerMime = mime.toLowerCase();
-  return entries.some((entry) => {
-    if (entry.startsWith(".")) return lowerName.endsWith(entry);
-    if (entry.endsWith("/*")) return lowerMime.startsWith(entry.slice(0, -1));
-    return lowerMime === entry;
-  });
-};
+type IFileRejection = ICoreFileRejection<File>;
 
 /**
  * Splits files into those that pass `accept`, `maxSize` and `maxFiles`, and
@@ -52,49 +25,14 @@ const matchesAccept = (
  */
 const validateFiles = (
   files: readonly File[],
-  {
-    accept,
-    maxSize,
-    maxFiles,
-    alreadySelected = 0,
-  }: {
+  options: {
     readonly accept?: string | undefined;
     readonly maxSize?: number | undefined;
     readonly maxFiles?: number | undefined;
     readonly alreadySelected?: number;
   },
-): { accepted: File[]; rejected: IFileRejection[] } => {
-  const accepted: File[] = [];
-  const rejected: IFileRejection[] = [];
-  for (const file of files) {
-    if (!matchesAccept(file.name, file.type, accept)) {
-      rejected.push({ file, reason: "type" });
-    } else if (maxSize !== undefined && file.size > maxSize) {
-      rejected.push({ file, reason: "size" });
-    } else if (
-      maxFiles !== undefined &&
-      alreadySelected + accepted.length >= maxFiles
-    ) {
-      rejected.push({ file, reason: "count" });
-    } else {
-      accepted.push(file);
-    }
-  }
-  return { accepted, rejected };
-};
-
-/** A byte count as "1.2 MB", in the user's number format. */
-const formatBytes = (bytes: number, locale?: string): string => {
-  const units = ["B", "KB", "MB", "GB"];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  const digits = unit === 0 || value >= 10 ? 0 : 1;
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} ${units[unit] ?? "B"}`;
-};
+): { accepted: File[]; rejected: IFileRejection[] } =>
+  validateFileLikes(files, options);
 
 /** Why a pasted URL was turned away. */
 type FileUrlRejectionReason = "invalid" | "protocol" | "type";

@@ -133,3 +133,63 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG says to prefer radio buttons for mutually exclusive options, and
+      to avoid more than about five in a set.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/toggles
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/RadioGroup/styles.ts
+    component: packages/ui-native/src/components/forms/RadioGroup/RadioGroup.tsx
+    types: packages/ui-native/src/components/forms/RadioGroup/types.ts
+  recipe: radioGroupStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: name
+        kind: omitted
+        web: "the group name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: required
+        kind: omitted
+        web: "native required validation"
+        native: "not accepted"
+        note: >-
+          Validate in your own code.
+      - prop: gap
+        kind: omitted
+        web: "gap between radios"
+        native: "not accepted"
+        note: >-
+          The recipe gap is used.
+      - prop: labelHidden
+        kind: different
+        web: "sr-only legend"
+        native: "draws no legend and keeps it as accessibilityLabel"
+        note: >-
+          Only a string label becomes the name.
+  accessibility:
+    role: radiogroup
+    screenReaders: >-
+      A radiogroup named by the legend, with radio children.
+    criteria:
+      - "1.3.1 Info and Relationships: the radiogroup role and the label name
+        the group."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."

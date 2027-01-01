@@ -5,7 +5,13 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "dev.retrojb.nativeui" },
-    "android": { "package": "dev.retrojb.nativeui" }
+    "ios": {
+      "bundleIdentifier": "dev.retrojb.nativeui"
+    },
+    "android": {
+      "package": "dev.retrojb.nativeui"
+    },
+    "plugins": ["expo-router"],
+    "scheme": "retrojb-native-ui"
   }
 }

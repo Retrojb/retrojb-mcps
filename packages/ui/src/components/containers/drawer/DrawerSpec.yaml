@@ -87,7 +87,8 @@ api:
       note: Whether a click on the scrim closes the drawer.
     panelClassName:
       type: string
-      note: Class for the scrollable content panel. className goes to the dialog.
+      note:
+        Class for the scrollable content panel. className goes to the dialog.
     resizable:
       type: boolean
       default: false
@@ -97,8 +98,8 @@ api:
     width:
       type: number
       note: >-
-        Controlled width in px, clamped to the range size allows. Leave it off to
-        start at the width of size and let the drawer track the drag.
+        Controlled width in px, clamped to the range size allows. Leave it off
+        to start at the width of size and let the drawer track the drag.
     onWidthChange:
       type: "(width: number) => void"
       note: >-
@@ -117,8 +118,8 @@ accessibility:
     - Escape closes the drawer (the platform, via showModal).
     - Tab and Shift+Tab are trapped inside while open (the platform).
     - >-
-      On the resize handle (resizable only): Left and Right arrows resize in 16px
-      steps, Home and End jump to the minimum and maximum.
+      On the resize handle (resizable only): Left and Right arrows resize in
+      16px steps, Home and End jump to the minimum and maximum.
   wcag: ["1.3.1", "2.1.1", "2.1.2", "2.3.3", "2.4.3", "2.5.7", "4.1.2"]
   notes:
     - >-
@@ -162,8 +163,8 @@ usage:
         announced.
       - Drive it with open and onOpenChange, or defaultOpen alone, and handle
         every close through onOpenChange.
-      - Set dismissOnBackdropClick false for a drawer the user must act in before
-        dismissing.
+      - Set dismissOnBackdropClick false for a drawer the user must act in
+        before dismissing.
     dont:
       - Pass both title and aria-label, or neither. The type forbids it.
       - Reach for this for a confirmation or an alert. Use BrowserAlert.
@@ -184,3 +185,77 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's sheets are for a scoped task related to the current context. A
+      sheet supports the large detent, and adding the medium detent lets it rest
+      at both heights. A grabber shows that it can be resized, and people expect
+      to swipe down to dismiss. The native drawer is a bottom sheet through Expo
+      UI, so it follows the system sheet.
+    android: >-
+      Expo UI's sheet takes snap points of half or full, and on Android a
+      fraction or height snaps to the nearest of the two. It dismisses on back
+      press and on a tap outside unless dismissOnBackdropClick is false. Nothing
+      was run on Android. No Material guidance was read.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/sheets
+      - https://docs.expo.dev/versions/latest/sdk/ui/
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/drawer/styles.ts
+    component: packages/ui-native/src/components/containers/drawer/Drawer.tsx
+    types: packages/ui-native/src/components/containers/drawer/types.ts
+  recipe: drawerStyles
+  api:
+    extends: the drawer's own props
+    differences:
+      - prop: side
+        kind: no-effect
+        web: "start or end edge"
+        native: "accepted and ignored"
+        note: >-
+          A phone sheet rises from the bottom.
+      - prop: size
+        kind: different
+        web: "320, 400 or 560 px wide"
+        native: "sm is half height, md rests at half or full, lg is full"
+        note: >-
+          These are snap points, not widths. Whether this mapping is right is
+          open question 6 in the research doc.
+      - prop: resizable
+        kind: omitted
+        web: "drag handle that resizes the panel"
+        native: "not accepted"
+        note: >-
+          Deferred. The sheet can already be dragged between its snap points.
+      - prop: dismissOnBackdropClick
+        kind: different
+        web: "a click outside closes the dialog"
+        native: "Android honours it. Whether iOS does is not verified."
+        note: >-
+          The universal sheet exposes it on Android only.
+      - prop: title
+        kind: different
+        web: "an h2"
+        native: "a Text with the header role"
+        note: >-
+          A string only gets the header role.
+  accessibility:
+    screenReaders: >-
+      The sheet content with the title as a header. aria-label is set as
+      accessibilityLabel on the content, which VoiceOver may not read. Not
+      verified.
+    criteria:
+      - "4.1.2 Name, Role, Value: the title is a header. A drawer named only by
+        aria-label is not verified with a screen reader."
+      - "2.1.2 No Keyboard Trap: the sheet can be dragged or swiped down, and
+        closed by the back gesture on Android. Not tested."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web recipe is almost all the dialog (position, scrim, slide, resize
+        handle). The shared half is the panel and the title; the sheet itself is
+        Expo UI's BottomSheet."

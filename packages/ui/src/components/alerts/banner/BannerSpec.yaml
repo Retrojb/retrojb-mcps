@@ -161,13 +161,11 @@ figma:
 native:
   platformGuidance:
     ios: >-
-      Apple has no banner component for an in-app notice; its banners are system
-      notifications. The native banner is the web's collapsed form: a heading
-      that opens the body.
+      The HIG pages read for this work do not cover an in-app banner. The native
+      banner is the web's collapsed form: a heading that opens the body.
     android: >-
-      Material's banner is a prominent message with actions near the top of the
-      screen. The native banner announces itself through a live region when it
-      appears.
+      No Material guidance was read for this component. The native banner is a
+      live region, so it should be announced when it appears. Not tested.
     sources:
       - https://developer.apple.com/design/human-interface-guidelines/alerts
       - https://reactnative.dev/docs/accessibility

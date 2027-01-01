@@ -32,21 +32,26 @@
  * Slot names, top down: `root`, `field`, `box`, `control`, `check`, `dash`,
  * `label`, `description`, `error`.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  checkboxStyles as checkboxStylesCore,
+  type CheckboxVariants as CheckboxVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /*
  * Shared by the check and the dash. `--accent-foreground` on `--accent` is
  * 9.32 / 10.19:1, so the mark clears 1.4.11 against the fill it sits on.
  */
 const INDICATOR = [
-  "pointer-events-none col-start-1 row-start-1 hidden size-4",
-  "text-accent-foreground",
+  "pointer-events-none col-start-1 row-start-1 hidden",
   "forced-colors:forced-color-adjust-none forced-colors:text-[SelectedItemText]",
 ];
 
 const checkboxStyles = tv({
+  extend: checkboxStylesCore,
   slots: {
-    root: "flex min-w-0 flex-col gap-(--space-1)",
+    root: "",
     /*
      * The disabled look lives here rather than on the input so the box, the
      * glyph and the label dim together. `has-[input:disabled]` also matches an
@@ -54,28 +59,26 @@ const checkboxStyles = tv({
      * `CheckboxGroup` disables its children.
      */
     field: [
-      "inline-flex w-fit min-h-6 items-start gap-(--space-2)",
+      "w-fit",
       "cursor-pointer",
       "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
     ],
-    box: "relative grid size-6 shrink-0 place-items-center",
+    box: "grid place-items-center",
     control: [
       // `peer` so the glyph siblings can follow the input's checked state.
-      "peer col-start-1 row-start-1 m-0 size-5 appearance-none",
+      "peer col-start-1 row-start-1 appearance-none",
       /*
        * Half the control radius, not `rounded-control` itself. On a 20px box the
        * full 8px reads as a circle, and the square corner is the cue that tells
        * a checkbox apart from a radio button. Deriving it from `--radius-control`
        * keeps it theme-overridable.
        */
-      "rounded-[calc(var(--radius-control)/2)]",
       /*
        * Unchecked: `--border-strong` at 2px. It identifies the control, so
        * 1.4.11 applies — 6.36 / 4.50:1 against the `--surface-raised-1` fill and
        * 4.16 / 4.41:1 against `--background` outside it. `--border` at
        * 1.75–2.67:1 would fail.
        */
-      "border-2 border-border-strong bg-surface-raised-1",
       /*
        * Checked and indeterminate: an `--accent` fill, 6.19 / 8.87:1 on
        * `--background` and 8.82 / 9.72:1 on `--surface-base`.
@@ -121,18 +124,20 @@ const checkboxStyles = tv({
     // on the 24px cell. `leading-6` rather than the `/6` modifier, because the
     // modifier replaces the role's weight and tracking defaults as well.
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    label: "min-w-0 text-body-sm leading-6 text-foreground",
+    label: "",
     /*
      * Indented by the cell plus the gap (24 + 8px) so helper text lines up under
      * the label text, not under the box. 6.25 / 6.62:1 on --background.
      */
-    description:
-      "m-0 ps-[calc(--spacing(6)+var(--space-2))] text-body-sm text-foreground-muted",
+    description: "",
     // 6.26 / 8.22:1 on --background. Paired with `aria-invalid` and the border
     // colour, so the error is conveyed by more than red text (1.4.1).
-    error:
-      "m-0 ps-[calc(--spacing(6)+var(--space-2))] text-body-sm font-medium text-danger",
+    error: "",
   },
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     invalid: {
       false: {},
@@ -143,16 +148,13 @@ const checkboxStyles = tv({
        */
       true: {
         control: [
-          "border-danger checked:border-danger indeterminate:border-danger",
+          "checked:border-danger indeterminate:border-danger",
           "enabled:hover:border-danger",
         ],
       },
     },
   },
-  defaultVariants: {
-    invalid: false,
-  },
 });
 
 export { checkboxStyles };
-export type CheckboxVariants = VariantProps<typeof checkboxStyles>;
+export type CheckboxVariants = CheckboxVariantsCore;

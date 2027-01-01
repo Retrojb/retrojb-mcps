@@ -59,7 +59,7 @@ import type { IDropdownMenuProps } from "./types";
  * @example
  * ```tsx
  * <DropdownMenu label="Project">
- *   <MenuItem icon={Pencil} onSelect={rename}>Rename</MenuItem>
+ *   <MenuItem icon={PencilLine} onSelect={rename}>Rename</MenuItem>
  *   <MenuItem href="/settings">Settings</MenuItem>
  *   <MenuSeparator />
  *   <MenuItem intent="danger" onSelect={remove}>Delete project</MenuItem>

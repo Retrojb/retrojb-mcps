@@ -114,3 +114,51 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover an avatar. A picture that
+      fails to load falls back to the initials.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/content/avatar/styles.ts
+    component: packages/ui-native/src/components/content/avatar/Avatar.tsx
+    types: packages/ui-native/src/components/content/avatar/types.ts
+  recipe: avatarStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: glyph
+        kind: different
+        web: "a Lucide person icon when there is no name or picture"
+        native: "a drawn head and shoulders"
+        note: >-
+          This package has no icon set.
+      - prop: src
+        kind: different
+        web: "an img element that falls back on error"
+        native: "an Image that falls back on error"
+        note: >-
+          Same behaviour. Not tested with a failing URL.
+  accessibility:
+    role: image
+    screenReaders: >-
+      An image named by the name, or hidden when decorative or when the name is
+      empty.
+    criteria:
+      - "1.1.1 Non-text Content: named by the person's name, or hidden when it
+        repeats visible text."
+      - "1.4.11 Non-text Contrast: the border is the decorative border token, as
+        on the web."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds the grid centring, the overlay shadow check and
+        select-none. The native layer centres with flex and draws the fallback
+        glyph."

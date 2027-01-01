@@ -32,6 +32,7 @@ exports:
     kind: type
 
 api:
+  computedVariants: [interactive, disabled, elevation, hoverElevation]
   extends:
     "ComponentPropsWithoutRef<'div'> without title, with ref typed as
     HTMLElement"
@@ -98,3 +99,61 @@ versioning: {}
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a card. The graphic card
+      puts a media region above or beside the text.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/card/styles.ts
+    component: packages/ui-native/src/components/containers/card/GraphicCard.tsx
+    styles: packages/ui-native/src/components/containers/card/styles.ts
+    types: packages/ui-native/src/components/containers/card/types.ts
+  recipe: cardStyles
+  api:
+    extends: ViewProps
+    differences:
+      - prop: orientation
+        kind: different
+        web: "horizontal is a row from 28rem of the card"
+        native: "horizontal is a row once the card measures 448 pt"
+        note: >-
+          Container queries are not answered by Uniwind, so the card measures
+          itself. A phone held upright is never 448 pt wide, so a horizontal
+          card stays vertical there.
+      - prop: media
+        kind: different
+        web: "children fill the region by selector"
+        native: "the node is placed in a View that fills the region"
+        note: >-
+          Give an Image className size-full and resizeMode cover.
+      - prop: as
+        kind: omitted
+        web: "div, article, section or li"
+        native: "not accepted"
+        note: >-
+          It renders a View.
+  accessibility:
+    screenReaders: >-
+      Nothing is added. The media is not hidden from a screen reader, so give an
+      Image an accessibilityLabel or mark it decorative.
+    criteria:
+      - "1.1.1 Non-text Content: the caller labels or hides the media. Not
+        enforced."
+      - "1.4.11 Non-text Contrast: the border-strong edge is the same token as
+        the web."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer adds @container, group/card, the media selectors and the
+        hover and overlay states. The native layer adds the width switch, the
+        pressed fill."
+      - "A card inside a sheet drops its shadow, as the web does inside
+        data-surface=overlay. The native sheets set OverlaySurfaceContext."

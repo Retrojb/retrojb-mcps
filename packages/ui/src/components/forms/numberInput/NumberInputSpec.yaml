@@ -40,6 +40,10 @@ api:
     min, max, step and role"
   required: [label]
   props:
+    labelHidden:
+      values: [true, false]
+      default: false
+      note: Hides the label visually (sr-only). It stays the accessible name.
     value:
       type: "number | null"
       note: >-
@@ -89,10 +93,6 @@ api:
       note: >-
         32 / 40 / 48px tall, matching Input and Button. Only lg meets the 44px
         AAA target (2.5.5).
-    labelHidden:
-      values: [true, false]
-      default: false
-      note: Hides the label visually (sr-only). It stays the accessible name.
 
 accessibility:
   element: input
@@ -171,3 +171,74 @@ tokens:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      The HIG pages read for this work do not cover a stepper or number field.
+      The keyboard is the decimal pad, and a screen reader adjusts the value
+      with its own swipe gesture.
+    android: >-
+      No Material guidance was read for this component.
+    sources:
+      - https://reactnative.dev/docs/textinput
+      - https://reactnative.dev/docs/accessibility
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/forms/numberInput/styles.ts
+    component: packages/ui-native/src/components/forms/numberInput/numberInput.tsx
+    types: packages/ui-native/src/components/forms/numberInput/types.ts
+  recipe: numberInputStyles
+  api:
+    extends: TextInputProps
+    differences:
+      - prop: onChange
+        kind: different
+        web: "a change event"
+        native:
+          "onChangeText, handled inside: the text is a draft until blur or the
+          return key"
+        note: >-
+          The value commits, clamped to min and max, when the field loses focus
+          or return is pressed.
+      - prop: name
+        kind: omitted
+        web: "the form field name"
+        native: "not accepted"
+        note: >-
+          There are no forms.
+      - prop: buttons
+        kind: different
+        web: "Lucide plus and minus icons, pointer hold to repeat"
+        native:
+          "plus and minus text, a held press repeats at 400 ms then every 60 ms"
+        note: >-
+          This package has no icon set. The repeat is not tested on a device.
+      - prop: keyboard
+        kind: different
+        web: "arrow, Page, Home and End keys"
+        native:
+          "a screen reader increments and decrements by step, or by largeStep"
+        note: >-
+          A touch screen has no arrow keys.
+  accessibility:
+    role: spinbutton
+    screenReaders: >-
+      A spin button with its minimum, maximum and value, adjustable by the
+      screen reader's own increment and decrement gesture.
+    criteria:
+      - "4.1.2 Name, Role, Value: role spinbutton with accessibilityValue, and
+        increment and decrement actions. Not tested with VoiceOver or TalkBack."
+      - "2.5.8 Target Size (Minimum): buttons are 32, 40 or 48 pt."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web layer holds everything that reads an input's own state
+        (checked:, user-invalid:, peer-*, has-[]), the grid cell, the cursor,
+        the transitions, the focus ring and forced-colors. The native layer
+        draws the state itself: the component adds the checked fill and border,
+        the disabled dimming and the focus border as classes."
+      - "The parsing, clamping and precision rules are in @retrojb/ui-core
+        (parseNumber, clampNumber, decimalsOf) and shared with the web
+        component."

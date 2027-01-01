@@ -1,7 +1,7 @@
 // Starts Metro with one section and theme, opens the app in the booted iOS
 // simulator, waits for the bundle and saves a screenshot. The simulator cannot
 // be tapped or scrolled from a script, so the section and theme are chosen with
-// environment variables that Metro inlines (see `src/App.tsx`).
+// environment variables that Metro inlines (see `src/LabScreen.tsx` and `src/app/_layout.tsx`).
 //
 // Usage: node scripts/screenshot.mjs <section> [light|dark] [name]
 //   section: buttons | paragraph | shadows | density | overlays | probes | all

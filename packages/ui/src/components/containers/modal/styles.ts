@@ -43,9 +43,15 @@
  * motion (2.3.3): the modal then appears and disappears without the scale and
  * fade, rather than being denied entirely.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  modalStyles as modalCoreStyles,
+  type ModalVariants as ModalCoreVariants,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const modalStyles = tv({
+  extend: modalCoreStyles,
   slots: {
     /*
      * The native `<dialog>`. It is the overlay surface and carries
@@ -113,4 +119,4 @@ const modalStyles = tv({
 });
 
 export { modalStyles };
-export type ModalVariants = VariantProps<typeof modalStyles>;
+export type ModalVariants = ModalCoreVariants;

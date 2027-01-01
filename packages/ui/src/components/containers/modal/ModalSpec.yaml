@@ -7,8 +7,8 @@ status: experimental
 complexity: molecule
 description: >-
   A centered modal dialog for capturing a small amount of input, such as a login
-  or sign-up form, built on the native dialog element and showModal(). Give it an
-  accessible name with exactly one of title or aria-label, never both.
+  or sign-up form, built on the native dialog element and showModal(). Give it
+  an accessible name with exactly one of title or aria-label, never both.
 
 files:
   component: packages/ui/src/components/containers/modal/Modal.tsx
@@ -73,7 +73,8 @@ api:
         user must submit or cancel explicitly.
     panelClassName:
       type: string
-      note: Class for the scrollable content panel. className goes to the dialog.
+      note:
+        Class for the scrollable content panel. className goes to the dialog.
 
 accessibility:
   element: dialog
@@ -100,8 +101,8 @@ accessibility:
     - >-
       The close is animated by holding data-state="closed" through the panel's
       transform and opacity transition before the element leaves the top layer,
-      since dialog.close() would otherwise skip the exit. motion-reduce drops the
-      transition and the component closes on the next frame (2.3.3).
+      since dialog.close() would otherwise skip the exit. motion-reduce drops
+      the transition and the component closes on the next frame (2.3.3).
     - >-
       The native close event is the single source of truth for a close, so
       Escape, a backdrop click and a programmatic close all report through one
@@ -154,3 +155,60 @@ versioning:
 
 figma:
   syncedWith: null
+
+native:
+  platformGuidance:
+    ios: >-
+      Apple's sheets are for a scoped task related to the current context, such
+      as supplying information to complete an action, and people expect to swipe
+      down to dismiss. The native modal is a bottom sheet through Expo UI.
+    android: >-
+      Expo UI's sheet dismisses on back press and on a tap outside unless
+      dismissOnBackdropClick is false. Nothing was run on Android. No Material
+      guidance was read.
+    sources:
+      - https://developer.apple.com/design/human-interface-guidelines/sheets
+      - https://docs.expo.dev/versions/latest/sdk/ui/
+  status: shipped
+  files:
+    core: packages/ui-core/src/components/containers/modal/styles.ts
+    component: packages/ui-native/src/components/containers/modal/Modal.tsx
+    types: packages/ui-native/src/components/containers/modal/types.ts
+  recipe: modalStyles
+  api:
+    extends: the modal's own props
+    differences:
+      - prop: size
+        kind: no-effect
+        web: "320, 420 or 560 px maximum width"
+        native: "accepted and ignored"
+        note: >-
+          A phone sheet is the width of the screen. It opens at the platform
+          default height, about half the screen on the iOS simulator.
+      - prop: dismissOnBackdropClick
+        kind: different
+        web: "a click outside closes the dialog"
+        native: "Android honours it. Whether iOS does is not verified."
+        note: >-
+          The universal sheet exposes it on Android only.
+      - prop: title
+        kind: different
+        web: "an h2"
+        native: "a Text with the header role"
+        note: >-
+          A string only gets the header role.
+  accessibility:
+    screenReaders: >-
+      The sheet content with the title as a header. aria-label is set as
+      accessibilityLabel on the content, which VoiceOver may not read. Not
+      verified.
+    criteria:
+      - "4.1.2 Name, Role, Value: the title is a header. A modal named only by
+        aria-label is not verified with a screen reader."
+  independence:
+    styling: shared-with-layers
+    hooks: none
+    notes:
+      - "The web recipe is almost all the dialog (position, scrim, slide, resize
+        handle). The shared half is the panel and the title; the sheet itself is
+        Expo UI's BottomSheet."

@@ -21,7 +21,7 @@ import {
   ExternalLink,
   Info,
   Menu,
-  Pencil,
+  PencilLine,
   Play,
   Plus,
   RefreshCw,
@@ -158,7 +158,7 @@ export const InheritsCurrentColor: Story = {
         Export
       </button>
       <button type="button" className={buttonStyle({ intent: "ghost" })}>
-        <Icon {...args} icon={Pencil} size="sm" />
+        <Icon {...args} icon={PencilLine} size="sm" />
         Edit
       </button>
       <button type="button" className={buttonStyle({ intent: "danger" })}>
@@ -285,7 +285,7 @@ const gallery = {
   Settings,
   User,
   Bell,
-  Pencil,
+  PencilLine,
   Trash2,
   Copy,
   Download,

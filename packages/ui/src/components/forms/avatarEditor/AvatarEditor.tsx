@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  AVATAR_EDITOR_ACCEPT,
+  AVATAR_EDITOR_MAX_SIZE,
+  AVATAR_EDITOR_WORDS,
+} from "@retrojb/ui-core";
 import { Camera, Trash2, Upload, ZoomIn, ZoomOut } from "lucide-react";
 import {
   type ChangeEvent,
@@ -21,10 +26,10 @@ import { Avatar } from "../../content/avatar";
 import { Icon } from "../../content/icon";
 import { formatBytes, validateFiles } from "../fileUpload/validation";
 import { avatarEditorStyles } from "./styles";
-import type { IAvatarEditorMessages, IAvatarEditorProps } from "./types";
+import type { IAvatarEditorProps } from "./types";
 
-const DEFAULT_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
-const DEFAULT_MAX_SIZE = 10 * 1024 * 1024;
+const DEFAULT_ACCEPT = AVATAR_EDITOR_ACCEPT;
+const DEFAULT_MAX_SIZE = AVATAR_EDITOR_MAX_SIZE;
 
 /** The crop window's share of the stage. Matches `inset-[7.5%]` in styles. */
 const WINDOW = 0.85;
@@ -36,25 +41,7 @@ const CLICK_SLOP = 4;
 /** How far an arrow key moves the picture, in CSS px; five times with Shift. */
 const KEY_STEP = 10;
 
-const DEFAULT_MESSAGES = {
-  upload: "Upload photo",
-  replace: "Replace photo",
-  remove: "Remove photo",
-  cropTitle: "Crop your photo",
-  cropHint:
-    "Drag the photo or use the arrow keys to move it, and zoom to fit. Click a point to centre it.",
-  position: "Photo position",
-  zoom: "Zoom",
-  zoomOut: "Zoom out",
-  zoomIn: "Zoom in",
-  save: "Save",
-  cancel: "Cancel",
-  updated: "Picture updated",
-  removed: "Picture removed",
-  typeError: "That file type isn't supported. Choose an image.",
-  sizeError: (limit: string): string => `That file is larger than ${limit}.`,
-  readError: "That file couldn't be opened as an image.",
-} satisfies Required<Omit<IAvatarEditorMessages, "trigger">>;
+const DEFAULT_MESSAGES = AVATAR_EDITOR_WORDS;
 
 type Messages = typeof DEFAULT_MESSAGES & { readonly trigger: string };
 

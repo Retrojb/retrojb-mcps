@@ -108,6 +108,30 @@ const shapeOfSpec = (api, variantNames) =>
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
+ * The spec's variants against the recipe's: the same names and values, and the
+ * same default wherever both name one. A component may set a default the
+ * recipe leaves open (`InteractiveCard` takes `elevation: raised-2`), and a
+ * spec that records none for a variant the recipe defaults is not wrong.
+ */
+const specMatchesRecipe = (recipeShape, specShape) => {
+  const names = Object.keys(recipeShape);
+  if (!same(names, Object.keys(specShape))) return false;
+  return names.every((name) => {
+    const a = recipeShape[name];
+    const b = specShape[name];
+    return (
+      (same(a.values, b.values) ||
+        // A boolean variant the spec lists as `[true]` has `false` implied.
+        (same(a.values, ["false", "true"]) &&
+          b.values.every((v) => v === "true" || v === "false"))) &&
+      (a.default === undefined ||
+        b.default === undefined ||
+        a.default === b.default)
+    );
+  });
+};
+
+/**
  * True when no class is added by any value of this variant, directly or through
  * a compound variant that names it (`Skeleton`'s `size` only sizes a circle).
  */
@@ -194,7 +218,7 @@ for (const spec of specs) {
       fail(spec.path, `@retrojb/ui-core does not export ${native.recipe}`);
       continue;
     }
-    const webStyles = spec.data.files.styles
+    const webStyles = (native.files.webStyles ?? spec.data.files.styles)
       .replace("/src/", "/dist/")
       .replace(/\.ts$/, ".js");
     let webRecipe;
@@ -233,7 +257,7 @@ for (const spec of specs) {
         `core and web recipes differ in variants or defaults.\n    core: ${JSON.stringify(coreShape)}\n    web:  ${JSON.stringify(webShape)}`,
       );
     }
-    if (!same(withoutComputed(coreShape), specShape)) {
+    if (!specMatchesRecipe(withoutComputed(coreShape), specShape)) {
       fail(
         spec.path,
         `api.variants does not match the recipe.\n    recipe: ${JSON.stringify(coreShape)}\n    spec:   ${JSON.stringify(specShape)}`,
@@ -253,6 +277,7 @@ for (const spec of specs) {
       (native.api?.differences ?? []).map((d) => [d.prop, d.kind]),
     );
     for (const variant of Object.keys(coreRecipe.variants ?? {})) {
+      if (computed.includes(variant)) continue;
       if (
         addsNoClass(variant, coreRecipe) &&
         !["no-effect", "different", "omitted"].includes(explained.get(variant))

@@ -5,7 +5,7 @@ import {
   BookmarkCheck,
   Download,
   Heart,
-  Pencil,
+  PencilLine,
   Plus,
   Share2,
   Trash2,
@@ -100,7 +100,7 @@ export const Primary: Story = {};
  * see (2.5.3). Use it where there is room and the icon alone is not obvious.
  */
 export const Extended: Story = {
-  args: { extended: true, label: "New note", icon: Pencil },
+  args: { extended: true, label: "New note", icon: PencilLine },
 };
 
 const FavoriteCard = (): ReactElement => {
@@ -275,10 +275,10 @@ export const IntentsAndSizes: Story = {
       <FAB label="Add" icon={Plus} size="md" />
       <FAB label="Add" icon={Plus} intent="secondary" />
       <FAB label="Add" icon={Plus} intent="secondary" size="md" />
-      <FAB label="New note" icon={Pencil} extended />
+      <FAB label="New note" icon={PencilLine} extended />
       <FAB
         label="New note"
-        icon={Pencil}
+        icon={PencilLine}
         extended
         intent="secondary"
         size="md"

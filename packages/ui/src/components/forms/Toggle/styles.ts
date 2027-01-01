@@ -47,25 +47,30 @@
  * Slot names, top down: `root`, `field`, `cell`, `control`, `thumb`, `glyph`,
  * `label`, `description`, `error`.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  toggleStyles as toggleStylesCore,
+  type ToggleVariants as ToggleVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 const toggleStyles = tv({
+  extend: toggleStylesCore,
   slots: {
-    root: "flex min-w-0 flex-col gap-(--space-1)",
+    root: "",
     /*
      * The disabled look lives here rather than on the input so the track, the
      * thumb and the label dim together. `has-[input:disabled]` also matches an
      * input disabled by an ancestor `<fieldset disabled>`.
      */
     field: [
-      "flex min-h-6 items-start gap-(--space-2)",
       "cursor-pointer",
       "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60",
     ],
-    cell: "relative grid h-6 shrink-0 items-center",
+    cell: "grid",
     control: [
       // `peer` so the thumb sibling can follow the input's checked state.
-      "peer col-start-1 row-start-1 m-0 appearance-none rounded-full",
+      "peer col-start-1 row-start-1 appearance-none",
       /*
        * Off: a `--surface-raised-1` fill inside a 2px `--border-strong` edge. The
        * edge is what identifies the control, so 1.4.11 applies — 4.16 / 4.41:1
@@ -73,7 +78,6 @@ const toggleStyles = tv({
        * 6.36 / 4.50:1 against the fill inside it. `--border` at 1.75 / 2.02:1
        * would fail.
        */
-      "border-2 border-border-strong bg-surface-raised-1",
       /*
        * On: a solid `--accent` track, 6.19 / 8.87:1 on `--background` and
        * 8.82 / 9.72:1 on `--surface-base`.
@@ -117,9 +121,7 @@ const toggleStyles = tv({
      * show and hide.
      */
     thumb: [
-      "pointer-events-none col-start-1 row-start-1 grid place-items-center",
-      "ms-1 justify-self-start rounded-full",
-      "bg-border-strong text-transparent",
+      "pointer-events-none col-start-1 row-start-1 grid place-items-center justify-self-start",
       "peer-checked:bg-accent-foreground peer-checked:text-accent",
       "transition-all motion-reduce:transition-none",
       /*
@@ -137,14 +139,18 @@ const toggleStyles = tv({
     glyph: "pointer-events-none",
     // The type role is set per size, below. 13.30 / 15.72:1 on --background,
     // 18.95 / 17.21:1 on --surface-base.
-    label: "min-w-0 text-foreground",
+    label: "",
     // 6.25 / 6.62:1 on --background, 8.91 / 7.25:1 on --surface-base.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
     // 6.26 / 8.22:1 on --background, 8.91 / 9.00:1 on --surface-base. Paired with
     // `aria-invalid` and the border colour, so the error is conveyed by more
     // than red text (1.4.1).
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
   },
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     /*
      * Geometry. The track has a 2px border and the thumb sits 2px inside it,
@@ -160,18 +166,10 @@ const toggleStyles = tv({
      */
     size: {
       sm: {
-        control: "h-5 w-9",
-        thumb:
-          "size-3 peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4",
-        glyph: "size-2",
-        label: "text-body-sm leading-6",
+        thumb: "peer-checked:translate-x-4 rtl:peer-checked:-translate-x-4",
       },
       md: {
-        control: "h-6 w-11",
-        thumb:
-          "size-4 peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5",
-        glyph: "size-2.5",
-        label: "text-body-md leading-6",
+        thumb: "peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5",
       },
     },
     /*
@@ -180,7 +178,7 @@ const toggleStyles = tv({
      * `end` keeps the row to its content, like Checkbox.
      */
     labelPosition: {
-      start: { field: "w-full justify-between" },
+      start: {},
       end: { field: "w-fit" },
     },
     invalid: {
@@ -191,8 +189,7 @@ const toggleStyles = tv({
        * `--surface-raised-1` fill.
        */
       true: {
-        control:
-          "border-danger checked:border-danger enabled:hover:border-danger",
+        control: "checked:border-danger enabled:hover:border-danger",
       },
     },
   },
@@ -207,46 +204,7 @@ const toggleStyles = tv({
    * Written as a `calc()` of the two parts rather than a fixed length, so the
    * indent follows the field gap when density changes it.
    */
-  compoundVariants: [
-    {
-      size: "sm",
-      labelPosition: "end",
-      class: {
-        description: "ps-[calc(--spacing(9)+var(--space-2))]",
-        error: "ps-[calc(--spacing(9)+var(--space-2))]",
-      },
-    },
-    {
-      size: "md",
-      labelPosition: "end",
-      class: {
-        description: "ps-[calc(--spacing(11)+var(--space-2))]",
-        error: "ps-[calc(--spacing(11)+var(--space-2))]",
-      },
-    },
-    {
-      size: "sm",
-      labelPosition: "start",
-      class: {
-        description: "pe-[calc(--spacing(9)+var(--space-2))]",
-        error: "pe-[calc(--spacing(9)+var(--space-2))]",
-      },
-    },
-    {
-      size: "md",
-      labelPosition: "start",
-      class: {
-        description: "pe-[calc(--spacing(11)+var(--space-2))]",
-        error: "pe-[calc(--spacing(11)+var(--space-2))]",
-      },
-    },
-  ],
-  defaultVariants: {
-    size: "md",
-    labelPosition: "start",
-    invalid: false,
-  },
 });
 
 export { toggleStyles };
-export type ToggleVariants = VariantProps<typeof toggleStyles>;
+export type ToggleVariants = ToggleVariantsCore;

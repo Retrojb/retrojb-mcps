@@ -1,4 +1,9 @@
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  avatarEditorStyles as avatarEditorStylesCore,
+  type AvatarEditorVariants as AvatarEditorVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class recipe behind `AvatarEditor`: the trigger and its badge, the
@@ -29,29 +34,27 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const avatarEditorStyles = tv({
+  extend: avatarEditorStylesCore,
   slots: {
-    root: "inline-flex flex-col items-start gap-(--space-2)",
+    dialogBody: "",
+    zoomRow: "",
+
+    root: "",
 
     // The menu's button around the avatar. `relative` anchors the badge.
-    trigger: "relative",
+    trigger: "",
 
     /*
      * The camera badge: says the avatar can be changed. Decorative; the
      * button's name says it in words. `--foreground` on `--surface-base`,
      * 18.95 / 17.21:1, inside a `--border-strong` ring, 3.78:1 or more.
      */
-    badge: [
-      "pointer-events-none absolute -end-(--space-1) -bottom-(--space-1)",
-      "box-border grid size-6 place-items-center rounded-circle",
-      "border border-solid border-border-strong bg-surface-base text-foreground shadow-control",
-    ],
+    badge: ["pointer-events-none", "box-border grid place-items-center"],
 
     // 6.26–9.56 / 7.04–9.54:1. Always mounted, so a new message is announced.
-    error: "m-0 max-w-72 text-body-sm font-medium text-danger empty:hidden",
+    error: "empty:hidden",
     status: "sr-only",
-
-    dialogBody: "flex flex-col gap-(--space-4)",
-    hint: "m-0 text-body-sm text-foreground-muted",
+    hint: "",
 
     /*
      * The crop stage: square, at most 240px, and the full width of the dialog
@@ -60,42 +63,39 @@ const avatarEditorStyles = tv({
      * inward because the dialog panel clips overflow.
      */
     stage: [
-      "relative mx-auto box-border aspect-square w-full max-w-60 overflow-hidden",
-      "cursor-grab touch-none select-none rounded-control bg-surface-sunken",
+      "box-border",
+      "cursor-grab touch-none select-none",
       "active:cursor-grabbing",
       "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
     ],
-    image: "pointer-events-none absolute max-w-none select-none",
+    image: "pointer-events-none select-none",
 
     /*
      * The window. 85% of the stage, centred, so the dimmed margin shows that
      * the picture extends past it.
      */
     mask: [
-      "pointer-events-none absolute inset-[7.5%]",
-      "shadow-[0_0_0_9999px_var(--color-scrim-md)]",
+      "pointer-events-none",
       "outline-2 outline-surface-overlay outline-solid",
     ],
-
-    zoomRow: "flex items-center gap-(--space-2)",
     // The native range, coloured with `--accent` (6.19–9.45 / 7.60–10.30:1).
     zoom: [
-      "h-(--control-height-xs) min-w-0 flex-1 cursor-pointer accent-accent",
+      "cursor-pointer accent-accent",
       "outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
     ],
-    actions: "flex flex-wrap justify-end gap-(--space-2)",
+    actions: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     // Matches the avatar, so the window is the shape that will be shown.
     shape: {
-      round: { trigger: "rounded-circle", mask: "rounded-circle" },
-      square: { trigger: "rounded-md", mask: "rounded-md" },
+      round: { trigger: "", mask: "" },
+      square: { trigger: "", mask: "" },
     },
-  },
-
-  defaultVariants: {
-    shape: "round",
   },
 });
 
@@ -109,7 +109,7 @@ const avatarEditorStyles = tv({
  *
  * @public
  */
-type AvatarEditorVariants = VariantProps<typeof avatarEditorStyles>;
+type AvatarEditorVariants = AvatarEditorVariantsCore;
 
 export { avatarEditorStyles };
 export type { AvatarEditorVariants };

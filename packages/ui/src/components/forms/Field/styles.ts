@@ -3,7 +3,12 @@
  * `error` are the text under the control. There is no `control` slot: the
  * control is the caller's element, styled by its own component.
  */
-import { tv, type VariantProps } from "../../../lib/tv";
+import {
+  fieldStyles as fieldStylesCore,
+  type FieldVariants as FieldVariantsCore,
+} from "@retrojb/ui-core";
+
+import { tv } from "../../../lib/tv";
 
 /**
  * The class names for `Field`'s label, help text and error text.
@@ -34,20 +39,25 @@ import { tv, type VariantProps } from "../../../lib/tv";
  * @public
  */
 const fieldStyles = tv({
+  extend: fieldStylesCore,
   slots: {
-    root: "flex flex-col gap-(--space-2)",
+    root: "",
 
     // 13.30 / 15.72:1 on --background, 18.95 / 17.21:1 on --surface-base.
-    label: "text-label-md text-foreground",
+    label: "",
 
     // 6.25 / 6.62:1 on --background.
-    description: "m-0 text-body-sm text-foreground-muted",
+    description: "",
 
     // 6.26 / 8.22:1 on --background. Paired with `aria-invalid` on the
     // control, so the error is conveyed by more than red text (1.4.1).
-    error: "m-0 text-body-sm font-medium text-danger",
+    error: "",
   },
 
+  // Every variant is listed, in the core's order, even with no web class. A
+  // child's variant keys come first when tv merges, and tailwind-merge keeps
+  // the last of two conflicting classes, so another order changes which one
+  // survives.
   variants: {
     labelHidden: {
       // Visually gone, still in the accessibility tree and still the control's
@@ -67,7 +77,7 @@ const fieldStyles = tv({
  *
  * @public
  */
-type FieldVariants = VariantProps<typeof fieldStyles>;
+type FieldVariants = FieldVariantsCore;
 
 export { fieldStyles };
 export type { FieldVariants };
